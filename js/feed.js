@@ -114,7 +114,7 @@ const FeedModule = {
           </div>
 
           <!-- Comments Subsection -->
-          <div id="comments-section-${post.id}" style="display: none; background: rgba(0,0,0,0.25); border-radius: var(--radius-md); padding: 1rem; margin-top: 0.5rem;">
+          <div id="comments-section-${post.id}" style="display: none; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-top: 0.5rem;">
             <div style="display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 0.75rem;">
               ${(post.comments && post.comments.length > 0) ? post.comments.map(c => `
                 <div style="font-size: 0.82rem; border-left: 2px solid var(--tiet-crimson); padding-left: 0.6rem;">

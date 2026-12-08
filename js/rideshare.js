@@ -111,7 +111,7 @@ const RideshareModule = {
               </div>
             </div>
 
-            ${ride.notes ? `<p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.75rem; background: rgba(255,255,255,0.03); padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); border-left: 2px solid var(--tiet-crimson);">💬 "${ride.notes}"</p>` : ''}
+            ${ride.notes ? `<p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.75rem; background: var(--bg-surface-elevated); padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); border-left: 2px solid var(--tiet-crimson);">💬 "${ride.notes}"</p>` : ''}
           </div>
 
           <div class="ride-footer">

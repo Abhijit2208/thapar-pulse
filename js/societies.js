@@ -57,7 +57,7 @@ const SocietiesModule = {
           <div style="margin: 0.75rem 0;">
             <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Open Roles / Verticals:</span>
             <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.35rem;">
-              ${soc.roles.map(r => `<span style="font-size: 0.72rem; background: rgba(255, 255, 255, 0.05); padding: 0.15rem 0.5rem; border-radius: 4px; color: var(--text-primary);">${r}</span>`).join('')}
+              ${soc.roles.map(r => `<span style="font-size: 0.72rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); padding: 0.15rem 0.5rem; border-radius: 4px; color: var(--text-primary);">${r}</span>`).join('')}
             </div>
           </div>
         </div>

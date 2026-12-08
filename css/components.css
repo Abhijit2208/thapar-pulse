@@ -2493,3 +2493,144 @@
 [data-theme="light"] .progress-bg {
   stroke: rgba(15, 23, 42, 0.1);
 }
+
+/* Section Banner & Hero Button Presets (Dark Defaults) */
+.hero-btn-emerald {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #34d399;
+}
+
+.hero-btn-crimson {
+  background: rgba(225, 29, 72, 0.14);
+  border-color: rgba(225, 29, 72, 0.4);
+  color: #fb7185;
+}
+
+.section-banner-sky {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(17, 23, 38, 0.9));
+  border-color: rgba(14, 165, 233, 0.3);
+}
+
+.section-banner-gold {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(17, 23, 38, 0.9));
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.section-banner-crimson {
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.15), rgba(17, 23, 38, 0.9));
+  border-color: var(--border-crimson);
+}
+
+.timetable-banner-header {
+  background: linear-gradient(135deg, rgba(200, 147, 42, 0.12), rgba(17, 23, 38, 0.95));
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+/* Light Mode Overrides for Loader, Banners, Stat Overview & Bazaar Cards */
+[data-theme="light"] .loading-screen {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(circle at 12% 45%, rgba(244, 63, 94, 0.15) 0%, rgba(251, 146, 60, 0.08) 32%, transparent 62%),
+    radial-gradient(circle at 88% 38%, rgba(56, 189, 248, 0.15) 0%, rgba(16, 185, 129, 0.09) 30%, transparent 60%);
+}
+
+[data-theme="light"] .loading-counter {
+  color: #0f172a;
+}
+
+[data-theme="light"] .loading-brand-text {
+  color: #475569;
+}
+
+[data-theme="light"] .loading-bar-track {
+  background: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="light"] .stat-overview-card {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.1) 0%, rgba(255, 255, 255, 0.96) 52%, rgba(56, 189, 248, 0.11) 100%);
+  border-color: rgba(225, 29, 72, 0.22);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .stat-overview-card::before {
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.14) 0%, transparent 70%);
+}
+
+[data-theme="light"] #dashboard-batch-tag {
+  color: #b45309 !important;
+}
+
+[data-theme="light"] .metric-box {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme="light"] .section-banner-sky {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.08) 0%, rgba(255, 255, 255, 0.95) 50%, rgba(56, 189, 248, 0.14) 100%);
+  border-color: rgba(14, 165, 233, 0.25);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="light"] .section-banner-gold {
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.12) 0%, rgba(255, 255, 255, 0.95) 50%, rgba(56, 189, 248, 0.1) 100%);
+  border-color: rgba(245, 158, 11, 0.28);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="light"] .section-banner-crimson {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.12) 0%, rgba(255, 255, 255, 0.95) 50%, rgba(56, 189, 248, 0.1) 100%);
+  border-color: rgba(225, 29, 72, 0.24);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="light"] .timetable-banner-header {
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.11) 0%, rgba(255, 255, 255, 0.96) 52%, rgba(56, 189, 248, 0.1) 100%);
+}
+
+[data-theme="light"] .item-img-placeholder {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.1) 0%, #f8fafc 50%, rgba(56, 189, 248, 0.12) 100%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="light"] .hero-btn-emerald {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #047857;
+}
+
+[data-theme="light"] .hero-btn-crimson {
+  background: rgba(225, 29, 72, 0.1);
+  border-color: rgba(225, 29, 72, 0.32);
+  color: #be123c;
+}
+
+[data-theme="light"] .paper-type-tag.ppt {
+  color: #c2410c;
+}
+
+[data-theme="light"] .paper-type-tag.doc,
+[data-theme="light"] .paper-type-tag.word {
+  color: #1d4ed8;
+}
+
+.vault-ppt-pill {
+  color: #fb923c;
+  border-color: rgba(249, 115, 22, 0.35);
+}
+
+.vault-doc-pill {
+  color: #60a5fa;
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+[data-theme="light"] .vault-ppt-pill {
+  color: #c2410c;
+}
+
+[data-theme="light"] .vault-doc-pill {
+  color: #1d4ed8;
+}

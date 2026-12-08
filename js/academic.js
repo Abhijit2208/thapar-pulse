@@ -204,14 +204,14 @@ const AcademicModule = {
     let visualLayout = '';
     if (format === 'PPT') {
       visualLayout = `
-        <div style="background: linear-gradient(135deg, #1e293b, #0f172a); border: 2px solid rgba(249, 115, 22, 0.4); border-radius: var(--radius-lg); padding: 2rem; min-height: 380px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+        <div style="background: var(--bg-surface-elevated); border: 2px solid rgba(249, 115, 22, 0.4); border-radius: var(--radius-lg); padding: 2rem; min-height: 380px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-md);">
           <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.75rem;">
-              <span style="font-size: 0.8rem; font-weight: 700; color: #fb923c; text-transform: uppercase; letter-spacing: 0.05em;">📊 PowerPoint Slide #${currentPage + 1}</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem;">
+              <span style="font-size: 0.8rem; font-weight: 700; color: #ea580c; text-transform: uppercase; letter-spacing: 0.05em;">📊 PowerPoint Slide #${currentPage + 1}</span>
               <span style="font-size: 0.75rem; color: var(--text-muted);">${item.courseCode} TIET Lecture</span>
             </div>
-            <h3 style="font-size: 1.4rem; font-weight: 800; color: #fff; margin-bottom: 1.25rem;">${pageData.heading}</h3>
-            <div style="font-size: 1.02rem; line-height: 1.8; color: #e2e8f0; white-space: pre-wrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">${pageData.content}</div>
+            <h3 style="font-size: 1.4rem; font-weight: 800; color: var(--text-primary); margin-bottom: 1.25rem;">${pageData.heading}</h3>
+            <div style="font-size: 1.02rem; line-height: 1.8; color: var(--text-secondary); white-space: pre-wrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">${pageData.content}</div>
           </div>
           <div style="margin-top: 1.5rem; font-size: 0.75rem; color: var(--text-muted); text-align: right;">
             Thapar Institute of Engineering & Technology • Academic Vault
@@ -235,17 +235,17 @@ const AcademicModule = {
     } else {
       // PDF Exam / Notes Format
       visualLayout = `
-        <div style="background: #131826; border: 1px solid var(--border-medium); border-radius: var(--radius-lg); padding: 2.5rem; min-height: 420px; box-shadow: 0 8px 30px rgba(0,0,0,0.5);">
+        <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-medium); border-radius: var(--radius-lg); padding: 2.5rem; min-height: 420px; box-shadow: var(--shadow-md);">
           <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
             <div>
               <span style="font-size: 0.78rem; text-transform: uppercase; color: var(--tiet-gold); font-weight: 700;">TIET Examination Section & Academic Vault</span>
-              <h2 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin-top: 0.2rem;">${item.courseCode}: ${item.title}</h2>
+              <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary); margin-top: 0.2rem;">${item.courseCode}: ${item.title}</h2>
             </div>
             <span class="paper-type-tag pdf" style="font-size: 0.8rem;">PDF • ${pageData.heading.split(':')[0] || 'Paper'}</span>
           </div>
 
-          <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem; color: #38bdf8;">${pageData.heading}</h3>
-          <div style="font-size: 0.95rem; line-height: 1.75; color: #cbd5e1; white-space: pre-wrap; background: rgba(0,0,0,0.25); padding: 1.25rem; border-radius: 8px; border-left: 4px solid var(--tiet-crimson);">${pageData.content}</div>
+          <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--info-sky); margin-bottom: 1rem;">${pageData.heading}</h3>
+          <div style="font-size: 0.95rem; line-height: 1.75; color: var(--text-secondary); white-space: pre-wrap; background: var(--bg-surface); padding: 1.25rem; border-radius: 8px; border-left: 4px solid var(--tiet-crimson);">${pageData.content}</div>
         </div>
       `;
     }

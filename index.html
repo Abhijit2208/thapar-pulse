@@ -380,7 +380,7 @@
           <button class="header-action-btn primary" onclick="App.scrollToSection('tab-dashboard')">
             <span>📊</span> Attendance Forecaster
           </button>
-          <button class="header-action-btn" onclick="App.scrollToSection('tab-timetable')" style="background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.4); color: #34d399;">
+          <button class="header-action-btn hero-btn-emerald" onclick="App.scrollToSection('tab-timetable')">
             <span>📅</span> Group 1B44 Timetable
           </button>
           <button class="header-action-btn" onclick="App.scrollToSection('tab-mess')">
@@ -398,7 +398,7 @@
           <button class="header-action-btn" onclick="App.openModal('modal-counselling-status')" style="background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.4); color: var(--tiet-gold);">
             <span>🏛️</span> Allotment Status (1B44)
           </button>
-          <button class="header-action-btn" id="hero-install-btn" data-install-trigger onclick="App.triggerInstall()" style="background: rgba(225,29,72,0.14); border-color: rgba(225,29,72,0.4); color: #fb7185;">
+          <button class="header-action-btn hero-btn-crimson" id="hero-install-btn" data-install-trigger onclick="App.triggerInstall()">
             <span>📲</span> Install App
           </button>
         </div>
@@ -429,7 +429,7 @@
                 <div>
                   <span id="dashboard-batch-tag" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tiet-gold); font-weight: 700;">Batch of 2024-28 • 2nd Year</span>
                   <h2 id="dashboard-semester-heading" style="font-size: 1.5rem; font-weight: 800; margin-top: 0.2rem;">Semester 4 Attendance Forecast</h2>
-                  <p style="font-size: 0.82rem; color: var(--text-secondary);">Target Threshold: <strong style="color: #fff;">75% Minimum for EST/MST</strong></p>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary);">Target Threshold: <strong style="color: var(--text-primary);">75% Minimum for EST/MST</strong></p>
                 </div>
                 
                 <button class="header-action-btn" onclick="AttendanceModule.resetDefaults()" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">
@@ -476,7 +476,7 @@
                   <span style="color: var(--text-muted);">Cutoff: <strong>75%</strong></span>
                   <span style="color: var(--safe-emerald); font-weight: 700;">Safe Zone (+7.4%)</span>
                 </div>
-                <div style="background: rgba(255,255,255,0.06); height: 6px; border-radius: var(--radius-full); overflow: hidden;">
+                <div style="background: var(--border-subtle); height: 6px; border-radius: var(--radius-full); overflow: hidden;">
                   <div style="background: linear-gradient(90deg, var(--danger-rose), var(--warning-amber), var(--safe-emerald)); width: 100%; height: 100%;"></div>
                 </div>
               </div>
@@ -528,7 +528,7 @@
              ================================================================ -->
         <section class="tab-view" id="tab-rideshare">
           
-          <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(17, 23, 38, 0.9)); border-color: rgba(14, 165, 233, 0.3);">
+          <div class="card section-banner section-banner-sky" style="margin-bottom: 1.5rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
               <div>
                 <h3 style="font-size: 1.3rem; font-weight: 800;">Split Cabs & Save Money 🚖</h3>
@@ -616,7 +616,7 @@
              ================================================================ -->
         <section class="tab-view" id="tab-vault">
           
-          <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(17, 23, 38, 0.9)); border-color: rgba(245, 158, 11, 0.3);">
+          <div class="card section-banner section-banner-gold" style="margin-bottom: 1.5rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
               <div>
                 <h3 style="font-size: 1.3rem; font-weight: 800;">MST & EST Question Paper Archive 📖</h3>
@@ -643,8 +643,8 @@
               <button class="filter-pill vault-type-btn" data-type="MST" onclick="AcademicModule.setTypeFilter('MST')">📄 MST Papers</button>
               <button class="filter-pill vault-type-btn" data-type="EST" onclick="AcademicModule.setTypeFilter('EST')">📄 EST Papers</button>
               <button class="filter-pill vault-type-btn" data-type="Notes" onclick="AcademicModule.setTypeFilter('Notes')">📝 Notes</button>
-              <button class="filter-pill vault-type-btn" data-type="PPT" onclick="AcademicModule.setTypeFilter('PPT')" style="color: #fb923c; border-color: rgba(249,115,22,0.35);">📊 PPT Slides</button>
-              <button class="filter-pill vault-type-btn" data-type="DOC" onclick="AcademicModule.setTypeFilter('DOC')" style="color: #60a5fa; border-color: rgba(59,130,246,0.35);">📝 Word Docs</button>
+              <button class="filter-pill vault-type-btn vault-ppt-pill" data-type="PPT" onclick="AcademicModule.setTypeFilter('PPT')">📊 PPT Slides</button>
+              <button class="filter-pill vault-type-btn vault-doc-pill" data-type="DOC" onclick="AcademicModule.setTypeFilter('DOC')">📝 Word Docs</button>
             </div>
 
             <!-- Branch Filter Row -->
@@ -715,7 +715,7 @@
              ================================================================ -->
         <section class="tab-view" id="tab-societies">
           
-          <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, rgba(225, 29, 72, 0.15), rgba(17, 23, 38, 0.9)); border-color: var(--border-crimson);">
+          <div class="card section-banner section-banner-crimson" style="margin-bottom: 1.5rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
               <div>
                 <h3 style="font-size: 1.3rem; font-weight: 800;">Societies, Chapters & Fest Core 🌟</h3>
@@ -788,7 +788,7 @@
              ================================================================ -->
         <section class="tab-view" id="tab-timetable">
           <div class="card" style="margin-bottom: 1.5rem;">
-            <div class="card-header" style="border-bottom: 1px solid var(--border-subtle); background: linear-gradient(135deg, rgba(200, 147, 42, 0.12), rgba(17, 23, 38, 0.95)); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div class="card-header timetable-banner-header" style="border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
               <div class="card-title-group">
                 <div class="card-icon-badge gold">📅</div>
                 <div>
@@ -804,7 +804,7 @@
               </div>
             </div>
             
-            <div style="padding: 1.25rem 1.5rem; background: rgba(0,0,0,0.15); border-bottom: 1px solid var(--border-subtle);">
+            <div style="padding: 1.25rem 1.5rem; background: transparent; border-bottom: 1px solid var(--border-subtle);">
               <form id="timetable-search-form" onsubmit="event.preventDefault();">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
                   <label class="form-label" style="margin-bottom: 0; font-size: 0.78rem; color: var(--text-muted);">Switch Class Group (e.g. 1B44, 2CO11, 3CO15)</label>
