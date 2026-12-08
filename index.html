@@ -67,6 +67,7 @@
   <!-- Stylesheets -->
   <link rel="stylesheet" href="css/index.css">
   <link rel="stylesheet" href="css/components.css">
+  <script>try{if(localStorage.getItem('thapar_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 
   <!-- PWA Manifest & Mobile App Capabilities -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -105,6 +106,11 @@
     <div class="lock-grain-overlay"></div>
     
     <div class="lock-card">
+      <button type="button" class="lock-theme-toggle-btn" id="lock-theme-toggle-btn" onclick="App.toggleTheme()" title="Toggle Light/Dark Mode">
+        <span id="lock-theme-icon">☀️</span>
+        <span id="lock-theme-label">Light</span>
+      </button>
+
       <div class="lock-logo-badge">
         <span>TP</span>
         <div class="lock-badge-pulse"></div>
@@ -149,7 +155,7 @@
       <form class="lock-form" id="form-lock-otp" style="display: none;">
         <div class="otp-live-badge" id="otp-live-badge">
           <div>
-            <div style="font-size: 0.72rem; color: var(--text-muted); text-align: left;">Live OTP Sent to <span id="otp-target-email" style="color: #fff; font-weight: 700;"></span></div>
+            <div style="font-size: 0.72rem; color: var(--text-muted); text-align: left;">Live OTP Sent to <span id="otp-target-email" style="color: var(--text-primary); font-weight: 700;"></span></div>
             <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.2rem;">
               <span class="otp-code-highlight" id="otp-display-code">------</span>
             </div>

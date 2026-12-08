@@ -73,6 +73,7 @@ const App = {
 
     const drawParticles = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
       particles.forEach((p, i) => {
         p.x += p.vx;
@@ -83,9 +84,14 @@ const App = {
         if (p.y < 0) p.y = canvas.height;
         if (p.y > canvas.height) p.y = 0;
 
+        const dotColor = isLight
+          ? (i % 5 === 0 ? '225,29,72' : i % 4 === 0 ? '13,148,136' : '100,116,139')
+          : p.color;
+        const dotAlpha = isLight ? Math.min(0.55, p.alpha + 0.1) : p.alpha;
+
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${p.color},${p.alpha})`;
+        ctx.fillStyle = `rgba(${dotColor},${dotAlpha})`;
         ctx.fill();
 
         // Draw connecting lines between nearby particles (skip on mobile for perf)
@@ -99,7 +105,9 @@ const App = {
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
               ctx.lineTo(p2.x, p2.y);
-              ctx.strokeStyle = `rgba(255,255,255,${0.04 * (1 - dist / 120)})`;
+              ctx.strokeStyle = isLight
+                ? `rgba(15,23,42,${0.05 * (1 - dist / 120)})`
+                : `rgba(255,255,255,${0.04 * (1 - dist / 120)})`;
               ctx.lineWidth = 0.5;
               ctx.stroke();
             }
@@ -786,13 +794,35 @@ const App = {
 
       p.style.width = `${size}px`;
       p.style.height = `${size}px`;
-      p.style.background = isCrimson ? 'rgba(225, 29, 72, 0.7)' : 'rgba(255, 255, 255, 0.35)';
+      p.dataset.tone = isCrimson ? 'crimson' : (i % 3 === 0 ? 'teal' : 'neutral');
       p.style.top = `${top}%`;
       p.style.left = `${left}%`;
       p.style.animationDuration = `${duration}s`;
       p.style.animationDelay = `${delay}s`;
       field.appendChild(p);
     }
+
+    this.syncHeroDustTheme();
+  },
+
+  syncHeroDustTheme() {
+    const field = document.getElementById('hero-dust-field');
+    if (!field) return;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    field.querySelectorAll('.hero-dust').forEach((p) => {
+      const tone = p.dataset.tone;
+      if (isLight) {
+        p.style.background = tone === 'crimson'
+          ? 'rgba(225, 29, 72, 0.55)'
+          : tone === 'teal'
+            ? 'rgba(13, 148, 136, 0.55)'
+            : 'rgba(100, 116, 139, 0.45)';
+      } else {
+        p.style.background = tone === 'crimson'
+          ? 'rgba(225, 29, 72, 0.7)'
+          : 'rgba(255, 255, 255, 0.35)';
+      }
+    });
   },
 
   // ============================================================
@@ -1659,18 +1689,44 @@ const App = {
     }, 6000);
   },
 
+  syncThemeUI(theme) {
+    const isLight = theme === 'light';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f8fafc' : '#050810');
+
+    const lockIcon = document.getElementById('lock-theme-icon');
+    const lockLabel = document.getElementById('lock-theme-label');
+    if (lockIcon) lockIcon.textContent = isLight ? '🌙' : '☀️';
+    if (lockLabel) lockLabel.textContent = isLight ? 'Dark' : 'Light';
+
+    const headerBtn = document.getElementById('theme-toggle-btn');
+    if (headerBtn) {
+      const span = headerBtn.querySelector('span');
+      if (span) span.textContent = isLight ? '🌙' : '☀️';
+      headerBtn.title = isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode';
+    }
+
+    this.syncHeroDustTheme();
+  },
+
+  toggleTheme() {
+    const curr = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = curr === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('thapar_theme', next);
+    this.syncThemeUI(next);
+    this.showToast(`Switched to ${next} mode`, 'info');
+  },
+
   initTheme() {
     const savedTheme = localStorage.getItem('thapar_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
+    this.syncThemeUI(savedTheme);
 
     const toggleBtn = document.getElementById('theme-toggle-btn');
     if (toggleBtn) {
       toggleBtn.addEventListener('click', () => {
-        const curr = document.documentElement.getAttribute('data-theme');
-        const next = curr === 'light' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem('thapar_theme', next);
-        this.showToast(`Switched to ${next} mode`, 'info');
+        this.toggleTheme();
       });
     }
   },
