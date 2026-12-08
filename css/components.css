@@ -2531,14 +2531,17 @@
 
 /* Light Mode Overrides for Loader, Banners, Stat Overview & Bazaar Cards */
 [data-theme="light"] .loading-screen {
-  background-color: #f8fafc;
-  background-image:
-    radial-gradient(circle at 12% 45%, rgba(244, 63, 94, 0.15) 0%, rgba(251, 146, 60, 0.08) 32%, transparent 62%),
-    radial-gradient(circle at 88% 38%, rgba(56, 189, 248, 0.15) 0%, rgba(16, 185, 129, 0.09) 30%, transparent 60%);
+  background: #f8fafc;
+}
+
+[data-theme="light"] .loading-grain-overlay {
+  background: radial-gradient(ellipse 75% 65% at 50% 50%, #ffffff 0%, #f8fafc 55%, #f1f5f9 100%);
+  opacity: 1;
 }
 
 [data-theme="light"] .loading-counter {
   color: #0f172a;
+  text-shadow: none;
 }
 
 [data-theme="light"] .loading-brand-text {
@@ -2547,6 +2550,10 @@
 
 [data-theme="light"] .loading-bar-track {
   background: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="light"] .loading-bar-fill {
+  box-shadow: none;
 }
 
 [data-theme="light"] .stat-overview-card {
