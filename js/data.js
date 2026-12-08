@@ -382,7 +382,7 @@ const THAPAR_DATA = {
   messMenus: {
     "Hostel J": {
       "Monday": {
-        breakfast: ["Aloo Pyaz Paratha (2 pcs)", "Fresh Curd & Pickle", "Boiled Eggs / Sprouts", "Tea & Coffee", "Bread Butter Jam"],
+        breakfast: ["Aloo Pyaz Paratha (2 pcs)", "Fresh Curd & Pickle", "Sprouts", "Tea & Coffee", "Bread Butter Jam"],
         lunch: ["Rajma Masala (Punjabi Style)", "Jeera Rice", "Aloo Gobi Dry", "Tandoori Roti", "Boondi Raita", "Green Salad"],
         snacks: ["Crispy Samosa (1 pc)", "Mint & Imli Chutney", "Hot Adrak Chai"],
         dinner: ["Kadai Paneer", "Dal Makhani", "Steamed Rice", "Butter Naan / Roti", "Gulab Jamun (Warm)"]
@@ -391,10 +391,10 @@ const THAPAR_DATA = {
         breakfast: ["Idli & Medu Vada", "Coconut Chutney", "Hot Vegetable Sambar", "Tea & Coffee", "Fresh Banana"],
         lunch: ["Kadhi Pakoda", "Steamed Rice", "Bhindi Do Pyaza", "Fresh Phulka", "Cucumber Raita", "Papad"],
         snacks: ["Veg Cutlet (2 pcs)", "Tomato Ketchup", "Hot Masala Chai"],
-        dinner: ["Egg Curry / Shahi Paneer", "Yellow Dal Tadka", "Peas Pulao", "Tawa Roti", "Rice Kheer"]
+        dinner: ["Shahi Paneer", "Yellow Dal Tadka", "Peas Pulao", "Tawa Roti", "Rice Kheer"]
       },
       "Wednesday": {
-        breakfast: ["Poha with Peanuts & Sev", "Boiled Eggs / Fruits", "Bread Omelette / Jam", "Cutting Chai / Milk"],
+        breakfast: ["Poha with Peanuts & Sev", "Fruits", "Bread & Jam", "Cutting Chai / Milk"],
         lunch: ["Chole Masala (Amritsari)", "Bhature / Poori", "Jeera Rice", "Boondi Raita", "Pickled Onions"],
         snacks: ["Bread Pakoda (1 pc)", "Green Chutney", "Special Chai"],
         dinner: ["Mix Veg Handi", "Dal Tadka", "Steamed Rice", "Phulka Roti", "Ice Cream Cup"]
@@ -415,7 +415,7 @@ const THAPAR_DATA = {
         breakfast: ["Methi Thepla / Paratha", "Aloo Sabzi", "Curd & Pickle", "Tea / Bournvita"],
         lunch: ["Lauki Kofta", "Yellow Moong Dal", "Steamed Rice", "Phulka", "Pineapple Raita"],
         snacks: ["Aloo Tikki Chaat", "Dahi & Chutneys", "Tea"],
-        dinner: ["Chicken Curry (For Non-Veg) / Paneer Lababdar", "Dal Tadka", "Rice", "Roti", "Custard Fruit Jelly"]
+        dinner: ["Paneer Lababdar", "Dal Tadka", "Rice", "Roti", "Custard Fruit Jelly"]
       },
       "Sunday": {
         breakfast: ["Special Chole Bhature (Unlimited)", "Sweet Lassi / Tea", "Fresh Papaya"],
@@ -426,16 +426,16 @@ const THAPAR_DATA = {
     },
     "Hostel M": {
       "Monday": {
-        breakfast: ["Paneer Paratha (2 pcs)", "Curd & Pickle", "Boiled Eggs", "Tea / Coffee"],
+        breakfast: ["Paneer Paratha (2 pcs)", "Curd & Pickle", "Tea / Coffee"],
         lunch: ["Dal Makhani", "Jeera Rice", "Mix Veg", "Roti", "Boondi Raita"],
         snacks: ["Veg Sandwich (Grilled)", "Hot Tea"],
         dinner: ["Matar Paneer", "Yellow Dal", "Rice", "Phulka", "Gulab Jamun"]
       },
       "Tuesday": {
-        breakfast: ["Poha with Sprouts", "Boiled Eggs", "Bread Toast", "Hot Chai"],
+        breakfast: ["Poha with Sprouts", "Bread Toast", "Hot Chai"],
         lunch: ["Rajma Masala", "Steamed Rice", "Aloo Jeera", "Roti", "Curd"],
         snacks: ["Samosa with Mint Chutney", "Chai"],
-        dinner: ["Egg Curry / Paneer Bhurji", "Dal Tadka", "Jeera Rice", "Tawa Roti", "Custard"]
+        dinner: ["Paneer Bhurji", "Dal Tadka", "Jeera Rice", "Tawa Roti", "Custard"]
       }
     },
     "Hostel H": {

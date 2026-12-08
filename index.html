@@ -3,8 +3,61 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ThaparPulse | TIET Patiala Campus Operating System</title>
-  <meta name="description" content="All-in-one student life platform for Thapar University (TIET Patiala) - 75% attendance predictor, Rajpura/Chandigarh cab pooling, hostel mess menus, past MST/EST papers, campus marketplace, and society recruitments.">
+  <title>Thapar Pulse | TIET Patiala Campus Operating System</title>
+  <meta name="description" content="Thapar Pulse (ThaparPulse) is the all-in-one student life platform for Thapar Institute of Engineering & Technology (TIET Patiala) - 75% attendance predictor, Rajpura/Chandigarh cab pooling, hostel mess menus, past MST/EST papers, campus marketplace, and society recruitments.">
+  <meta name="keywords" content="Thapar Pulse, ThaparPulse, TIET Patiala, Thapar University, Thapar mess menu, Thapar attendance calculator, Thapar cab share, Thapar PYQs, Thapar timetable, Thapar CGPA calculator">
+  <meta name="author" content="Abhijit Tathgir">
+  <meta name="application-name" content="Thapar Pulse">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://thapar-pulse.vercel.app/">
+
+  <!-- Open Graph / Social Previews -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Thapar Pulse">
+  <meta property="og:title" content="Thapar Pulse | TIET Patiala Campus Operating System">
+  <meta property="og:description" content="All-in-one campus companion for TIET Patiala students: 75% attendance predictor, cab pooling, hostel mess menus, PYQs vault, and CGPA calculator.">
+  <meta property="og:url" content="https://thapar-pulse.vercel.app/">
+  <meta property="og:image" content="https://thapar-pulse.vercel.app/assets/tp-mark-512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="Thapar Pulse TP Symbol">
+  <meta property="og:locale" content="en_IN">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Thapar Pulse | TIET Patiala Campus Operating System">
+  <meta name="twitter:description" content="All-in-one campus companion for TIET Patiala students: attendance forecaster, cab pooling, hostel mess menus, PYQs vault, and CGPA calculator.">
+  <meta name="twitter:image" content="https://thapar-pulse.vercel.app/assets/tp-mark-512.png">
+
+  <!-- Structured Data for Google Site Name & Search Engines -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Thapar Pulse",
+        "alternateName": ["ThaparPulse", "TIET Thapar Pulse", "Thapar Pulse Campus OS"],
+        "url": "https://thapar-pulse.vercel.app/"
+      },
+      {
+        "@type": "WebApplication",
+        "name": "Thapar Pulse",
+        "alternateName": ["ThaparPulse"],
+        "url": "https://thapar-pulse.vercel.app/",
+        "image": "https://thapar-pulse.vercel.app/assets/tp-mark-512.png",
+        "description": "All-in-one student companion platform for Thapar Institute of Engineering & Technology (TIET), Patiala.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "author": {
+          "@type": "Person",
+          "name": "Abhijit Tathgir",
+          "url": "https://github.com/Abhijit2208"
+        }
+      }
+    ]
+  }
+  </script>
 
   <!-- Google Fonts Variable: Roboto Flex & Space Grotesk -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,8 +68,21 @@
   <link rel="stylesheet" href="css/index.css">
   <link rel="stylesheet" href="css/components.css">
 
-  <!-- Favicon Emoji -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔴</text></svg>">
+  <!-- PWA Manifest & Mobile App Capabilities -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#050810">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Thapar Pulse">
+
+  <!-- Favicons (48x48+ multiples for Google Search & Browser Tabs) -->
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon-96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/tp-mark-512.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/favicon-192.png">
 </head>
 <body>
 
@@ -35,7 +101,7 @@
   <div class="lock-screen-wrapper" id="lock-screen">
     <!-- Immersive Background Effects -->
     <canvas id="lock-particles-canvas"></canvas>
-    <div class="lock-orb-purple"></div>
+    <div class="lock-orb-purple" id="lock-orb-purple"></div>
     <div class="lock-grain-overlay"></div>
     
     <div class="lock-card">
@@ -72,6 +138,10 @@
 
         <button type="button" class="btn-quick-demo" id="btn-quick-demo">
           ⚡ Quick Demo Login (Fresher Preset)
+        </button>
+
+        <button type="button" class="btn-quick-demo" id="lock-install-btn" data-install-trigger onclick="App.triggerInstall()" style="border-color: rgba(245, 158, 11, 0.35); color: var(--tiet-gold);">
+          📲 Install Thapar Pulse App
         </button>
       </form>
 
@@ -212,6 +282,11 @@
           <span>+</span> <span class="hide-mobile">Subject</span>
         </button>
 
+        <!-- Install App -->
+        <button class="header-action-btn compact" id="header-install-btn" data-install-trigger onclick="App.triggerInstall()" title="Install Thapar Pulse App" style="border-color: rgba(245, 158, 11, 0.4); color: var(--tiet-gold);">
+          <span>📲</span> <span class="hide-mobile">Install</span>
+        </button>
+
         <!-- User Profile Pill -->
         <div class="user-pill-chip" onclick="App.openModal('modal-user-profile')" title="Edit Profile & Target Attendance">
           <div class="user-avatar" id="sidebar-avatar">AT</div>
@@ -316,6 +391,9 @@
           </button>
           <button class="header-action-btn" onclick="App.openModal('modal-counselling-status')" style="background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.4); color: var(--tiet-gold);">
             <span>🏛️</span> Allotment Status (1B44)
+          </button>
+          <button class="header-action-btn" id="hero-install-btn" data-install-trigger onclick="App.triggerInstall()" style="background: rgba(225,29,72,0.14); border-color: rgba(225,29,72,0.4); color: #fb7185;">
+            <span>📲</span> Install App
           </button>
         </div>
 
@@ -1370,13 +1448,35 @@
     <div class="modal-card" style="max-width: 600px; padding: 1.25rem;">
       <div style="display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem; margin-bottom: 1rem;">
         <span style="font-size: 1.2rem;">⚡</span>
-        <input type="text" id="cmd-search-input" placeholder="Type a command, subject, or jump to tab..." class="form-control" style="border: none; background: transparent; font-size: 1.05rem; padding: 0;">
+        <input type="text" id="cmd-search-input" placeholder="Search mess dishes, subjects, societies, or jump to tab..." class="form-control" style="border: none; background: transparent; font-size: 1.05rem; padding: 0;">
         <span class="search-kbd">ESC to close</span>
       </div>
 
       <div id="cmd-results-list" style="max-height: 380px; overflow-y: auto;">
         <!-- Initial suggestions rendered via app.js filterCommandPalette -->
       </div>
+    </div>
+  </div>
+
+  <!-- 9. Install App Guide Modal (Fallback / iOS Safari) -->
+  <div class="modal-backdrop" id="modal-pwa-install">
+    <div class="modal-card" style="max-width: 460px;">
+      <button class="modal-close-btn">✕</button>
+      <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem;">
+        <img src="assets/icon-maskable-192.png" alt="Thapar Pulse App Icon" width="48" height="48" style="border-radius: 12px; border: 1px solid var(--border-subtle);">
+        <div>
+          <h3 style="font-size: 1.15rem; font-weight: 700;">Install Thapar Pulse</h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Add to your Home Screen or Desktop for quick offline-ready access</p>
+        </div>
+      </div>
+
+      <div id="pwa-install-steps" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; font-size: 0.86rem; line-height: 1.55; color: var(--text-secondary);">
+        <!-- Populated dynamically by App.showInstallHelpModal() -->
+      </div>
+
+      <button type="button" class="header-action-btn primary" onclick="App.closeModal('modal-pwa-install')" style="width: 100%; justify-content: center; margin-top: 1rem; padding: 0.65rem;">
+        Got it
+      </button>
     </div>
   </div>
 

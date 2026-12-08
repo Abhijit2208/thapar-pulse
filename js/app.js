@@ -16,6 +16,7 @@ const App = {
     this.initModals();
     this.initTicker();
     this.initTheme();
+    this.initPWA();
 
     this.initHeroTextPressure();
     this.initHeroDust();
@@ -47,7 +48,8 @@ const App = {
     const ctx = canvas.getContext('2d');
     let animId = null;
     let particles = [];
-    const PARTICLE_COUNT = 60;
+    const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const PARTICLE_COUNT = isMobile ? 25 : 60;
 
     const resize = () => {
       canvas.width = window.innerWidth;
@@ -62,8 +64,8 @@ const App = {
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
         radius: Math.random() * 2 + 0.5,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: (Math.random() - 0.5) * 0.3,
+        vx: (Math.random() - 0.5) * (isMobile ? 0.25 : 0.4),
+        vy: (Math.random() - 0.5) * (isMobile ? 0.2 : 0.3),
         alpha: Math.random() * 0.5 + 0.15,
         color: Math.random() > 0.6 ? '225,29,72' : Math.random() > 0.3 ? '245,158,11' : '139,92,246'
       });
@@ -86,19 +88,21 @@ const App = {
         ctx.fillStyle = `rgba(${p.color},${p.alpha})`;
         ctx.fill();
 
-        // Draw connecting lines between nearby particles
-        for (let j = i + 1; j < particles.length; j++) {
-          const p2 = particles[j];
-          const dx = p.x - p2.x;
-          const dy = p.y - p2.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 120) {
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(255,255,255,${0.04 * (1 - dist / 120)})`;
-            ctx.lineWidth = 0.5;
-            ctx.stroke();
+        // Draw connecting lines between nearby particles (skip on mobile for perf)
+        if (!isMobile) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p.x - p2.x;
+            const dy = p.y - p2.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 120) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(255,255,255,${0.04 * (1 - dist / 120)})`;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
           }
         }
       });
@@ -119,34 +123,37 @@ const App = {
       let targetBgX = 0, targetBgY = 0;
       let currentBgX = 0, currentBgY = 0;
 
-      lockScreen.addEventListener('mousemove', (e) => {
+      // Shared handler for both mouse and touch
+      const handleLockPointerMove = (clientX, clientY) => {
         const W = window.innerWidth;
         const H = window.innerHeight;
 
         // Normalized -0.5 to 0.5
-        const nx = (e.clientX / W) - 0.5;
-        const ny = (e.clientY / H) - 0.5;
+        const nx = (clientX / W) - 0.5;
+        const ny = (clientY / H) - 0.5;
 
-        // Card tilt (uses card-relative coords)
+        // Card tilt (uses card-relative coords) — gentler on mobile
         const rect = lockCard.getBoundingClientRect();
-        const cardNx = (e.clientX - rect.left) / rect.width - 0.5;
-        const cardNy = (e.clientY - rect.top) / rect.height - 0.5;
-        const tiltX = cardNy * -14;
-        const tiltY = cardNx * 14;
+        const cardNx = (clientX - rect.left) / rect.width - 0.5;
+        const cardNy = (clientY - rect.top) / rect.height - 0.5;
+        const tiltStrength = isMobile ? 6 : 14;
+        const tiltX = cardNy * -tiltStrength;
+        const tiltY = cardNx * tiltStrength;
         lockCard.style.transform = `perspective(900px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(1.015, 1.015, 1.015)`;
         lockCard.style.setProperty('--mouse-x', ((cardNx + 0.5) * 100) + '%');
         lockCard.style.setProperty('--mouse-y', ((cardNy + 0.5) * 100) + '%');
 
         // Background parallax target (opposite direction, slower)
-        targetBgX = nx * -28;
-        targetBgY = ny * -22;
+        targetBgX = nx * (isMobile ? -14 : -28);
+        targetBgY = ny * (isMobile ? -10 : -22);
 
         // Orb parallax: moves MORE than background for depth layering
+        const orbFactor = isMobile ? 0.5 : 1;
         if (lockOrb) {
-          lockOrb.style.transform = `translate(calc(-50% + ${nx * 55}px), calc(-50% + ${ny * 42}px))`;
+          lockOrb.style.transform = `translate(calc(-50% + ${nx * 55 * orbFactor}px), calc(-50% + ${ny * 42 * orbFactor}px))`;
         }
         if (lockCanvas) {
-          lockCanvas.style.transform = `translate(${nx * 18}px, ${ny * 14}px)`;
+          lockCanvas.style.transform = `translate(${nx * 18 * orbFactor}px, ${ny * 14 * orbFactor}px)`;
         }
 
         if (!bgRafId) {
@@ -154,16 +161,15 @@ const App = {
             currentBgX += (targetBgX - currentBgX) * 0.08;
             currentBgY += (targetBgY - currentBgY) * 0.08;
             lockScreen.style.backgroundPosition = `calc(50% + ${currentBgX}px) calc(50% + ${currentBgY}px)`;
-            // Tilt the entire wrapper pseudo-orbs via a CSS custom property
             lockScreen.style.setProperty('--parallax-x', currentBgX + 'px');
             lockScreen.style.setProperty('--parallax-y', currentBgY + 'px');
             bgRafId = requestAnimationFrame(smoothBg);
           };
           bgRafId = requestAnimationFrame(smoothBg);
         }
-      });
+      };
 
-      lockScreen.addEventListener('mouseleave', () => {
+      const resetLockParallax = () => {
         if (bgRafId) { cancelAnimationFrame(bgRafId); bgRafId = null; }
         lockCard.style.transition = 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
         lockCard.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
@@ -178,7 +184,62 @@ const App = {
           if (lockOrb) lockOrb.style.transition = '';
           if (lockCanvas) lockCanvas.style.transition = '';
         }, 700);
+      };
+
+      // Mouse events
+      lockScreen.addEventListener('mousemove', (e) => {
+        handleLockPointerMove(e.clientX, e.clientY);
       });
+      lockScreen.addEventListener('mouseleave', resetLockParallax);
+
+      // Touch events for mobile tilt/parallax
+      lockScreen.addEventListener('touchmove', (e) => {
+        const t = e.touches[0];
+        if (t) handleLockPointerMove(t.clientX, t.clientY);
+      }, { passive: true });
+      lockScreen.addEventListener('touchend', resetLockParallax, { passive: true });
+
+      // DeviceOrientation gyroscope for mobile (subtle parallax without touch)
+      if (isMobile && window.DeviceOrientationEvent) {
+        let gyroEnabled = false;
+        const enableGyro = () => {
+          if (gyroEnabled) return;
+          gyroEnabled = true;
+
+          const onOrientation = (e) => {
+            if (!lockScreen || lockScreen.classList.contains('unlocked')) return;
+            const gamma = (e.gamma || 0) / 45; // left-right tilt, normalized -1 to 1
+            const beta = ((e.beta || 0) - 45) / 45; // front-back tilt, normalized
+            const nx = Math.max(-0.5, Math.min(0.5, gamma * 0.5));
+            const ny = Math.max(-0.5, Math.min(0.5, beta * 0.5));
+            targetBgX = nx * -14;
+            targetBgY = ny * -10;
+            if (lockOrb) {
+              lockOrb.style.transform = `translate(calc(-50% + ${nx * 28}px), calc(-50% + ${ny * 21}px))`;
+            }
+            if (!bgRafId) {
+              const smoothBg = () => {
+                currentBgX += (targetBgX - currentBgX) * 0.06;
+                currentBgY += (targetBgY - currentBgY) * 0.06;
+                lockScreen.style.setProperty('--parallax-x', currentBgX + 'px');
+                lockScreen.style.setProperty('--parallax-y', currentBgY + 'px');
+                bgRafId = requestAnimationFrame(smoothBg);
+              };
+              bgRafId = requestAnimationFrame(smoothBg);
+            }
+          };
+
+          if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            DeviceOrientationEvent.requestPermission()
+              .then(res => { if (res === 'granted') window.addEventListener('deviceorientation', onOrientation, { passive: true }); })
+              .catch(() => {});
+          } else {
+            window.addEventListener('deviceorientation', onOrientation, { passive: true });
+          }
+        };
+        // Try to enable gyro on first interaction (iOS requires user gesture)
+        lockScreen.addEventListener('touchstart', enableGyro, { once: true, passive: true });
+      }
     }
 
     // Stop background animation when lock screen is hidden
@@ -196,30 +257,32 @@ const App = {
     }
   },
 
-  // Hero background parallax — aura + dust shift with mouse
+  // Hero background parallax — aura + dust shift with mouse AND touch
   _initHeroParallax() {
     const hero = document.getElementById('hero-showcase-container');
     const aura = hero ? hero.querySelector('.hero-radial-aura') : null;
     const dust = hero ? hero.querySelector('.hero-dust-field') : null;
     if (!hero || !aura) return;
 
+    const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     let heroRafId = null;
     let hTargetX = 0, hTargetY = 0;
     let hCurrentX = 0, hCurrentY = 0;
 
-    window.addEventListener('mousemove', (e) => {
+    const handleHeroPointerMove = (clientX, clientY) => {
       const heroRect = hero.getBoundingClientRect();
-      if (e.clientY < heroRect.top - 100 || e.clientY > heroRect.bottom + 100) return;
+      if (clientY < heroRect.top - 100 || clientY > heroRect.bottom + 100) return;
 
-      const nx = (e.clientX / window.innerWidth) - 0.5;
-      const ny = (e.clientY / window.innerHeight) - 0.5;
+      const nx = (clientX / window.innerWidth) - 0.5;
+      const ny = (clientY / window.innerHeight) - 0.5;
 
-      // Aura shifts 40px max, dust 20px max (opposite for depth)
-      hTargetX = nx * 40;
-      hTargetY = ny * 30;
+      // Aura shifts — reduced on mobile for subtlety
+      const auraFactor = isMobile ? 0.5 : 1;
+      hTargetX = nx * 40 * auraFactor;
+      hTargetY = ny * 30 * auraFactor;
 
       if (dust) {
-        dust.style.transform = `translate(${nx * -18}px, ${ny * -14}px)`;
+        dust.style.transform = `translate(${nx * -18 * auraFactor}px, ${ny * -14 * auraFactor}px)`;
       }
 
       if (!heroRafId) {
@@ -231,7 +294,61 @@ const App = {
         };
         heroRafId = requestAnimationFrame(smoothHero);
       }
+    };
+
+    // Mouse parallax
+    window.addEventListener('mousemove', (e) => {
+      handleHeroPointerMove(e.clientX, e.clientY);
     }, { passive: true });
+
+    // Touch parallax
+    hero.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      if (t) handleHeroPointerMove(t.clientX, t.clientY);
+    }, { passive: true });
+
+    // Gyroscope parallax for mobile (works passively without touch)
+    if (isMobile && window.DeviceOrientationEvent) {
+      let gyroActive = false;
+      const enableHeroGyro = () => {
+        if (gyroActive) return;
+        gyroActive = true;
+
+        const onHeroOrientation = (e) => {
+          const heroRect = hero.getBoundingClientRect();
+          // Only apply when hero is roughly visible
+          if (heroRect.bottom < -200 || heroRect.top > window.innerHeight + 200) return;
+          const gamma = (e.gamma || 0) / 45;
+          const beta = ((e.beta || 0) - 45) / 45;
+          const nx = Math.max(-0.5, Math.min(0.5, gamma * 0.4));
+          const ny = Math.max(-0.5, Math.min(0.5, beta * 0.4));
+          hTargetX = nx * 22;
+          hTargetY = ny * 16;
+          if (dust) {
+            dust.style.transform = `translate(${nx * -10}px, ${ny * -8}px)`;
+          }
+          if (!heroRafId) {
+            const smoothHero = () => {
+              hCurrentX += (hTargetX - hCurrentX) * 0.05;
+              hCurrentY += (hTargetY - hCurrentY) * 0.05;
+              aura.style.transform = `translate(calc(-50% + ${hCurrentX}px), calc(-50% + ${hCurrentY}px))`;
+              heroRafId = requestAnimationFrame(smoothHero);
+            };
+            heroRafId = requestAnimationFrame(smoothHero);
+          }
+        };
+
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          DeviceOrientationEvent.requestPermission()
+            .then(res => { if (res === 'granted') window.addEventListener('deviceorientation', onHeroOrientation, { passive: true }); })
+            .catch(() => {});
+        } else {
+          window.addEventListener('deviceorientation', onHeroOrientation, { passive: true });
+        }
+      };
+      // iOS requires user gesture for DeviceOrientationEvent
+      document.addEventListener('touchstart', enableHeroGyro, { once: true, passive: true });
+    }
   },
 
 
@@ -840,45 +957,164 @@ const App = {
     const spans = title.querySelectorAll('span[data-char]');
     if (!spans.length) return;
 
+    const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     let rafId = null;
+    let breatheTimer = null;
+    let isInteracting = false;
+    let touchStartX = 0, touchStartY = 0;
+    let touchStartTime = 0;
 
-    wrap.addEventListener('mousemove', (e) => {
+    // Direct tracking with zero transition lag during active movement
+    const applyPressure = (pointerX, pointerY) => {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
-        const mouseX = e.clientX;
-        const mouseY = e.clientY;
-
         spans.forEach(span => {
+          span.style.transition = 'none'; // Ensure 0-lag tracking!
           const rect = span.getBoundingClientRect();
           const centerX = rect.left + rect.width / 2;
           const centerY = rect.top + rect.height / 2;
-          const dist = Math.hypot(mouseX - centerX, mouseY - centerY);
-          const maxDist = 280;
+          const dist = Math.hypot(pointerX - centerX, pointerY - centerY);
+          const maxDist = isMobile ? Math.min(220, window.innerWidth * 0.45) : 280;
           const factor = Math.max(0, 1 - dist / maxDist);
 
-          // Variable font weight: 300 up to 1000
           const wght = Math.round(300 + factor * 700);
-          // Variable font width: 80 up to 151
           const wdth = Math.round(80 + factor * 71);
-          // Scale factor
-          const scale = (1 + factor * 0.16).toFixed(3);
+          const scaleMult = isMobile ? 0.22 : 0.16;
+          const scale = (1 + factor * scaleMult).toFixed(3);
+          const liftY = isMobile ? (factor * -5).toFixed(1) : '0';
 
           span.style.fontVariationSettings = `'wght' ${wght}, 'wdth' ${wdth}`;
-          span.style.transform = `scale(${scale})`;
+          span.style.transform = `scale(${scale}) translateY(${liftY}px)`;
         });
       });
+    };
+
+    // Smooth return to resting state
+    const resetPressure = (delay = 0) => {
+      setTimeout(() => {
+        if (isInteracting) return;
+        spans.forEach(span => {
+          span.style.transition = 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), font-variation-settings 0.4s ease';
+          span.style.fontVariationSettings = "'wght' 800, 'wdth' 115";
+          span.style.transform = 'scale(1) translateY(0)';
+          setTimeout(() => {
+            if (!isInteracting) span.style.transition = '';
+          }, 450);
+        });
+        scheduleBreathe();
+      }, delay);
+    };
+
+    // Radial ripple wave triggered when a mobile user taps a specific letter
+    const triggerTapRipple = (tapX, tapY) => {
+      let closestIdx = 0;
+      let minDist = Infinity;
+      spans.forEach((span, idx) => {
+        const rect = span.getBoundingClientRect();
+        const dist = Math.abs(tapX - (rect.left + rect.width / 2));
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
+        }
+      });
+
+      spans.forEach((span, idx) => {
+        const distFromCenter = Math.abs(idx - closestIdx);
+        const delay = distFromCenter * 55;
+        setTimeout(() => {
+          span.style.transition = 'transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), font-variation-settings 0.3s ease';
+          span.style.transform = isMobile ? 'scale(1.22) translateY(-7px)' : 'scale(1.28) translateY(-12px)';
+          span.style.fontVariationSettings = "'wght' 1000, 'wdth' 151";
+
+          setTimeout(() => {
+            span.style.transform = 'scale(1) translateY(0)';
+            span.style.fontVariationSettings = "'wght' 800, 'wdth' 115";
+            setTimeout(() => { span.style.transition = ''; }, 400);
+          }, 300);
+        }, delay);
+      });
+
+      scheduleBreathe(3500);
+    };
+
+    // Ambient breathing loop on mobile when idle
+    const runBreatheWave = () => {
+      if (isInteracting) return;
+      spans.forEach((span, i) => {
+        setTimeout(() => {
+          if (isInteracting) return;
+          span.style.transition = 'transform 0.48s ease-in-out, font-variation-settings 0.48s ease-in-out';
+          span.style.fontVariationSettings = "'wght' 950, 'wdth' 140";
+          span.style.transform = isMobile ? 'scale(1.08) translateY(-3px)' : 'scale(1.08)';
+          setTimeout(() => {
+            if (isInteracting) return;
+            span.style.fontVariationSettings = "'wght' 800, 'wdth' 115";
+            span.style.transform = 'scale(1) translateY(0)';
+            setTimeout(() => { span.style.transition = ''; }, 480);
+          }, 380);
+        }, i * 75);
+      });
+      scheduleBreathe(5200);
+    };
+
+    const scheduleBreathe = (delay = 4000) => {
+      if (!isMobile) return;
+      if (breatheTimer) clearTimeout(breatheTimer);
+      breatheTimer = setTimeout(runBreatheWave, delay);
+    };
+
+    // Mouse events (desktop)
+    wrap.addEventListener('mousemove', (e) => {
+      isInteracting = true;
+      applyPressure(e.clientX, e.clientY);
+    });
+    wrap.addEventListener('mouseleave', () => {
+      isInteracting = false;
+      resetPressure(0);
     });
 
-    wrap.addEventListener('mouseleave', () => {
-      spans.forEach(span => {
-        span.style.transition = 'transform 0.4s ease-out, font-variation-settings 0.4s ease-out';
-        span.style.fontVariationSettings = "'wght' 800, 'wdth' 115";
-        span.style.transform = 'scale(1)';
-        setTimeout(() => {
-          span.style.transition = '';
-        }, 400);
-      });
-    });
+    // Touch events for mobile
+    wrap.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      if (!t) return;
+      isInteracting = true;
+      if (breatheTimer) clearTimeout(breatheTimer);
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      touchStartTime = performance.now();
+      applyPressure(t.clientX, t.clientY);
+    }, { passive: true });
+
+    wrap.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      if (!t) return;
+      isInteracting = true;
+      applyPressure(t.clientX, t.clientY);
+    }, { passive: true });
+
+    wrap.addEventListener('touchend', (e) => {
+      isInteracting = false;
+      const duration = performance.now() - touchStartTime;
+      const t = e.changedTouches[0];
+      const movedDist = t ? Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY) : 999;
+
+      // If user tapped cleanly (< 280ms and moved < 15px), trigger tactile radial ripple
+      if (duration < 280 && movedDist < 15 && t) {
+        triggerTapRipple(t.clientX, t.clientY);
+      } else {
+        resetPressure(180);
+      }
+    }, { passive: true });
+
+    wrap.addEventListener('touchcancel', () => {
+      isInteracting = false;
+      resetPressure(0);
+    }, { passive: true });
+
+    // Start ambient breathing animation on mobile
+    if (isMobile) {
+      scheduleBreathe(2200);
+    }
   },
 
   triggerLogoEntrance() {
@@ -886,12 +1122,13 @@ const App = {
     if (!title) return;
     const spans = title.querySelectorAll('span[data-char]');
     if (!spans.length) return;
+    const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
     // Sequential ripple wave cascade across characters: T-H-A-P-A-R P-U-L-S-E
     spans.forEach((span, i) => {
       setTimeout(() => {
         span.style.transition = 'transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), font-variation-settings 0.35s ease';
-        span.style.transform = 'scale(1.28) translateY(-12px)';
+        span.style.transform = isMobile ? 'scale(1.18) translateY(-6px)' : 'scale(1.28) translateY(-12px)';
         span.style.fontVariationSettings = "'wght' 1000, 'wdth' 151";
 
         setTimeout(() => {
@@ -1079,14 +1316,33 @@ const App = {
     this.scrollToSection(`tab-${tabId}`);
   },
 
+  _escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  },
+
+  openCommandPalette() {
+    this.openModal('modal-command-palette');
+    const input = document.getElementById('cmd-search-input');
+    if (input) {
+      input.value = '';
+      this.filterCommandPalette('');
+      setTimeout(() => input.focus(), 100);
+    } else {
+      this.filterCommandPalette('');
+    }
+  },
+
   initCommandPalette() {
     // Listen for Ctrl+K or Cmd+K
     window.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        this.openModal('modal-command-palette');
-        const input = document.getElementById('cmd-search-input');
-        if (input) setTimeout(() => input.focus(), 100);
+        this.openCommandPalette();
       }
     });
 
@@ -1095,46 +1351,184 @@ const App = {
       cmdInput.addEventListener('input', (e) => {
         this.filterCommandPalette(e.target.value);
       });
+      cmdInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && this._filteredCommands && this._filteredCommands.length > 0) {
+          e.preventDefault();
+          this.executeCommand(this._filteredCommands[0]);
+        }
+      });
     }
 
     const headerSearchTrigger = document.getElementById('global-search-trigger');
     if (headerSearchTrigger) {
       headerSearchTrigger.addEventListener('click', () => {
-        this.openModal('modal-command-palette');
-        const input = document.getElementById('cmd-search-input');
-        if (input) setTimeout(() => input.focus(), 100);
+        this.openCommandPalette();
+      });
+    }
+
+    const resultsList = document.getElementById('cmd-results-list');
+    if (resultsList) {
+      resultsList.addEventListener('click', (e) => {
+        const itemEl = e.target.closest('[data-cmd-index]');
+        if (!itemEl || !this._filteredCommands) return;
+        const idx = parseInt(itemEl.dataset.cmdIndex, 10);
+        const cmd = this._filteredCommands[idx];
+        if (cmd) this.executeCommand(cmd);
       });
     }
   },
 
-  filterCommandPalette(query) {
-    const list = document.getElementById('cmd-results-list');
-    if (!list) return;
-
-    const q = query.toLowerCase().trim();
-    const actions = [
+  getSearchableCommands() {
+    const coreActions = [
       { name: "Attendance & Safe Bunk Forecaster", tab: "dashboard", icon: "📊", desc: "Check if you can bunk tomorrow's 8 AM lab" },
       { name: "Find / Post Cab to Rajpura Station", tab: "rideshare", icon: "🚗", desc: "Split taxi fare for Vande Bharat / Shatabdi" },
       { name: "Find Cab to Chandigarh / Airport", tab: "rideshare", icon: "✈️", desc: "Weekend trips to Elante Mall or IXC Airport" },
-      { name: "Hostel J / M / H Mess Menu", tab: "mess", icon: "🍛", desc: "Check today's lunch/dinner & vote if it's edible" },
+      { name: "Hostel J / M / H / E Mess Menu", tab: "mess", icon: "🍛", desc: "Check today's lunch/dinner & vote if it's edible" },
       { name: "COS / Nirvana Food Kiosks Numbers", tab: "mess", icon: "🍔", desc: "Late night Maggi, Rolls Nation & Frappe" },
       { name: "Download MST / EST PYQs", tab: "vault", icon: "📚", desc: "UCS415, UMA010, UTA018 question papers" },
       { name: "Buy / Sell Cycles (Hero Sprint)", tab: "bazaar", icon: "🚲", desc: "Campus bicycle resale & ED drafters" },
       { name: "Lost & Found Items Board", tab: "bazaar", icon: "🔍", desc: "Report or claim lost earphones / Casio calculators" },
       { name: "CCS / OWASP / MLSC Recruitments", tab: "societies", icon: "⚡", desc: "Society test rounds & Saturnalia volunteer drive" },
       { name: "Senior Advice on Placements", tab: "feed", icon: "💡", desc: "Placement & DSA interview roadmaps" },
-      { name: "Target CGPA Simulator", tab: "cgpa", icon: "🎯", desc: "Calculate MST/EST marks for 8.5+ CGPA" }
+      { name: "Target CGPA Simulator", tab: "cgpa", icon: "🎯", desc: "Calculate MST/EST marks for 8.5+ CGPA" },
+      { name: "Install Thapar Pulse App", action: "install", icon: "📲", desc: "Install as an app on Android, iPhone, or Desktop" }
     ];
 
-    const filtered = actions.filter(a => a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q));
+    const data = window.THAPAR_DATA;
+    if (!data) return { coreActions, allItems: coreActions };
 
-    list.innerHTML = filtered.map(a => `
-      <div class="user-quick-profile" onclick="App.executeCommand('${a.tab}')" style="margin-bottom: 0.5rem; justify-content: space-between;">
+    const extraItems = [];
+    const mealLabels = { breakfast: "Breakfast", lunch: "Lunch", snacks: "Snacks", dinner: "Dinner" };
+
+    // Mess menus by hostel, day, and dish
+    if (data.messMenus) {
+      Object.entries(data.messMenus).forEach(([hostel, days]) => {
+        Object.entries(days).forEach(([day, meals]) => {
+          Object.entries(meals).forEach(([mealKey, dishes]) => {
+            if (!Array.isArray(dishes)) return;
+            const mealLabel = mealLabels[mealKey] || mealKey;
+            dishes.forEach(dish => {
+              extraItems.push({
+                name: dish,
+                tab: "mess",
+                hostel,
+                day,
+                icon: "🍽️",
+                desc: `${hostel} • ${day} ${mealLabel}`,
+                searchText: `${dish} ${hostel} ${day} ${mealLabel} mess menu`.toLowerCase()
+              });
+            });
+          });
+        });
+      });
+    }
+
+    // Campus food spots
+    if (Array.isArray(data.foodSpots)) {
+      data.foodSpots.forEach(spot => {
+        extraItems.push({
+          name: spot.name,
+          tab: "mess",
+          icon: "🍔",
+          desc: `${spot.location} • ${spot.famousFor}`,
+          searchText: `${spot.name} ${spot.location} ${spot.famousFor} food`.toLowerCase()
+        });
+      });
+    }
+
+    // Academic Vault PYQs & Notes
+    if (Array.isArray(data.academicVault)) {
+      data.academicVault.forEach(doc => {
+        extraItems.push({
+          name: `${doc.courseCode}: ${doc.title}`,
+          tab: "vault",
+          icon: "📄",
+          desc: `${doc.type} • Sem ${doc.semester} • ${(doc.tags || []).join(', ')}`,
+          searchText: `${doc.courseCode} ${doc.title} ${doc.type} ${doc.branch} ${(doc.tags || []).join(' ')}`.toLowerCase()
+        });
+      });
+    }
+
+    // Marketplace & Lost and Found
+    if (Array.isArray(data.marketplaceItems)) {
+      data.marketplaceItems.forEach(item => {
+        extraItems.push({
+          name: item.title,
+          tab: "bazaar",
+          icon: item.iconEmoji || "🛍️",
+          desc: `₹${item.price} • ${item.category} (${item.sellerHostel})`,
+          searchText: `${item.title} ${item.category} ${item.description} ${item.sellerHostel}`.toLowerCase()
+        });
+      });
+    }
+
+    if (Array.isArray(data.lostAndFound)) {
+      data.lostAndFound.forEach(entry => {
+        extraItems.push({
+          name: `${entry.type}: ${entry.title}`,
+          tab: "bazaar",
+          icon: "🔍",
+          desc: `${entry.location} • ${entry.status}`,
+          searchText: `${entry.type} ${entry.title} ${entry.location} ${entry.details}`.toLowerCase()
+        });
+      });
+    }
+
+    // Societies
+    if (Array.isArray(data.societies)) {
+      data.societies.forEach(soc => {
+        extraItems.push({
+          name: `${soc.name} (${soc.shortName})`,
+          tab: "societies",
+          icon: soc.logoEmoji || "⚡",
+          desc: `${soc.category} • ${soc.recruitmentStatus}`,
+          searchText: `${soc.name} ${soc.shortName} ${soc.category} ${(soc.roles || []).join(' ')}`.toLowerCase()
+        });
+      });
+    }
+
+    return {
+      coreActions,
+      allItems: [...coreActions, ...extraItems]
+    };
+  },
+
+  filterCommandPalette(query) {
+    const list = document.getElementById('cmd-results-list');
+    if (!list) return;
+
+    const q = (query || '').toLowerCase().trim();
+    const { coreActions, allItems } = this.getSearchableCommands();
+
+    let filtered;
+    if (!q) {
+      filtered = coreActions;
+    } else {
+      const tokens = q.split(/\s+/).filter(Boolean);
+      filtered = allItems.filter(item => {
+        const haystack = item.searchText || `${item.name} ${item.desc}`.toLowerCase();
+        return tokens.every(tok => haystack.includes(tok));
+      }).slice(0, 20);
+    }
+
+    this._filteredCommands = filtered;
+
+    if (filtered.length === 0) {
+      list.innerHTML = `
+        <div style="padding: 1.25rem; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
+          No matching items found for "<strong>${this._escapeHtml(query)}</strong>".
+        </div>
+      `;
+      return;
+    }
+
+    list.innerHTML = filtered.map((a, idx) => `
+      <div class="user-quick-profile" data-cmd-index="${idx}" style="margin-bottom: 0.5rem; justify-content: space-between; cursor: pointer;">
         <div style="display: flex; align-items: center; gap: 0.75rem;">
-          <span style="font-size: 1.25rem;">${a.icon}</span>
+          <span style="font-size: 1.25rem;">${this._escapeHtml(a.icon)}</span>
           <div>
-            <h4 style="font-size: 0.9rem; font-weight: 700;">${a.name}</h4>
-            <p style="font-size: 0.75rem; color: var(--text-muted);">${a.desc}</p>
+            <h4 style="font-size: 0.9rem; font-weight: 700;">${this._escapeHtml(a.name)}</h4>
+            <p style="font-size: 0.75rem; color: var(--text-muted);">${this._escapeHtml(a.desc)}</p>
           </div>
         </div>
         <span class="search-kbd">Enter ➔</span>
@@ -1142,9 +1536,24 @@ const App = {
     `).join('');
   },
 
-  executeCommand(tabId) {
+  executeCommand(cmdOrTabId) {
     this.closeModal('modal-command-palette');
-    this.switchTab(tabId);
+    if (typeof cmdOrTabId === 'string') {
+      this.switchTab(cmdOrTabId);
+      return;
+    }
+    if (!cmdOrTabId) return;
+
+    if (cmdOrTabId.action === 'install') {
+      this.triggerInstall();
+      return;
+    }
+
+    if (cmdOrTabId.tab === 'mess' && window.MessModule) {
+      if (cmdOrTabId.hostel) window.MessModule.setHostel(cmdOrTabId.hostel);
+      if (cmdOrTabId.day) window.MessModule.setDay(cmdOrTabId.day);
+    }
+    this.switchTab(cmdOrTabId.tab);
   },
 
   initModals() {
@@ -1264,6 +1673,111 @@ const App = {
         this.showToast(`Switched to ${next} mode`, 'info');
       });
     }
+  },
+
+  _deferredInstallPrompt: null,
+
+  isAppInstalled() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  },
+
+  updateInstallButtons() {
+    const installed = this.isAppInstalled();
+    document.querySelectorAll('[data-install-trigger]').forEach(btn => {
+      btn.style.display = installed ? 'none' : '';
+    });
+  },
+
+  initPWA() {
+    this.updateInstallButtons();
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      const registerSW = () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {
+          // Service worker registration skipped if blocked by environment
+        });
+      };
+      if (document.readyState === 'complete') {
+        registerSW();
+      } else {
+        window.addEventListener('load', registerSW);
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      this._deferredInstallPrompt = e;
+      this.updateInstallButtons();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      this._deferredInstallPrompt = null;
+      this.updateInstallButtons();
+      this.closeModal('modal-pwa-install');
+      this.showToast('Thapar Pulse installed on your device! 🎉', 'success');
+    });
+  },
+
+  async triggerInstall() {
+    if (this.isAppInstalled()) {
+      this.showToast('Thapar Pulse is already installed.', 'info');
+      return;
+    }
+
+    if (this._deferredInstallPrompt) {
+      this._deferredInstallPrompt.prompt();
+      try {
+        const choice = await this._deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          this._deferredInstallPrompt = null;
+          this.updateInstallButtons();
+          return;
+        }
+      } catch (err) {
+        // Fall through to manual install steps if prompt fails
+      }
+      return;
+    }
+
+    this.showInstallHelpModal();
+  },
+
+  showInstallHelpModal() {
+    const stepsEl = document.getElementById('pwa-install-steps');
+    if (stepsEl) {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+
+      if (isIOS) {
+        stepsEl.innerHTML = `
+          <p style="margin-bottom: 0.6rem; font-weight: 700; color: var(--text-primary);">Install on iPhone / iPad (Safari):</p>
+          <ol style="padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.4rem;">
+            <li>Tap the <strong>Share</strong> icon (square with upward arrow) in Safari's toolbar.</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+            <li>Tap <strong>Add</strong> in the top-right corner.</li>
+          </ol>
+        `;
+      } else if (isAndroid) {
+        stepsEl.innerHTML = `
+          <p style="margin-bottom: 0.6rem; font-weight: 700; color: var(--text-primary);">Install on Android (Chrome / Edge):</p>
+          <ol style="padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.4rem;">
+            <li>Tap the browser menu (<strong>⋮</strong>) in the top-right corner.</li>
+            <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+            <li>Confirm <strong>Install</strong> to add the <strong>TP</strong> icon to your phone.</li>
+          </ol>
+        `;
+      } else {
+        stepsEl.innerHTML = `
+          <p style="margin-bottom: 0.6rem; font-weight: 700; color: var(--text-primary);">Install on Desktop (Chrome / Edge):</p>
+          <ol style="padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.4rem;">
+            <li>Click the <strong>Install</strong> icon in the right side of your browser's address bar (or open menu <strong>⋮</strong> → <strong>Save and share / Apps → Install Thapar Pulse</strong>).</li>
+            <li>Confirm <strong>Install</strong> to launch Thapar Pulse in its own app window.</li>
+          </ol>
+        `;
+      }
+    }
+    this.openModal('modal-pwa-install');
   },
 
   // CGPA & Target Grade Simulator Logic
