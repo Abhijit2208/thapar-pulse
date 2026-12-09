@@ -1102,6 +1102,9 @@ const App = {
       isInteracting = false;
       resetPressure(0);
     });
+    wrap.addEventListener('click', () => {
+      if (!isMobile) this.triggerLogoEntrance();
+    });
 
     // Touch events for mobile
     wrap.addEventListener('touchstart', (e) => {
@@ -1715,6 +1718,7 @@ const App = {
     document.documentElement.setAttribute('data-theme', next);
     localStorage.setItem('thapar_theme', next);
     this.syncThemeUI(next);
+    this.triggerLogoEntrance();
     this.showToast(`Switched to ${next} mode`, 'info');
   },
 
