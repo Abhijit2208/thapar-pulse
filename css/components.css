@@ -2442,34 +2442,33 @@
 
 @keyframes redLogoWave {
   0%, 100% {
-    color: #dc2626;
-    filter: drop-shadow(0 4px 10px rgba(220, 38, 38, 0.2));
+    color: #f8fafc;
   }
   50% {
-    color: #ef4444;
-    filter: drop-shadow(0 6px 22px rgba(225, 29, 72, 0.45));
+    color: #fff5f7;
   }
 }
 
 @keyframes redStrokePulse {
   0%, 100% {
-    -webkit-text-stroke-color: rgba(153, 27, 27, 0.35);
-    filter: drop-shadow(0 4px 12px rgba(220, 38, 38, 0.22));
+    -webkit-text-stroke-color: rgba(190, 18, 60, 0.72);
+    filter: drop-shadow(0 4px 12px rgba(225, 29, 72, 0.25));
   }
   50% {
-    -webkit-text-stroke-color: rgba(225, 29, 72, 0.72);
-    filter: drop-shadow(0 8px 24px rgba(225, 29, 72, 0.5));
+    -webkit-text-stroke-color: #f43f5e;
+    filter: drop-shadow(0 6px 24px rgba(225, 29, 72, 0.6));
   }
 }
 
 [data-theme="light"] .text-pressure-title span[data-char] {
-  color: #dc2626;
+  color: #f8fafc;
   animation: redLogoWave 3.2s ease-in-out infinite;
 }
 
 [data-theme="light"] .tp-stroke span[data-char]::after {
-  -webkit-text-stroke-color: rgba(153, 27, 27, 0.38);
-  filter: drop-shadow(0 6px 16px rgba(220, 38, 38, 0.25));
+  -webkit-text-stroke-width: clamp(2.4px, 0.52vw, 6px);
+  -webkit-text-stroke-color: #e11d48;
+  filter: drop-shadow(0 4px 14px rgba(225, 29, 72, 0.35));
   animation: redStrokePulse 3.2s ease-in-out infinite;
 }
 
