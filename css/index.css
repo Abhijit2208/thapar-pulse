@@ -699,13 +699,47 @@ button, input, select, textarea {
   margin-bottom: 4.5rem;
   scroll-margin-top: 85px;
   position: relative;
-  animation: tabSlideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes tabSlideIn {
-  0% { opacity: 0; transform: translateY(24px) scale(0.985); filter: blur(6px); }
-  60% { opacity: 1; filter: blur(0); }
-  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+/* Scroll-Triggered Pop-Up Animation */
+.scroll-pop {
+  opacity: 0;
+  transform: translateY(34px) scale(0.94);
+  will-change: opacity, transform;
+}
+
+.scroll-pop.pop-animating {
+  animation: scrollPopUp 0.6s cubic-bezier(0.22, 1.26, 0.36, 1) var(--pop-delay, 0ms) both;
+}
+
+.scroll-pop.in-view {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+@keyframes scrollPopUp {
+  0% {
+    opacity: 0;
+    transform: translateY(34px) scale(0.94);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-pop,
+  .scroll-pop.pop-animating {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
 }
 
 /* Card System with 3D Elevation and Glass Shimmer */

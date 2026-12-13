@@ -31,6 +31,9 @@ const App = {
     if (window.SocietiesModule) window.SocietiesModule.init();
     if (window.FeedModule) window.FeedModule.init();
 
+    // Initialize scroll-triggered pop-up animations across cards & sections
+    this.initScrollReveal();
+
     // Show initial welcome toast if authenticated
     if (localStorage.getItem('thapar_is_authenticated') === 'true') {
       setTimeout(() => {
@@ -1343,6 +1346,109 @@ const App = {
     });
 
     sections.forEach(sec => observer.observe(sec));
+  },
+
+  initScrollReveal() {
+    if (typeof IntersectionObserver === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const POP_SELECTORS = [
+      '.content-body .tab-view > .card',
+      '.content-body .tab-view > .dashboard-hero > .card',
+      '.stat-overview-card',
+      '.bunk-visualizer-card',
+      '.metric-box',
+      '.subject-card',
+      '.ride-card',
+      '.meal-card',
+      '.spot-card',
+      '.paper-card',
+      '.item-card',
+      '.society-card',
+      '.feed-post-card',
+      '.create-post-card',
+      '#lostfound-items-grid > .card',
+      '#tt-grid-container',
+      '.hostel-tabs',
+      '.vault-search-box'
+    ].join(', ');
+
+    const settleElement = (el) => {
+      if (el._popTimer) {
+        clearTimeout(el._popTimer);
+        el._popTimer = null;
+      }
+      el.classList.remove('pop-animating');
+      el.classList.add('in-view');
+    };
+
+    const revealElement = (el, delayMs) => {
+      if (el.classList.contains('in-view') || el.classList.contains('pop-animating')) return;
+      if (el._popTimer) clearTimeout(el._popTimer);
+      el.classList.add('pop-animating');
+      if (!el.dataset.popBound) {
+        el.dataset.popBound = '1';
+        el.addEventListener('animationend', (e) => {
+          if (e.animationName === 'scrollPopUp' && el.classList.contains('pop-animating')) {
+            settleElement(el);
+          }
+        });
+      }
+      el._popTimer = setTimeout(() => {
+        if (el.classList.contains('pop-animating')) {
+          settleElement(el);
+        }
+      }, 750 + delayMs);
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      let batchIndex = 0;
+      entries.forEach((entry) => {
+        const el = entry.target;
+        if (entry.isIntersecting) {
+          const delayMs = Math.min(batchIndex, 6) * 65;
+          el.style.setProperty('--pop-delay', `${delayMs}ms`);
+          batchIndex++;
+          revealElement(el, delayMs);
+        } else if (entry.boundingClientRect.top > window.innerHeight * 0.98) {
+          // Reset only when below viewport so scrolling back down replays the pop-up
+          if (el._popTimer) {
+            clearTimeout(el._popTimer);
+            el._popTimer = null;
+          }
+          el.classList.remove('in-view', 'pop-animating');
+        } else if (entry.boundingClientRect.top < 0 && !el.classList.contains('in-view')) {
+          // Ensure elements already scrolled past above never get stuck hidden
+          settleElement(el);
+        }
+      });
+    }, {
+      rootMargin: '0px 0px -45px 0px',
+      threshold: 0.04
+    });
+
+    const registerTargets = () => {
+      document.querySelectorAll(POP_SELECTORS).forEach((el, idx) => {
+        if (el.dataset.scrollPopReady) return;
+        el.dataset.scrollPopReady = '1';
+        const siblingIndex = el.parentElement
+          ? Array.from(el.parentElement.children).indexOf(el)
+          : idx;
+        el.style.setProperty('--pop-delay', `${Math.min(Math.max(siblingIndex, 0), 6) * 60}ms`);
+        el.classList.add('scroll-pop');
+        observer.observe(el);
+      });
+    };
+
+    registerTargets();
+
+    const contentBody = document.querySelector('.content-body');
+    if (contentBody && typeof MutationObserver !== 'undefined') {
+      const mutObserver = new MutationObserver(() => {
+        registerTargets();
+      });
+      mutObserver.observe(contentBody, { childList: true, subtree: true });
+    }
   },
 
   switchTab(tabId) {
