@@ -5,22 +5,75 @@
 
 const AcademicModule = {
   vaultItems: [],
+  poolFilter: 'all',
+  subjectFilter: 'all',
   typeFilter: 'all',
   branchFilter: 'all',
   searchQuery: '',
+  displayLimit: 12,
   currentPreviewItem: null,
   currentPreviewPage: 0,
   selectedUploadFile: null,
 
   init() {
     this.vaultItems = [...window.THAPAR_DATA.academicVault];
+    this.populateSubjectSelect();
     this.render();
     this.bindEvents();
     this.bindDropzone();
   },
 
+  _escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  },
+
+  populateSubjectSelect() {
+    const selectEl = document.getElementById('vault-subject-select');
+    if (!selectEl) return;
+
+    const subjects = new Set();
+    this.vaultItems.forEach(item => {
+      if (this.poolFilter !== 'all' && item.pool !== this.poolFilter) return;
+      if (item.subject) subjects.add(item.subject);
+    });
+
+    const sorted = Array.from(subjects).sort();
+    const prev = this.subjectFilter;
+    selectEl.innerHTML = `<option value="all">📚 All Subjects (${sorted.length || 0})</option>` +
+      sorted.map(sub => `<option value="${this._escapeHtml(sub)}">${this._escapeHtml(sub)}</option>`).join('');
+
+    if (sorted.includes(prev)) {
+      selectEl.value = prev;
+    } else {
+      this.subjectFilter = 'all';
+      selectEl.value = 'all';
+    }
+  },
+
+  setPoolFilter(pool) {
+    this.poolFilter = pool;
+    this.displayLimit = 12;
+    document.querySelectorAll('.vault-pool-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.pool === pool);
+    });
+    this.populateSubjectSelect();
+    this.render();
+  },
+
+  setSubjectFilter(subject) {
+    this.subjectFilter = subject;
+    this.displayLimit = 12;
+    this.render();
+  },
+
   setTypeFilter(type) {
     this.typeFilter = type;
+    this.displayLimit = 12;
     document.querySelectorAll('.vault-type-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.type === type);
     });
@@ -29,6 +82,7 @@ const AcademicModule = {
 
   setBranchFilter(branch) {
     this.branchFilter = branch;
+    this.displayLimit = 12;
     document.querySelectorAll('.vault-branch-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.branch === branch);
     });
@@ -37,25 +91,48 @@ const AcademicModule = {
 
   setSearchQuery(q) {
     this.searchQuery = q.toLowerCase().trim();
+    this.displayLimit = 12;
+    this.render();
+  },
+
+  loadMore() {
+    this.displayLimit += 24;
+    this.render();
+  },
+
+  showAll() {
+    this.displayLimit = this.vaultItems.length;
     this.render();
   },
 
   render() {
     const container = document.getElementById('academic-vault-grid');
+    const paginationEl = document.getElementById('vault-pagination-bar');
     if (!container) return;
 
     const filtered = this.vaultItems.filter(item => {
+      // Pool Filter
+      if (this.poolFilter !== 'all' && item.pool !== this.poolFilter) return false;
+
+      // Subject Filter
+      if (this.subjectFilter !== 'all' && item.subject !== this.subjectFilter) return false;
+
       // Format / Type Filter
       if (this.typeFilter !== 'all') {
         const itemType = (item.type || '').toLowerCase();
         const itemFormat = (item.format || '').toLowerCase();
+        const itemCategory = (item.category || '').toLowerCase();
         const tf = this.typeFilter.toLowerCase();
         if (tf === 'pdf' && itemFormat !== 'pdf' && itemType !== 'pdf') return false;
         if (tf === 'ppt' && itemFormat !== 'ppt' && itemType !== 'ppt') return false;
         if ((tf === 'doc' || tf === 'word') && itemFormat !== 'doc' && itemType !== 'doc') return false;
+        if (tf === 'link' && itemFormat !== 'link' && itemType !== 'video' && itemType !== 'playlist') return false;
         if (tf === 'mst' && itemType !== 'mst') return false;
         if (tf === 'est' && itemType !== 'est') return false;
-        if (tf === 'notes' && itemType !== 'notes') return false;
+        if (tf === 'pyq' && itemCategory !== 'pyqs' && itemType !== 'pyq' && itemType !== 'aux' && itemType !== 'mst' && itemType !== 'est') return false;
+        if (tf === 'notes' && itemType !== 'notes' && itemCategory !== 'lectures') return false;
+        if (tf === 'assignments' && itemType !== 'assignments' && itemCategory !== 'assignments') return false;
+        if (tf === 'books' && itemType !== 'books' && itemCategory !== 'books') return false;
       }
 
       // Branch Filter
@@ -73,8 +150,10 @@ const AcademicModule = {
       if (this.searchQuery) {
         const matchesCode = (item.courseCode || '').toLowerCase().includes(this.searchQuery);
         const matchesTitle = (item.title || '').toLowerCase().includes(this.searchQuery);
+        const matchesSubject = (item.subject || '').toLowerCase().includes(this.searchQuery);
+        const matchesPool = (item.pool || '').toLowerCase().includes(this.searchQuery);
         const matchesTag = (item.tags || []).some(t => t.toLowerCase().includes(this.searchQuery));
-        if (!matchesCode && !matchesTitle && !matchesTag) return false;
+        if (!matchesCode && !matchesTitle && !matchesSubject && !matchesPool && !matchesTag) return false;
       }
 
       return true;
@@ -84,54 +163,57 @@ const AcademicModule = {
       container.innerHTML = `
         <div style="grid-column: 1/-1; text-align: center; padding: 3rem; background: var(--bg-surface-elevated); border-radius: var(--radius-lg);">
           <p style="font-size: 1.1rem; color: var(--text-primary); margin-bottom: 0.5rem;">📚 No study materials found</p>
-          <p style="font-size: 0.85rem; color: var(--text-muted);">Try clearing the filters or searching for course codes like <strong>UCS415</strong>, <strong>UCS303</strong>, <strong>UMA010</strong>, or <strong>UTA018</strong>.</p>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Try clearing the filters or searching for course codes like <strong>UMA010</strong>, <strong>UCB008</strong>, <strong>UEE001</strong>, <strong>UPH004</strong>, or <strong>UCS415</strong>.</p>
         </div>
       `;
+      if (paginationEl) paginationEl.style.display = 'none';
       return;
     }
 
-    container.innerHTML = filtered.map(item => {
+    const visibleItems = filtered.slice(0, this.displayLimit);
+
+    container.innerHTML = visibleItems.map(item => {
       const format = (item.format || item.type || 'PDF').toUpperCase();
       const formatClass = format.toLowerCase();
-      let formatBadgeText = `${format} • Sem ${item.semester || 4}`;
-      if (item.type && item.type !== format) {
-        formatBadgeText = `${item.type} (${format}) • Sem ${item.semester || 4}`;
+      let formatBadgeText = `${format} • Sem ${item.semester || 1}`;
+      if (item.type && item.type.toUpperCase() !== format) {
+        formatBadgeText = `${item.type} (${format}) • Sem ${item.semester || 1}`;
       }
 
-      let icon = '📄';
-      if (format === 'PPT') icon = '📊';
-      if (format === 'DOC' || format === 'WORD') icon = '📝';
+      const actionLabel = item.url
+        ? (format === 'LINK' ? '🎥 Open Link' : '📥 Open / PDF')
+        : `📥 Download (${this._escapeHtml(item.fileSize || '3.2 MB')})`;
 
       return `
         <div class="paper-card">
           <div>
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.6rem;">
-              <span class="subject-code">${item.courseCode}</span>
-              <span class="paper-type-tag ${formatClass}">${formatBadgeText}</span>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.6rem; gap: 0.5rem;">
+              <span class="subject-code">${this._escapeHtml(item.courseCode)}</span>
+              <span class="paper-type-tag ${this._escapeHtml(formatClass)}">${this._escapeHtml(formatBadgeText)}</span>
             </div>
 
-            <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.4rem; line-height: 1.3;">${item.title}</h3>
+            <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.4rem; line-height: 1.3;">${this._escapeHtml(item.title)}</h3>
             
             <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 0.5rem;">
-              🏛️ ${item.branch}
+              🏛️ ${this._escapeHtml(item.branch)}
             </p>
 
             <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.6rem 0;">
-              ${(item.tags || []).map(t => `<span style="font-size: 0.7rem; background: rgba(255,255,255,0.05); padding: 0.15rem 0.45rem; border-radius: 4px; color: var(--text-secondary);">${t}</span>`).join('')}
+              ${(item.tags || []).map(t => `<span style="font-size: 0.7rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); padding: 0.15rem 0.45rem; border-radius: 4px; color: var(--text-secondary);">${this._escapeHtml(t)}</span>`).join('')}
             </div>
           </div>
 
           <div>
             <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.75rem; border-top: 1px solid var(--border-subtle); padding-top: 0.5rem;">
-              <span>👤 ${item.uploader}</span>
+              <span>👤 ${this._escapeHtml(item.uploader)}</span>
               <span>⭐ ${item.rating || 5.0} (${item.downloads || 0} dl)</span>
             </div>
 
             <div class="paper-actions">
-              <button class="btn-download-pyq" onclick="AcademicModule.downloadItem('${item.id}', '${item.title}')">
-                <span>📥</span> Download (${item.fileSize || '3.2 MB'})
+              <button class="btn-download-pyq" onclick="AcademicModule.downloadItem('${this._escapeHtml(item.id)}')">
+                ${actionLabel}
               </button>
-              <button class="header-action-btn" onclick="AcademicModule.previewItem('${item.id}')" style="padding: 0.5rem 0.8rem; font-size: 0.82rem;">
+              <button class="header-action-btn" onclick="AcademicModule.previewItem('${this._escapeHtml(item.id)}')" style="padding: 0.5rem 0.8rem; font-size: 0.82rem;">
                 <span>👁️</span> Preview
               </button>
             </div>
@@ -139,6 +221,45 @@ const AcademicModule = {
         </div>
       `;
     }).join('');
+
+    if (paginationEl) {
+      paginationEl.style.display = 'flex';
+      const remaining = filtered.length - visibleItems.length;
+      paginationEl.innerHTML = `
+        <span style="font-size: 0.82rem; color: var(--text-secondary); font-weight: 600;">
+          Showing <strong style="color: var(--text-primary);">${visibleItems.length}</strong> of <strong style="color: var(--text-primary);">${filtered.length}</strong> study resources
+        </span>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          ${remaining > 0 ? `
+            <button type="button" class="header-action-btn primary" onclick="AcademicModule.loadMore()" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;">
+              Load More (+${Math.min(24, remaining)})
+            </button>
+            <button type="button" class="header-action-btn" onclick="AcademicModule.showAll()" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;">
+              Show All (${filtered.length})
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+  },
+
+  getEmbedUrl(rawUrl) {
+    if (!rawUrl) return null;
+    try {
+      const u = new URL(rawUrl);
+      if (u.hostname.includes('youtube.com') || u.hostname.includes('youtu.be')) return null;
+      if (u.hostname.includes('drive.google.com')) {
+        if (u.pathname.includes('/drive/folders/')) return null;
+        const match = u.pathname.match(/\/file\/d\/([^/]+)/);
+        if (match) return `https://drive.google.com/file/d/${match[1]}/preview`;
+      }
+      if (u.hostname.includes('docs.google.com')) {
+        return rawUrl.replace(/\/(edit|view)(\?.*)?$/, '/preview');
+      }
+      return rawUrl;
+    } catch (e) {
+      return null;
+    }
   },
 
   previewItem(id) {
@@ -165,7 +286,10 @@ const AcademicModule = {
     }
 
     if (downloadBtn) {
-      downloadBtn.onclick = () => this.downloadItem(item.id, item.title);
+      downloadBtn.innerText = item.url
+        ? (format === 'LINK' ? '🎥 Open Link' : '📥 Open / PDF')
+        : '📥 Download';
+      downloadBtn.onclick = () => this.downloadItem(item.id);
     }
 
     this.renderPreviewPage();
@@ -181,6 +305,41 @@ const AcademicModule = {
     const nextBtn = document.getElementById('doc-next-page-btn');
 
     if (!item || !bodyEl) return;
+
+    if (item.url) {
+      if (indicatorEl) indicatorEl.innerText = 'Page 1 of 1';
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.disabled = true;
+
+      const embedUrl = this.getEmbedUrl(item.url);
+      if (embedUrl) {
+        bodyEl.innerHTML = `
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 0.85rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
+              <span style="font-size: 0.8rem; color: var(--text-secondary);">📄 Embedded Document Viewer (${this._escapeHtml(item.pool || 'TIET Vault')})</span>
+              <a href="${this._escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="header-action-btn primary" style="padding: 0.35rem 0.8rem; font-size: 0.78rem; text-decoration: none;">
+                Open Full File ↗
+              </a>
+            </div>
+            <iframe src="${this._escapeHtml(embedUrl)}" title="${this._escapeHtml(item.title)}" style="width: 100%; height: 460px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: #fff;" loading="lazy"></iframe>
+          </div>
+        `;
+      } else {
+        bodyEl.innerHTML = `
+          <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-medium); border-radius: var(--radius-lg); padding: 2.25rem; text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">🎥</div>
+            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.4rem;">${this._escapeHtml(item.title)}</h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+              ${this._escapeHtml(item.branch)} • ${this._escapeHtml(item.category || item.type)} • Curated Playlist / Folder
+            </p>
+            <a href="${this._escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="header-action-btn primary" style="padding: 0.65rem 1.35rem; font-size: 0.9rem; text-decoration: none;">
+              Open Resource in New Tab ↗
+            </a>
+          </div>
+        `;
+      }
+      return;
+    }
 
     const pages = item.pages && item.pages.length > 0 ? item.pages : [
       {
@@ -271,16 +430,24 @@ const AcademicModule = {
 
   closePreview() {
     const modal = document.getElementById('modal-preview-doc');
+    const bodyEl = document.getElementById('doc-viewer-body');
     if (modal) modal.classList.remove('active');
+    if (bodyEl) bodyEl.innerHTML = '';
     this.currentPreviewItem = null;
   },
 
-  downloadItem(id, title) {
+  downloadItem(id) {
     const item = this.vaultItems.find(i => i.id === id);
     if (!item) return;
 
     item.downloads = (item.downloads || 0) + 1;
     this.render();
+
+    if (item.url) {
+      window.open(item.url, '_blank', 'noopener,noreferrer');
+      window.App.showToast(`Opening: ${item.title}`, 'success');
+      return;
+    }
 
     // Determine extension and mime type
     const format = (item.format || item.type || 'PDF').toUpperCase();
@@ -448,6 +615,13 @@ Downloaded from ThaparPulse Academic Portal.
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
         this.setSearchQuery(e.target.value);
+      });
+    }
+
+    const subjectSelect = document.getElementById('vault-subject-select');
+    if (subjectSelect) {
+      subjectSelect.addEventListener('change', (e) => {
+        this.setSubjectFilter(e.target.value);
       });
     }
 

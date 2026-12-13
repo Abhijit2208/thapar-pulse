@@ -632,19 +632,34 @@
 
           <!-- Search & Filter Row -->
           <div class="vault-search-box">
-            <div class="search-input-wrapper" style="flex: 1; min-width: 260px;">
+            <div class="search-input-wrapper" style="flex: 1; min-width: 240px;">
               <span>🔍</span>
-              <input type="text" id="vault-search-input" placeholder="Search by course code (e.g., UCS415, UMA010) or topic...">
+              <input type="text" id="vault-search-input" placeholder="Search by course code (e.g., UMA010, UCB008, UEE001), subject, or topic...">
+            </div>
+
+            <select id="vault-subject-select" class="form-control" style="max-width: 280px; min-width: 210px;" aria-label="Filter by Subject">
+              <option value="all">📚 All Subjects</option>
+            </select>
+
+            <!-- Pool Filter Row -->
+            <div class="filter-pills" style="margin-bottom: 0; width: 100%;">
+              <button class="filter-pill vault-pool-btn active" data-pool="all" onclick="AcademicModule.setPoolFilter('all')">🌐 All Pools &amp; Years</button>
+              <button class="filter-pill vault-pool-btn" data-pool="Pool A" onclick="AcademicModule.setPoolFilter('Pool A')">🅰️ Pool A (187)</button>
+              <button class="filter-pill vault-pool-btn" data-pool="Pool B" onclick="AcademicModule.setPoolFilter('Pool B')">🅱️ Pool B (58)</button>
             </div>
 
             <!-- Type / Format Filter Row -->
-            <div class="filter-pills" style="margin-bottom: 0;">
+            <div class="filter-pills" style="margin-bottom: 0; width: 100%;">
               <button class="filter-pill vault-type-btn active" data-type="all" onclick="AcademicModule.setTypeFilter('all')">All Materials</button>
               <button class="filter-pill vault-type-btn" data-type="MST" onclick="AcademicModule.setTypeFilter('MST')">📄 MST Papers</button>
               <button class="filter-pill vault-type-btn" data-type="EST" onclick="AcademicModule.setTypeFilter('EST')">📄 EST Papers</button>
-              <button class="filter-pill vault-type-btn" data-type="Notes" onclick="AcademicModule.setTypeFilter('Notes')">📝 Notes</button>
+              <button class="filter-pill vault-type-btn" data-type="PYQ" onclick="AcademicModule.setTypeFilter('PYQ')">📑 AUX / Quiz PYQs</button>
+              <button class="filter-pill vault-type-btn" data-type="Notes" onclick="AcademicModule.setTypeFilter('Notes')">📝 Notes &amp; Lectures</button>
+              <button class="filter-pill vault-type-btn" data-type="Assignments" onclick="AcademicModule.setTypeFilter('Assignments')">📋 Assignments / Tuts</button>
+              <button class="filter-pill vault-type-btn" data-type="Books" onclick="AcademicModule.setTypeFilter('Books')">📕 Books</button>
               <button class="filter-pill vault-type-btn vault-ppt-pill" data-type="PPT" onclick="AcademicModule.setTypeFilter('PPT')">📊 PPT Slides</button>
               <button class="filter-pill vault-type-btn vault-doc-pill" data-type="DOC" onclick="AcademicModule.setTypeFilter('DOC')">📝 Word Docs</button>
+              <button class="filter-pill vault-type-btn" data-type="LINK" onclick="AcademicModule.setTypeFilter('LINK')">🎥 Playlists / Links</button>
             </div>
 
             <!-- Branch Filter Row -->
@@ -660,6 +675,10 @@
 
           <!-- Vault Grid -->
           <div class="vault-grid" id="academic-vault-grid">
+            <!-- Rendered via academic.js -->
+          </div>
+
+          <div id="vault-pagination-bar" class="vault-pagination-bar">
             <!-- Rendered via academic.js -->
           </div>
 
@@ -1514,6 +1533,7 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts in dependency order -->
+  <script src="js/pool_resources.js"></script>
   <script src="js/data.js"></script>
   <script src="js/attendance.js"></script>
   <script src="js/rideshare.js"></script>

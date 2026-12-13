@@ -661,7 +661,8 @@ const THAPAR_DATA = {
           content: "Q: Find the closed-form generating function for sequence a_n = 3^n - 2^n for n >= 0.\n\nSolution: G(x) = ∑_{n=0}^∞ (3^n - 2^n) x^n = 1/(1 - 3x) - 1/(1 - 2x) = x / ((1 - 3x)(1 - 2x))."
         }
       ]
-    }
+    },
+    ...(window.THAPAR_POOL_RESOURCES || [])
   ],
 
   // Campus Marketplace & Lost & Found

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'thapar-pulse-v9';
+const CACHE_NAME = 'thapar-pulse-v10';
 
 const APP_SHELL = [
   './',
@@ -7,6 +7,7 @@ const APP_SHELL = [
   './favicon.ico',
   './css/index.css',
   './css/components.css',
+  './js/pool_resources.js',
   './js/data.js',
   './js/attendance.js',
   './js/rideshare.js',
