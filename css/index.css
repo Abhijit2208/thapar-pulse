@@ -645,10 +645,24 @@ button, input, select, textarea {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-height: 1.25em;
 }
 
 .ticker-text strong {
   color: var(--text-primary);
+}
+
+.ticker-cursor {
+  display: inline-block;
+  margin-left: 2px;
+  font-weight: 700;
+  color: var(--tiet-crimson);
+  animation: tickerCursorBlink 0.75s step-end infinite;
+}
+
+@keyframes tickerCursorBlink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
 }
 
 /* Page Content Viewport */

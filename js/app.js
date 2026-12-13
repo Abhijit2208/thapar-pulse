@@ -1780,22 +1780,65 @@ const App = {
     if (!tickerEl) return;
 
     const alerts = [
-      "🔥 <strong>CCS HackTU Registrations</strong> are now live for 2026!",
-      "🚨 <strong>Webkiosk Attendance Warning:</strong> Ensure all subjects are >=75% before MST-1 hall tickets release.",
-      "🚗 <strong>Cab Pool Alert:</strong> 3 seats open for Rajpura Junction (Sunday Vande Bharat connection).",
-      "🍛 <strong>Hostel J Mess Special:</strong> Friday slow-cooked Dal Makhani & Gulab Jamun tonight!",
-      "📚 <strong>Academic Vault:</strong> Added 2025 Solved UCS415 (Algorithms) EST Paper with full solutions."
+      { prefix: "🔥 CCS HackTU Registrations", body: " are now live for 2026!" },
+      { prefix: "🚨 Webkiosk Attendance Warning:", body: " Ensure all subjects are >=75% before MST-1 hall tickets release." },
+      { prefix: "🚗 Cab Pool Alert:", body: " 3 seats open for Rajpura Junction (Sunday Vande Bharat connection)." },
+      { prefix: "🍛 Hostel J Mess Special:", body: " Friday slow-cooked Dal Makhani & Gulab Jamun tonight!" },
+      { prefix: "📚 Academic Vault:", body: " Added Pool A & Pool B notes, books, and solved PYQs." }
     ];
 
-    let current = 0;
-    setInterval(() => {
-      current = (current + 1) % alerts.length;
-      tickerEl.style.opacity = '0';
-      setTimeout(() => {
-        tickerEl.innerHTML = alerts[current];
-        tickerEl.style.opacity = '1';
-      }, 300);
-    }, 6000);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let idx = 0;
+      const renderStatic = () => {
+        const item = alerts[idx];
+        tickerEl.innerHTML = `<strong>${this._escapeHtml(item.prefix)}</strong>${this._escapeHtml(item.body)}`;
+      };
+      renderStatic();
+      this.tickerInterval = setInterval(() => {
+        idx = (idx + 1) % alerts.length;
+        renderStatic();
+      }, 6000);
+      return;
+    }
+
+    let alertIndex = 0;
+    let charCount = 0;
+    let isDeleting = false;
+
+    const tick = () => {
+      const item = alerts[alertIndex];
+      const prefixChars = Array.from(item.prefix);
+      const bodyChars = Array.from(item.body);
+      const totalChars = prefixChars.length + bodyChars.length;
+
+      if (!isDeleting) {
+        charCount = Math.min(totalChars, charCount + 1);
+      } else {
+        charCount = Math.max(0, charCount - 1);
+      }
+
+      const typedPrefix = this._escapeHtml(prefixChars.slice(0, Math.min(charCount, prefixChars.length)).join(''));
+      const typedBody = charCount > prefixChars.length
+        ? this._escapeHtml(bodyChars.slice(0, charCount - prefixChars.length).join(''))
+        : '';
+
+      tickerEl.innerHTML = `<strong>${typedPrefix}</strong>${typedBody}<span class="ticker-cursor" aria-hidden="true">|</span>`;
+
+      let nextDelay = isDeleting ? 20 : 40;
+      if (!isDeleting && charCount >= totalChars) {
+        isDeleting = true;
+        nextDelay = 2200;
+      } else if (isDeleting && charCount <= 0) {
+        isDeleting = false;
+        alertIndex = (alertIndex + 1) % alerts.length;
+        nextDelay = 350;
+      }
+
+      this.tickerInterval = setTimeout(tick, nextDelay);
+    };
+
+    if (this.tickerInterval) clearTimeout(this.tickerInterval);
+    tick();
   },
 
   syncThemeUI(theme) {
