@@ -15,6 +15,7 @@ const App = {
     this.initCommandPalette();
     this.initModals();
     this.initTicker();
+    this.initHeroSubline();
     this.initTheme();
     this.initPWA();
 
@@ -1811,10 +1812,72 @@ const App = {
     }, 3800);
   },
 
+  _runTypewriter(timerKey, el, items, { cursorClass = 'ticker-cursor', typeMs = 40, deleteMs = 20, pauseMs = 2200, gapMs = 350 } = {}) {
+    if (!el || !Array.isArray(items) || items.length === 0) return;
+
+    this._typewriterTimers = this._typewriterTimers || {};
+    if (this._typewriterTimers[timerKey]) {
+      clearTimeout(this._typewriterTimers[timerKey]);
+      clearInterval(this._typewriterTimers[timerKey]);
+    }
+
+    const renderParts = (item, count, showCursor) => {
+      const prefixChars = Array.from(item.prefix || '');
+      const bodyChars = Array.from(item.body || '');
+      const typedPrefix = prefixChars.length
+        ? `<strong>${this._escapeHtml(prefixChars.slice(0, Math.min(count, prefixChars.length)).join(''))}</strong>`
+        : '';
+      const typedBody = count > prefixChars.length
+        ? this._escapeHtml(bodyChars.slice(0, count - prefixChars.length).join(''))
+        : '';
+      const cursor = showCursor ? `<span class="${cursorClass}" aria-hidden="true">|</span>` : '';
+      el.innerHTML = `${typedPrefix}${typedBody}${cursor}`;
+    };
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let idx = 0;
+      const showStatic = () => {
+        const item = items[idx];
+        const total = Array.from(item.prefix || '').length + Array.from(item.body || '').length;
+        renderParts(item, total, false);
+      };
+      showStatic();
+      this._typewriterTimers[timerKey] = setInterval(() => {
+        idx = (idx + 1) % items.length;
+        showStatic();
+      }, 6000);
+      return;
+    }
+
+    let itemIdx = 0;
+    let charCount = 0;
+    let isDeleting = false;
+
+    const tick = () => {
+      const item = items[itemIdx];
+      const totalChars = Array.from(item.prefix || '').length + Array.from(item.body || '').length;
+
+      charCount = isDeleting ? Math.max(0, charCount - 1) : Math.min(totalChars, charCount + 1);
+      renderParts(item, charCount, true);
+
+      let nextDelay = isDeleting ? deleteMs : typeMs;
+      if (!isDeleting && charCount >= totalChars) {
+        isDeleting = true;
+        nextDelay = pauseMs;
+      } else if (isDeleting && charCount <= 0) {
+        isDeleting = false;
+        itemIdx = (itemIdx + 1) % items.length;
+        nextDelay = gapMs;
+      }
+
+      this._typewriterTimers[timerKey] = setTimeout(tick, nextDelay);
+    };
+
+    tick();
+  },
+
   initTicker() {
     const tickerEl = document.getElementById('campus-ticker-content');
-    if (!tickerEl) return;
-
     const alerts = [
       { prefix: "🔥 CCS HackTU Registrations", body: " are now live for 2026!" },
       { prefix: "🚨 Webkiosk Attendance Warning:", body: " Ensure all subjects are >=75% before MST-1 hall tickets release." },
@@ -1822,59 +1885,24 @@ const App = {
       { prefix: "🍛 Hostel J Mess Special:", body: " Friday slow-cooked Dal Makhani & Gulab Jamun tonight!" },
       { prefix: "📚 Academic Vault:", body: " Added Pool A & Pool B notes, books, and solved PYQs." }
     ];
+    this._runTypewriter('ticker', tickerEl, alerts, { cursorClass: 'ticker-cursor' });
+  },
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      let idx = 0;
-      const renderStatic = () => {
-        const item = alerts[idx];
-        tickerEl.innerHTML = `<strong>${this._escapeHtml(item.prefix)}</strong>${this._escapeHtml(item.body)}`;
-      };
-      renderStatic();
-      this.tickerInterval = setInterval(() => {
-        idx = (idx + 1) % alerts.length;
-        renderStatic();
-      }, 6000);
-      return;
-    }
-
-    let alertIndex = 0;
-    let charCount = 0;
-    let isDeleting = false;
-
-    const tick = () => {
-      const item = alerts[alertIndex];
-      const prefixChars = Array.from(item.prefix);
-      const bodyChars = Array.from(item.body);
-      const totalChars = prefixChars.length + bodyChars.length;
-
-      if (!isDeleting) {
-        charCount = Math.min(totalChars, charCount + 1);
-      } else {
-        charCount = Math.max(0, charCount - 1);
-      }
-
-      const typedPrefix = this._escapeHtml(prefixChars.slice(0, Math.min(charCount, prefixChars.length)).join(''));
-      const typedBody = charCount > prefixChars.length
-        ? this._escapeHtml(bodyChars.slice(0, charCount - prefixChars.length).join(''))
-        : '';
-
-      tickerEl.innerHTML = `<strong>${typedPrefix}</strong>${typedBody}<span class="ticker-cursor" aria-hidden="true">|</span>`;
-
-      let nextDelay = isDeleting ? 20 : 40;
-      if (!isDeleting && charCount >= totalChars) {
-        isDeleting = true;
-        nextDelay = 2200;
-      } else if (isDeleting && charCount <= 0) {
-        isDeleting = false;
-        alertIndex = (alertIndex + 1) % alerts.length;
-        nextDelay = 350;
-      }
-
-      this.tickerInterval = setTimeout(tick, nextDelay);
-    };
-
-    if (this.tickerInterval) clearTimeout(this.tickerInterval);
-    tick();
+  initHeroSubline() {
+    const sublineEl = document.getElementById('hero-subline-text');
+    const lines = [
+      { body: "Crafting Seamless Campus Experiences For TIET Patiala" },
+      { body: "One Stop Solution For Academic Needs" },
+      { body: "One Stop Solution For MST & EST Preparation" },
+      { body: "One Stop Solution For Real-Time Campus Info" }
+    ];
+    this._runTypewriter('heroSubline', sublineEl, lines, {
+      cursorClass: 'hero-subline-cursor',
+      typeMs: 42,
+      deleteMs: 22,
+      pauseMs: 2400,
+      gapMs: 320
+    });
   },
 
   syncThemeUI(theme) {

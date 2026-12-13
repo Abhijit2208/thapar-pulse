@@ -2128,6 +2128,15 @@
   color: var(--tiet-gold, #f59e0b);
   filter: drop-shadow(0 0 20px rgba(245, 158, 11, 0.55));
   margin: 0;
+  min-height: 1.5em;
+}
+
+.hero-subline-cursor {
+  display: inline-block;
+  margin-left: 3px;
+  font-weight: 800;
+  color: var(--tiet-crimson, #e11d48);
+  animation: tickerCursorBlink 0.75s step-end infinite;
 }
 
 /* Personalized User Banner */
@@ -2142,6 +2151,104 @@
   margin-bottom: 1.75rem;
   font-size: 0.92rem;
   color: var(--text-secondary);
+}
+
+.hero-welcome-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hero-rocket-icon {
+  display: inline-block;
+  animation: heroRocketFloat 2.6s ease-in-out infinite;
+}
+
+@keyframes heroRocketFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(6deg); }
+}
+
+.hero-group-badge {
+  position: relative;
+  overflow: hidden;
+  font-size: 0.78rem;
+  background: rgba(245, 158, 11, 0.18);
+  color: var(--tiet-gold);
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  font-weight: 700;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hero-group-badge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: badgeShimmer 4.2s ease-in-out infinite;
+}
+
+@keyframes badgeShimmer {
+  0%, 55% { transform: translateX(-120%); }
+  85%, 100% { transform: translateX(120%); }
+}
+
+.hero-group-badge:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+}
+
+.hero-live-status {
+  font-size: 0.78rem;
+  color: var(--safe-emerald);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hero-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--safe-emerald);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+  position: relative;
+}
+
+.hero-live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--safe-emerald);
+  animation: liveBeaconPulse 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes liveBeaconPulse {
+  0% { transform: scale(0.75); opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+[data-theme="light"] .hero-group-badge {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+[data-theme="light"] .hero-live-status {
+  color: #047857;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rocket-icon,
+  .hero-group-badge::after,
+  .hero-live-dot::after {
+    animation: none !important;
+  }
 }
 
 .hero-user-summary .user-name-highlight {
