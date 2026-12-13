@@ -204,7 +204,7 @@
   <div class="app-container">
     
     <!-- ====================================================================
-         UNIFIED FLOATING TOP BAR (ALL PANELS IN ONE BAR)
+         UNIFIED FLOATING TOP BAR (CLEAN, ELEGANT, ANIMATED)
          ==================================================================== -->
     <header class="unified-top-bar" id="unified-top-bar">
       <!-- 1. Brand Logo -->
@@ -212,104 +212,83 @@
         <div class="brand-logo-badge">TP</div>
         <div class="brand-text">
           <h1>ThaparPulse</h1>
-          <p>TIET PATIALA</p>
         </div>
       </div>
 
-      <!-- 2. Consolidated Horizontal Navigation Segment (All Panels In One Bar) -->
+      <!-- 2. Minimalist Horizontal Navigation with Animated Sliding Pill -->
       <nav class="bar-nav-menu" id="bar-nav-menu">
+        <div class="nav-active-pill" id="nav-active-pill" aria-hidden="true"></div>
+
         <div class="nav-item active" data-tab-target="dashboard" id="nav-dashboard">
-          <span class="nav-icon">📊</span>
           <span>Attendance</span>
-          <span class="nav-badge live">75%</span>
         </div>
 
         <div class="nav-item" data-tab-target="rideshare" id="nav-rideshare">
-          <span class="nav-icon">🚗</span>
           <span>Cabs</span>
-          <span class="nav-badge">Pool</span>
         </div>
 
         <div class="nav-item" data-tab-target="mess" id="nav-mess">
-          <span class="nav-icon">🍛</span>
           <span>Mess</span>
-          <span class="nav-badge">Live</span>
         </div>
 
         <div class="nav-item" data-tab-target="vault" id="nav-vault">
-          <span class="nav-icon">📚</span>
           <span>Vault</span>
         </div>
-        
+
         <div class="nav-item" data-tab-target="timetable" id="nav-timetable">
-          <span class="nav-icon">📅</span>
           <span>Timetable</span>
-          <span class="nav-badge new" style="background: rgba(16,185,129,0.2); color: var(--safe-emerald);">1B44</span>
         </div>
 
         <div class="nav-item" data-tab-target="cgpa" id="nav-cgpa">
-          <span class="nav-icon">🎯</span>
           <span>CGPA</span>
         </div>
 
-        <div class="nav-item" onclick="App.openModal('modal-counselling-status')" id="nav-counselling" style="cursor: pointer;">
-          <span class="nav-icon">🏛️</span>
-          <span>Allotment</span>
-          <span class="nav-badge" style="background: rgba(245, 158, 11, 0.2); color: var(--tiet-gold); border-color: rgba(245, 158, 11, 0.4);">1B44</span>
-        </div>
-
         <div class="nav-item" data-tab-target="bazaar" id="nav-bazaar">
-          <span class="nav-icon">🛍️</span>
           <span>Bazaar</span>
         </div>
 
         <div class="nav-item" data-tab-target="societies" id="nav-societies">
-          <span class="nav-icon">⚡</span>
           <span>Societies</span>
-          <span class="nav-badge">Hiring</span>
         </div>
 
         <div class="nav-item" data-tab-target="feed" id="nav-feed">
-          <span class="nav-icon">💬</span>
           <span>Feed</span>
         </div>
       </nav>
 
-      <!-- 3. Actions & Profile Group in the Same Bar -->
+      <!-- 3. Streamlined Actions & Profile -->
       <div class="bar-actions-group">
         <!-- Quick Search -->
-        <div class="bar-search-trigger" id="global-search-trigger" title="Command Palette (Ctrl + K)">
+        <button type="button" class="bar-search-trigger" id="global-search-trigger" title="Quick Search (Ctrl + K)">
           <span>🔍</span>
-          <span class="search-kbd">Ctrl K</span>
-        </div>
+          <span class="search-kbd">⌘K</span>
+        </button>
 
         <!-- Add Subject -->
-        <button class="header-action-btn primary compact" onclick="App.openModal('modal-add-subject')" title="Add Subject">
+        <button type="button" class="header-action-btn compact nav-add-btn" onclick="App.openModal('modal-add-subject')" title="Add Subject">
           <span>+</span> <span class="hide-mobile">Subject</span>
         </button>
 
         <!-- Install App -->
-        <button class="header-action-btn compact" id="header-install-btn" data-install-trigger onclick="App.triggerInstall()" title="Install Thapar Pulse App" style="border-color: rgba(245, 158, 11, 0.4); color: var(--tiet-gold);">
-          <span>📲</span> <span class="hide-mobile">Install</span>
+        <button type="button" class="bar-icon-btn install-icon-btn" id="header-install-btn" data-install-trigger onclick="App.triggerInstall()" title="Install Thapar Pulse App">
+          <span>📲</span>
         </button>
 
         <!-- User Profile Pill -->
-        <div class="user-pill-chip" onclick="App.openModal('modal-user-profile')" title="Edit Profile & Target Attendance">
+        <div class="user-pill-chip" onclick="App.openModal('modal-user-profile')" title="Edit Profile & Allotment">
           <div class="user-avatar" id="sidebar-avatar">AT</div>
           <div class="user-pill-text hide-mobile">
             <span class="profile-name-val">Abhijit Tathgir</span>
-            <small class="profile-roll-val">1026020074 • EEC</small>
           </div>
-          <span style="font-size: 0.7rem; color: var(--text-muted);">⚙️</span>
         </div>
 
         <!-- Theme Toggle -->
-        <button class="bar-icon-btn" id="theme-toggle-btn" title="Toggle Dark/Light Mode">
+        <button type="button" class="bar-icon-btn" id="theme-toggle-btn" title="Toggle Dark/Light Mode">
           <span>🌓</span>
         </button>
 
         <!-- Lock Portal -->
-        <button class="bar-icon-btn lock" onclick="App.lockPortal()" title="Lock Screen / Switch Student">
+        <button type="button" class="bar-icon-btn lock" onclick="App.lockPortal()" title="Lock Screen / Switch Student">
           <span>🔒</span>
         </button>
       </div>

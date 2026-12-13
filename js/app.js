@@ -1301,29 +1301,68 @@ const App = {
   initNavigation() {
     // Top Bar Click-to-Scroll handlers
     document.querySelectorAll('[data-tab-target]').forEach(el => {
-      el.addEventListener('click', (e) => {
+      el.addEventListener('click', () => {
         const target = el.dataset.tabTarget;
         const targetId = `tab-${target}`;
         this.scrollToSection(targetId);
       });
     });
 
-    // Initialize ScrollSpy to automatically highlight active tab as you scroll
+    // Initialize ScrollSpy and floating nav pill
     this.initScrollSpy();
+    this.setActiveNavTab(this.currentTab);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => this.updateNavPill());
+    }
+    window.addEventListener('resize', () => this.updateNavPill());
+    window.addEventListener('scroll', () => {
+      const bar = document.getElementById('unified-top-bar');
+      if (bar) bar.classList.toggle('is-scrolled', window.scrollY > 18);
+    }, { passive: true });
+  },
+
+  updateNavPill() {
+    const menu = document.getElementById('bar-nav-menu');
+    const pill = document.getElementById('nav-active-pill');
+    if (!menu || !pill) return;
+
+    const activeItem = menu.querySelector('.nav-item.active');
+    if (!activeItem) {
+      pill.style.opacity = '0';
+      return;
+    }
+
+    pill.style.width = `${activeItem.offsetWidth}px`;
+    pill.style.transform = `translateX(${activeItem.offsetLeft}px)`;
+    pill.style.opacity = '1';
+
+    // Gently keep active item visible if horizontal scroll is needed on narrow screens
+    const targetScrollLeft = activeItem.offsetLeft - (menu.clientWidth - activeItem.offsetWidth) / 2;
+    if (menu.scrollWidth > menu.clientWidth) {
+      menu.scrollTo({ left: Math.max(0, targetScrollLeft), behavior: 'smooth' });
+    }
+  },
+
+  setActiveNavTab(tabId) {
+    this.currentTab = tabId;
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.classList.toggle('active', item.dataset.tabTarget === tabId);
+    });
+    document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tabTarget === tabId);
+    });
+    this.updateNavPill();
   },
 
   scrollToSection(targetId) {
     const el = document.getElementById(targetId);
     if (!el) return;
-    const yOffset = -85; 
+    const yOffset = -85;
     const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
     window.scrollTo({ top: y, behavior: 'smooth' });
 
     const tabId = targetId.replace('tab-', '');
-    this.currentTab = tabId;
-    document.querySelectorAll('.nav-item').forEach(item => {
-      item.classList.toggle('active', item.dataset.tabTarget === tabId);
-    });
+    this.setActiveNavTab(tabId);
   },
 
   initScrollSpy() {
@@ -1334,10 +1373,7 @@ const App = {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           const tabId = entry.target.id.replace('tab-', '');
-          this.currentTab = tabId;
-          document.querySelectorAll('.nav-item').forEach(item => {
-            item.classList.toggle('active', item.dataset.tabTarget === tabId);
-          });
+          this.setActiveNavTab(tabId);
         }
       });
     }, {
@@ -1868,6 +1904,14 @@ const App = {
     localStorage.setItem('thapar_theme', next);
     this.syncThemeUI(next);
     this.triggerLogoEntrance();
+
+    const headerBtn = document.getElementById('theme-toggle-btn');
+    if (headerBtn) {
+      headerBtn.classList.remove('spinning');
+      void headerBtn.offsetWidth;
+      headerBtn.classList.add('spinning');
+    }
+
     this.showToast(`Switched to ${next} mode`, 'info');
   },
 
