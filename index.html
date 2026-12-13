@@ -1484,27 +1484,81 @@
     </div>
   </div>
 
-  <!-- Mobile Bottom Navigation Bar -->
-  <nav class="mobile-bottom-bar">
-    <button class="mobile-nav-btn active" data-tab-target="dashboard">
-      <span>📊</span>
-      <span>Attendance</span>
+  <!-- Mobile Quick-Navigation Sheet ("More" drawer) -->
+  <div id="mobile-more-backdrop" class="mobile-more-backdrop" onclick="App.toggleMobileMoreSheet(true)" aria-hidden="true"></div>
+  <section id="mobile-more-sheet" class="mobile-more-sheet" role="dialog" aria-modal="true" aria-label="More Campus Sections" aria-hidden="true">
+    <div class="mobile-sheet-handle" aria-hidden="true"></div>
+    <div class="mobile-sheet-header">
+      <div class="mobile-sheet-title-group">
+        <span class="mobile-sheet-badge">1B44 · TIET</span>
+        <h3>Explore Campus</h3>
+      </div>
+      <button type="button" class="mobile-sheet-close" onclick="App.toggleMobileMoreSheet(true)" aria-label="Close menu">✕</button>
+    </div>
+    <div class="mobile-sheet-grid">
+      <button type="button" class="mobile-sheet-item" data-tab-target="timetable" onclick="App.selectMobileSheetTab('timetable')">
+        <span class="mobile-sheet-icon">📅</span>
+        <span class="mobile-sheet-label">Timetable</span>
+      </button>
+      <button type="button" class="mobile-sheet-item" data-tab-target="cgpa" onclick="App.selectMobileSheetTab('cgpa')">
+        <span class="mobile-sheet-icon">🎓</span>
+        <span class="mobile-sheet-label">CGPA Calc</span>
+      </button>
+      <button type="button" class="mobile-sheet-item" data-tab-target="bazaar" onclick="App.selectMobileSheetTab('bazaar')">
+        <span class="mobile-sheet-icon">🛍️</span>
+        <span class="mobile-sheet-label">Bazaar</span>
+      </button>
+      <button type="button" class="mobile-sheet-item" data-tab-target="societies" onclick="App.selectMobileSheetTab('societies')">
+        <span class="mobile-sheet-icon">🎭</span>
+        <span class="mobile-sheet-label">Societies</span>
+      </button>
+      <button type="button" class="mobile-sheet-item" data-tab-target="feed" onclick="App.selectMobileSheetTab('feed')">
+        <span class="mobile-sheet-icon">💬</span>
+        <span class="mobile-sheet-label">Live Feed</span>
+      </button>
+      <button type="button" class="mobile-sheet-item" onclick="App.toggleMobileMoreSheet(true); App.openCommandPalette()">
+        <span class="mobile-sheet-icon">🔍</span>
+        <span class="mobile-sheet-label">Quick Search</span>
+      </button>
+    </div>
+    <div class="mobile-sheet-utils">
+      <button type="button" class="mobile-sheet-util-btn" onclick="App.toggleTheme(); App.toggleMobileMoreSheet(true)">
+        <span>🌓</span>
+        <span>Theme</span>
+      </button>
+      <button type="button" class="mobile-sheet-util-btn" onclick="App.toggleMobileMoreSheet(true); App.triggerInstall()">
+        <span>📲</span>
+        <span>Install App</span>
+      </button>
+      <button type="button" class="mobile-sheet-util-btn mobile-sheet-util-danger" onclick="App.toggleMobileMoreSheet(true); App.lockPortal()">
+        <span>🔒</span>
+        <span>Lock</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Mobile Floating Bottom Navigation Dock -->
+  <nav id="mobile-bottom-bar" class="mobile-bottom-bar" aria-label="Mobile Navigation">
+    <div id="mobile-nav-active-pill" class="mobile-nav-active-pill" aria-hidden="true"></div>
+    <button type="button" class="mobile-nav-btn active" data-tab-target="dashboard" aria-label="Attendance">
+      <span class="mobile-nav-icon">📊</span>
+      <span class="mobile-nav-label">Attendance</span>
     </button>
-    <button class="mobile-nav-btn" data-tab-target="rideshare">
-      <span>🚗</span>
-      <span>Cabs</span>
+    <button type="button" class="mobile-nav-btn" data-tab-target="rideshare" aria-label="Cabs">
+      <span class="mobile-nav-icon">🚗</span>
+      <span class="mobile-nav-label">Cabs</span>
     </button>
-    <button class="mobile-nav-btn" data-tab-target="mess">
-      <span>🍛</span>
-      <span>Mess</span>
+    <button type="button" class="mobile-nav-btn" data-tab-target="mess" aria-label="Mess">
+      <span class="mobile-nav-icon">🍛</span>
+      <span class="mobile-nav-label">Mess</span>
     </button>
-    <button class="mobile-nav-btn" data-tab-target="vault">
-      <span>📚</span>
-      <span>Vault</span>
+    <button type="button" class="mobile-nav-btn" data-tab-target="vault" aria-label="Vault">
+      <span class="mobile-nav-icon">📚</span>
+      <span class="mobile-nav-label">Vault</span>
     </button>
-    <button class="mobile-nav-btn" data-tab-target="feed">
-      <span>💬</span>
-      <span>Feed</span>
+    <button type="button" id="mobile-more-btn" class="mobile-nav-btn" onclick="App.toggleMobileMoreSheet()" aria-label="More sections" aria-expanded="false" aria-controls="mobile-more-sheet">
+      <span class="mobile-nav-icon">✨</span>
+      <span class="mobile-nav-label">More</span>
     </button>
   </nav>
 
