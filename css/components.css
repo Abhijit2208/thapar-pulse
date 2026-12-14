@@ -336,19 +336,218 @@
   padding: 2.75rem 2rem;
   position: relative;
   z-index: 1;
+  overflow: hidden;
+}
+
+.lock-door-aura {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(247, 36, 92, 0.22) 0%, rgba(56, 189, 248, 0.08) 48%, transparent 74%);
+  filter: blur(26px);
+  pointer-events: none;
+  z-index: 0;
+  animation: doorAuraBreathe 5.2s ease-in-out infinite;
+}
+
+[data-theme="light"] .lock-door-aura {
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.24) 0%, rgba(251, 146, 60, 0.12) 48%, transparent 74%);
 }
 
 .lock-illustration-img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 300px;
   height: auto;
   display: block;
+  overflow: visible;
   filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
 }
 
 .lock-illustration-img:hover {
   transform: scale(1.03);
+}
+
+.lock-door-svg {
+  animation: doorSceneFloat 6.4s ease-in-out infinite;
+}
+
+.door-frame-group {
+  animation: doorArchReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.door-window-sheen {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: doorWindowBeam 4.8s ease-in-out infinite;
+}
+
+.door-knob-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: doorKnobRipple 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.door-knob-halo-delay {
+  animation-delay: 1.4s;
+}
+
+.door-knob-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: doorKnobPulse 2.8s ease-in-out infinite;
+}
+
+.door-char-group {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation:
+    doorCharWalkIn 0.95s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both,
+    doorCharIdleReach 4.2s 1.2s ease-in-out infinite;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lock-illustration-side:hover .door-knob-core,
+.lock-card-split:has(.btn-google-pill:hover) .door-knob-core {
+  filter: drop-shadow(0 0 12px rgba(247, 36, 92, 0.95));
+  transform: scale(1.16);
+}
+
+.lock-illustration-side:hover .lock-door-svg,
+.lock-card-split:has(.btn-google-pill:hover) .lock-door-svg {
+  transform: translateY(-4px) scale(1.03);
+  filter: drop-shadow(0 16px 30px rgba(247, 36, 92, 0.2));
+}
+
+.door-mote {
+  opacity: 0;
+  animation: doorMoteFloat 5.6s ease-in-out infinite;
+}
+
+.door-mote-2 {
+  animation-delay: 1.8s;
+  animation-duration: 6.4s;
+}
+
+.door-mote-3 {
+  animation-delay: 3.1s;
+  animation-duration: 5.1s;
+}
+
+@keyframes doorSceneFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+@keyframes doorArchReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes doorWindowBeam {
+  0% {
+    transform: translate3d(-120px, -20px, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  65%, 100% {
+    transform: translate3d(420px, 20px, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes doorKnobRipple {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  75%, 100% {
+    transform: scale(2.55);
+    opacity: 0;
+  }
+}
+
+@keyframes doorKnobPulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 4px rgba(247, 36, 92, 0.45));
+  }
+  45% {
+    transform: scale(1.14);
+    filter: drop-shadow(0 0 14px rgba(247, 36, 92, 0.9));
+  }
+}
+
+@keyframes doorCharWalkIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(44px, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes doorCharIdleReach {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-5px, -3px, 0) rotate(-0.9deg);
+  }
+}
+
+@keyframes doorAuraBreathe {
+  0%, 100% {
+    transform: scale(0.94);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes doorMoteFloat {
+  0% {
+    transform: translate3d(0, 18px, 0) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.78;
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(0, -34px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lock-door-svg,
+  .lock-door-aura,
+  .door-frame-group,
+  .door-window-sheen,
+  .door-knob-halo,
+  .door-knob-core,
+  .door-char-group,
+  .door-mote {
+    animation: none !important;
+  }
 }
 
 .lock-form-side {
