@@ -365,14 +365,172 @@ const App = {
 
 
 
+  setLockView(view = 'google') {
+    const googleView = document.getElementById('lock-view-google');
+    const pickerView = document.getElementById('lock-view-google-picker');
+    const lockForm = document.getElementById('form-lock-login');
+    const otpForm = document.getElementById('form-lock-otp');
+    const titleEl = document.getElementById('lock-card-title');
+    const subtitleEl = document.getElementById('lock-card-subtitle');
+
+    if (googleView) googleView.style.display = view === 'google' ? 'flex' : 'none';
+    if (pickerView) pickerView.style.display = view === 'picker' ? 'flex' : 'none';
+    if (lockForm) lockForm.style.display = view === 'otp-creds' ? 'flex' : 'none';
+    if (otpForm) otpForm.style.display = view === 'otp-verify' ? 'flex' : 'none';
+
+    if (titleEl && subtitleEl) {
+      if (view === 'google') {
+        titleEl.innerText = 'Welcome Back';
+        subtitleEl.innerText = 'Sign in with your campus Google ID to continue';
+      } else if (view === 'picker') {
+        titleEl.innerText = 'Campus Google ID';
+        subtitleEl.innerText = 'Sign in only with an email ending with @thapar.edu';
+      } else if (view === 'otp-creds') {
+        titleEl.innerText = 'Campus 2FA Login';
+        subtitleEl.innerText = 'Enter your @thapar.edu Email & Roll Number Password';
+      } else if (view === 'otp-verify') {
+        titleEl.innerText = 'Verify Live OTP';
+        subtitleEl.innerText = 'Enter the 6-digit verification code to unlock';
+      }
+    }
+
+    this.clearLockAlert();
+  },
+
+  showLockAlert(message) {
+    const alertEl = document.getElementById('lock-auth-alert');
+    const alertText = document.getElementById('lock-auth-alert-text');
+    if (!alertEl || !alertText) return;
+    alertText.innerText = message;
+    alertEl.style.display = 'none';
+    void alertEl.offsetWidth;
+    alertEl.style.display = 'flex';
+  },
+
+  clearLockAlert() {
+    const alertEl = document.getElementById('lock-auth-alert');
+    if (alertEl) alertEl.style.display = 'none';
+  },
+
+  signInWithCampusEmail(email, googleName = '') {
+    const check = window.THAPAR_DATA.verifyThaparCampusLogin(email, googleName);
+    const googleHint = document.getElementById('google-email-hint');
+    const googleInput = document.getElementById('google-email-input');
+
+    if (!check.valid) {
+      this.showLockAlert(check.reason);
+      this.showToast(`❌ ${check.reason}`, 'error');
+      if (googleHint) {
+        googleHint.innerText = `⚠ ${check.reason}`;
+        googleHint.style.color = 'var(--danger-rose)';
+        googleHint.style.display = 'block';
+      }
+      if (googleInput) googleInput.focus();
+      return false;
+    }
+
+    this.clearLockAlert();
+    const cs = window.THAPAR_DATA.counsellingStatus;
+    let name = check.student?.name || 'TIET Student';
+    let branch = check.student?.branch || 'Engineering';
+    let sem = check.student?.semester || 1;
+    let group = check.student?.group || '1B44';
+
+    if (check.roll === cs.enrollmentNumber || check.roll === '1026020074') {
+      name = cs.applicantName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+      branch = cs.allottedBranch;
+      sem = cs.semester;
+      group = cs.classGroup;
+    }
+
+    this.unlockPortal(name, check.roll, branch, 'Hostel J (Tower 3)', sem, group, check.email);
+    return true;
+  },
+
+  initGoogleAuthIntegration(clientId) {
+    if (!clientId) return;
+    const scriptId = 'google-gsi-sdk';
+    const setupGsi = () => {
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
+      const customBtn = document.getElementById('btn-google-signin');
+      const gsiMount = document.getElementById('g_id_signin_mount');
+      if (!gsiMount) return;
+
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        hd: 'thapar.edu',
+        callback: (response) => {
+          try {
+            const part = response.credential.split('.')[1];
+            const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+            const payload = JSON.parse(decodeURIComponent(escape(atob(base64))));
+            if (!payload.email || !window.THAPAR_DATA.isThaparEmail(payload.email)) {
+              const errMsg = 'Google sign-in failed. Only @thapar.edu accounts are permitted.';
+              this.showLockAlert(errMsg);
+              this.showToast(`❌ ${errMsg}`, 'error');
+              return;
+            }
+            this.signInWithCampusEmail(payload.email, payload.name || '');
+          } catch (err) {
+            this.showLockAlert('Google sign-in failed. Only @thapar.edu accounts are permitted.');
+          }
+        }
+      });
+
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      window.google.accounts.id.renderButton(gsiMount, {
+        theme: isLight ? 'outline' : 'filled_black',
+        shape: 'pill',
+        text: 'signin_with',
+        size: 'large'
+      });
+      if (customBtn) customBtn.style.display = 'none';
+      gsiMount.style.display = 'flex';
+    };
+
+    if (document.getElementById(scriptId)) {
+      setupGsi();
+      return;
+    }
+    const s = document.createElement('script');
+    s.id = scriptId;
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.defer = true;
+    s.onload = setupGsi;
+    document.head.appendChild(s);
+  },
+
   initAuth() {
-    const isAuth = localStorage.getItem('thapar_is_authenticated');
+    let isAuth = localStorage.getItem('thapar_is_authenticated');
     const lockScreen = document.getElementById('lock-screen');
     const lockForm = document.getElementById('form-lock-login');
     const otpForm = document.getElementById('form-lock-otp');
     const demoBtn = document.getElementById('btn-quick-demo');
+    const googleBtn = document.getElementById('btn-google-signin');
+    const switchOtpBtn = document.getElementById('btn-switch-otp-mode');
+    const backToGoogleBtn = document.getElementById('btn-back-to-google');
+    const backToGoogleOtpBtn = document.getElementById('btn-back-to-google-from-otp');
+    const googleEmailForm = document.getElementById('form-google-email');
+    const googleEmailInput = document.getElementById('google-email-input');
+    const googleEmailHint = document.getElementById('google-email-hint');
 
-    // Populate lock screen inputs if existing profile exists
+    // Enforce strict @thapar.edu session & migrate any old @gmail.com stored profiles
+    const savedProfileRaw = localStorage.getItem('thapar_user_profile');
+    if (savedProfileRaw) {
+      try {
+        const parsed = JSON.parse(savedProfileRaw);
+        if (!parsed.email || !window.THAPAR_DATA.isThaparEmail(parsed.email)) {
+          isAuth = 'false';
+          localStorage.setItem('thapar_is_authenticated', 'false');
+          parsed.email = 'abhijit.tathgir@thapar.edu';
+          localStorage.setItem('thapar_user_profile', JSON.stringify(parsed));
+        }
+        window.THAPAR_DATA.userProfile = { ...window.THAPAR_DATA.userProfile, ...parsed };
+      } catch (e) {}
+    }
+
+    // Populate lock screen inputs if existing valid @thapar.edu profile exists
     const p = window.THAPAR_DATA.userProfile;
     const emailInput = document.getElementById('lock-email-input');
     const pwdInput = document.getElementById('lock-password-input');
@@ -385,8 +543,74 @@ const App = {
     const resendOtpBtn = document.getElementById('btn-resend-otp');
     const backToCredsBtn = document.getElementById('btn-back-to-creds');
 
-    if (emailInput && p.email) emailInput.value = p.email;
+    if (emailInput && p.email && window.THAPAR_DATA.isThaparEmail(p.email)) {
+      emailInput.value = p.email;
+    }
     if (pwdInput && p.rollNumber) pwdInput.value = p.rollNumber;
+
+    // Optional live Google Identity Services if client ID is configured
+    const configuredClientId = window.THAPAR_GOOGLE_CLIENT_ID || '';
+    if (configuredClientId) {
+      this.initGoogleAuthIntegration(configuredClientId);
+    }
+
+    // Google Sign-In Entry & Navigation Toggles
+    if (googleBtn) {
+      googleBtn.addEventListener('click', () => {
+        this.setLockView('picker');
+        setTimeout(() => {
+          if (googleEmailInput) googleEmailInput.focus();
+        }, 120);
+      });
+    }
+
+    if (switchOtpBtn) {
+      switchOtpBtn.addEventListener('click', () => {
+        this.setLockView('otp-creds');
+        setTimeout(() => {
+          if (emailInput) emailInput.focus();
+        }, 120);
+      });
+    }
+
+    if (backToGoogleBtn) {
+      backToGoogleBtn.addEventListener('click', () => this.setLockView('google'));
+    }
+
+    if (backToGoogleOtpBtn) {
+      backToGoogleOtpBtn.addEventListener('click', () => this.setLockView('google'));
+    }
+
+    if (googleEmailInput && googleEmailHint) {
+      googleEmailInput.addEventListener('input', () => {
+        const val = googleEmailInput.value.trim();
+        this.clearLockAlert();
+        if (!val) {
+          googleEmailHint.style.display = 'none';
+          return;
+        }
+        if (window.THAPAR_DATA.isThaparEmail(val)) {
+          googleEmailHint.innerText = '✓ Valid @thapar.edu campus Google ID';
+          googleEmailHint.style.color = 'var(--safe-emerald)';
+          googleEmailHint.style.display = 'block';
+        } else if (val.includes('@')) {
+          googleEmailHint.innerText = '⚠ Must end with @thapar.edu (personal emails rejected)';
+          googleEmailHint.style.color = 'var(--danger-rose)';
+          googleEmailHint.style.display = 'block';
+        } else {
+          googleEmailHint.innerText = 'Type your full ID ending in @thapar.edu';
+          googleEmailHint.style.color = 'var(--text-muted)';
+          googleEmailHint.style.display = 'block';
+        }
+      });
+    }
+
+    if (googleEmailForm && googleEmailInput) {
+      googleEmailForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        this.signInWithCampusEmail(googleEmailInput.value.trim());
+      });
+    }
 
     // Show / Hide Password Toggle
     if (togglePwdBtn && pwdInput) {
@@ -401,10 +625,24 @@ const App = {
       });
     }
 
-    // Real-time batch decoding & Email-Roll binding validation
+    // Real-time @thapar.edu check, batch decoding & Email-Roll binding validation
     const updateRealtimeValidation = () => {
       const email = emailInput ? emailInput.value.trim() : '';
       const roll = pwdInput ? pwdInput.value.trim() : '';
+
+      if (emailHint) {
+        if (!email) {
+          emailHint.style.display = 'none';
+        } else if (window.THAPAR_DATA.isThaparEmail(email)) {
+          emailHint.innerText = '✓ Official @thapar.edu ID';
+          emailHint.style.color = 'var(--safe-emerald)';
+          emailHint.style.display = 'block';
+        } else {
+          emailHint.innerText = '⚠ Only @thapar.edu emails are allowed';
+          emailHint.style.color = 'var(--danger-rose)';
+          emailHint.style.display = 'block';
+        }
+      }
 
       // 1. Batch & Branch decoder on roll
       if (pwdInput && batchHint) {
@@ -418,11 +656,11 @@ const App = {
         }
       }
 
-      // 2. Strict Email <-> Roll connection check
+      // 2. Strict Email (@thapar.edu) <-> Roll connection check
       if (email && roll.length >= 6 && matchHint) {
         const check = window.THAPAR_DATA.verifyEmailRollMatch(email, roll);
         if (check.valid) {
-          matchHint.innerText = `✓ Verified Match: Email is registered to Roll ${check.roll} (${check.student.name || 'Student'})`;
+          matchHint.innerText = `✓ Verified Match: @thapar.edu ID verified for Roll ${check.roll} (${check.student.name || 'Student'})`;
           matchHint.style.color = 'var(--safe-emerald)';
           matchHint.style.display = 'block';
         } else {
@@ -464,7 +702,6 @@ const App = {
 
     const sendOtp = (email, roll, studentData = null) => {
       generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
-      const decoded = window.THAPAR_DATA.decodeRollNumber(roll);
       const cs = window.THAPAR_DATA.counsellingStatus;
 
       let name = studentData?.name || "Abhijit Tathgir";
@@ -489,10 +726,8 @@ const App = {
         hostel: "Hostel J (Tower 3)"
       };
 
-      // Switch to OTP Form
-      if (lockForm) lockForm.style.display = 'none';
-      if (otpForm) otpForm.style.display = 'flex';
-      
+      this.setLockView('otp-verify');
+
       const targetEmailEl = document.getElementById('otp-target-email');
       const displayCodeEl = document.getElementById('otp-display-code');
       if (targetEmailEl) targetEmailEl.innerText = email;
@@ -507,7 +742,7 @@ const App = {
       }
     };
 
-    // Step 1: Request OTP Form (Strict Verification)
+    // Step 1: Request OTP Form (Strict @thapar.edu Verification)
     if (lockForm) {
       lockForm.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -515,18 +750,21 @@ const App = {
         const roll = pwdInput ? pwdInput.value.trim() : '';
 
         if (!email || !roll) {
-          this.showToast('Please enter both TIET Registered Email and Roll Number', 'error');
+          this.showLockAlert('Please enter both @thapar.edu Email and Roll Number.');
+          this.showToast('Please enter both @thapar.edu Email and Roll Number', 'error');
           return;
         }
 
         if (roll.length < 6) {
+          this.showLockAlert('Roll Number must be at least 6 digits.');
           this.showToast('Roll Number must be at least 6 digits', 'error');
           return;
         }
 
-        // STRICT VERIFICATION: Email must be mapped to Roll Number
+        // STRICT VERIFICATION: Must end with @thapar.edu & match Roll Number
         const check = window.THAPAR_DATA.verifyEmailRollMatch(email, roll);
         if (!check.valid) {
+          this.showLockAlert(check.reason);
           this.showToast(`❌ Access Declined: ${check.reason}`, 'error');
           if (matchHint) {
             matchHint.innerText = `❌ ${check.reason}`;
@@ -536,7 +774,8 @@ const App = {
           return;
         }
 
-        sendOtp(email, roll, check.student);
+        this.clearLockAlert();
+        sendOtp(check.email, check.roll, check.student);
       });
     }
 
@@ -565,8 +804,7 @@ const App = {
     if (backToCredsBtn) {
       backToCredsBtn.addEventListener('click', () => {
         if (otpTimerInterval) clearInterval(otpTimerInterval);
-        if (otpForm) otpForm.style.display = 'none';
-        if (lockForm) lockForm.style.display = 'flex';
+        this.setLockView('otp-creds');
       });
     }
 
@@ -577,11 +815,13 @@ const App = {
         const enteredOtp = otpInput ? otpInput.value.trim() : '';
 
         if (!enteredOtp) {
+          this.showLockAlert('Please enter the 6-digit verification code.');
           this.showToast('Please enter the 6-digit verification code', 'error');
           return;
         }
 
         if (enteredOtp !== generatedOtp) {
+          this.showLockAlert('Invalid OTP Code. Please check the code above.');
           this.showToast('❌ Invalid OTP Code. Please check the code above.', 'error');
           return;
         }
@@ -593,7 +833,8 @@ const App = {
             pendingUserData.branch,
             pendingUserData.hostel,
             pendingUserData.semester,
-            pendingUserData.group
+            pendingUserData.group,
+            pendingUserData.email
           );
         }
       });
@@ -605,13 +846,15 @@ const App = {
       lockScreen.classList.remove('unlocked');
     }
 
-    // Demo Login Preset (Abhijit Tathgir)
+    this.setLockView('google');
+
+    // Demo Login Preset (@thapar.edu)
     if (demoBtn) {
       demoBtn.addEventListener('click', () => {
-        if (emailInput) emailInput.value = 'abhijit.tathgir@gmail.com';
+        if (emailInput) emailInput.value = 'abhijit.tathgir@thapar.edu';
         if (pwdInput) pwdInput.value = '1026020074';
         updateRealtimeValidation();
-        sendOtp('abhijit.tathgir@gmail.com', '1026020074');
+        sendOtp('abhijit.tathgir@thapar.edu', '1026020074');
         setTimeout(() => {
           if (otpInput && generatedOtp) {
             otpInput.value = generatedOtp;
@@ -621,12 +864,12 @@ const App = {
     }
   },
 
-  unlockPortal(name, roll, branch, hostel, semester = 1, group = '1B44') {
+  unlockPortal(name, roll, branch, hostel, semester = 1, group = '1B44', email = '') {
     const lockScreen = document.getElementById('lock-screen');
     const countdownOverlay = document.getElementById('countdown-overlay');
 
     // Store pending data for after countdown
-    this._pendingUnlock = { name, roll, branch, hostel, semester, group };
+    this._pendingUnlock = { name, roll, branch, hostel, semester, group, email };
 
     // Hide lock screen first
     if (lockScreen) {
@@ -727,7 +970,7 @@ const App = {
     const data = this._pendingUnlock;
     if (!data) return;
 
-    const { name, roll, branch, hostel, semester, group } = data;
+    const { name, roll, branch, hostel, semester, group, email } = data;
 
     // Create and attach dynamic shockwave ripple for cinematic unlock
     const shockwave = document.createElement('div');
@@ -742,7 +985,8 @@ const App = {
       branch,
       hostel,
       semester,
-      group
+      group,
+      ...(email ? { email } : {})
     });
 
     // Detect and switch attendance courses according to batch
@@ -1202,15 +1446,13 @@ const App = {
   lockPortal() {
     const lockScreen = document.getElementById('lock-screen');
     localStorage.setItem('thapar_is_authenticated', 'false');
+    this.setLockView('google');
 
     if (lockScreen) {
       lockScreen.classList.remove('unlocked');
     }
 
-    const nameInput = document.getElementById('lock-name-input');
-    if (nameInput) setTimeout(() => nameInput.focus(), 200);
-
-    this.showToast('Campus portal locked. Please login to enter.', 'info');
+    this.showToast('Campus portal locked. Please sign in with your @thapar.edu ID.', 'info');
   },
 
   initProfile() {

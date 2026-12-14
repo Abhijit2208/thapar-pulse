@@ -121,11 +121,11 @@ const THAPAR_DATA = {
     seatAllottedCategory: "INTERNATIONAL ENGG. PROG."
   },
 
-  // Official TIET Student Registry Database (Strict Email <-> Roll Number Mapping)
+  // Official TIET Student Registry Database (Strict @thapar.edu Email <-> Roll Number Mapping)
   studentRegistry: {
     "1026020074": {
       name: "Abhijit Tathgir",
-      emails: ["abhijit.tathgir@gmail.com", "abhijittathgir@gmail.com", "abhijit.tathgir@thapar.edu", "1026020074@thapar.edu"],
+      emails: ["abhijit.tathgir@thapar.edu", "abhijittathgir@thapar.edu", "1026020074@thapar.edu"],
       group: "1B44",
       branch: "Civil Engineering (IEP - Univ of Queensland)",
       semester: 1,
@@ -134,7 +134,7 @@ const THAPAR_DATA = {
     },
     "102401742": {
       name: "Aarav Sharma",
-      emails: ["aarav.sharma@gmail.com", "aaravsharma@gmail.com", "aarav.sharma@thapar.edu", "102401742@thapar.edu"],
+      emails: ["aarav.sharma@thapar.edu", "aaravsharma@thapar.edu", "102401742@thapar.edu"],
       group: "2CO11",
       branch: "Computer Science & Engineering (COPC)",
       semester: 4,
@@ -143,7 +143,7 @@ const THAPAR_DATA = {
     },
     "102103890": {
       name: "Kabir Malhotra",
-      emails: ["kabir.malhotra@gmail.com", "kabirmalhotra@gmail.com", "kabir.malhotra@thapar.edu", "102103890@thapar.edu"],
+      emails: ["kabir.malhotra@thapar.edu", "kabirmalhotra@thapar.edu", "102103890@thapar.edu"],
       group: "4CO11",
       branch: "Computer Engineering (COE)",
       semester: 8,
@@ -152,7 +152,7 @@ const THAPAR_DATA = {
     },
     "102315022": {
       name: "Simran Kaur",
-      emails: ["simran.kaur@gmail.com", "simrankaur@gmail.com", "simran.kaur@thapar.edu", "102315022@thapar.edu"],
+      emails: ["simran.kaur@thapar.edu", "simrankaur@thapar.edu", "102315022@thapar.edu"],
       group: "3CO15",
       branch: "Computer Science & Business Systems (COBS)",
       semester: 6,
@@ -161,10 +161,74 @@ const THAPAR_DATA = {
     }
   },
 
+  isThaparEmail(email) {
+    if (!email || typeof email !== 'string') return false;
+    const clean = email.trim().toLowerCase();
+    return /^[^\s@]+@(?:[a-z0-9-]+\.)*thapar\.edu$/i.test(clean);
+  },
+
+  verifyThaparCampusLogin(email, googleName = '') {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (!cleanEmail) {
+      return { valid: false, reason: "Please enter your @thapar.edu campus email ID." };
+    }
+    if (!this.isThaparEmail(cleanEmail)) {
+      return {
+        valid: false,
+        reason: "Google sign-in failed. Only @thapar.edu accounts are permitted."
+      };
+    }
+
+    const foundEntry = Object.entries(this.studentRegistry).find(([, st]) =>
+      st.emails.some(e => e.toLowerCase() === cleanEmail)
+    );
+    if (foundEntry) {
+      const [regRoll, student] = foundEntry;
+      return { valid: true, roll: regRoll, email: cleanEmail, student };
+    }
+
+    const localPart = cleanEmail.split('@')[0];
+    const rollMatch = localPart.match(/\d{6,10}/);
+    const derivedRoll = rollMatch ? rollMatch[0] : "1026020074";
+    const decoded = this.decodeRollNumber(derivedRoll);
+    const cleanedWords = localPart
+      .replace(/_(?:be|me|mca|phd|msc)\d{2}$/i, '')
+      .replace(/[._\d]+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(' ');
+
+    const displayName = googleName && googleName.trim()
+      ? googleName.trim()
+      : (cleanedWords || "TIET Student");
+
+    return {
+      valid: true,
+      roll: derivedRoll,
+      email: cleanEmail,
+      student: {
+        name: displayName,
+        rollNumber: derivedRoll,
+        group: "1B44",
+        branch: decoded ? decoded.branchName : "Engineering",
+        semester: decoded ? decoded.semester : 1
+      }
+    };
+  },
+
   verifyEmailRollMatch(email, roll) {
-    if (!email || !roll) return { valid: false, reason: "Please enter both Gmail ID and Roll Number" };
+    if (!email || !roll) return { valid: false, reason: "Please enter both @thapar.edu Email ID and Roll Number." };
     const cleanEmail = email.trim().toLowerCase();
     const cleanRoll = roll.trim().replace(/\D/g, '');
+
+    if (!this.isThaparEmail(cleanEmail)) {
+      return {
+        valid: false,
+        reason: "Only @thapar.edu campus emails are permitted to log in."
+      };
+    }
 
     // 1. Direct registry lookup by Roll Number
     if (this.studentRegistry[cleanRoll]) {
@@ -173,10 +237,10 @@ const THAPAR_DATA = {
       if (matchesEmail) {
         return { valid: true, student, roll: cleanRoll, email: cleanEmail };
       } else {
-        const expectedGmail = student.emails.find(e => e.endsWith('@gmail.com')) || student.emails[0];
+        const expectedCampusEmail = student.emails[0];
         return { 
           valid: false, 
-          reason: `Gmail '${cleanEmail}' is NOT registered for Roll Number ${cleanRoll}. Registered Gmail: ${expectedGmail}.` 
+          reason: `Email '${cleanEmail}' is NOT registered for Roll Number ${cleanRoll}. Expected: ${expectedCampusEmail}.` 
         };
       }
     }
@@ -190,19 +254,27 @@ const THAPAR_DATA = {
       if (registeredRoll !== cleanRoll) {
         return {
           valid: false,
-          reason: `Gmail '${cleanEmail}' belongs to Roll Number ${registeredRoll} (${student.name}), not ${cleanRoll}. Access declined.`
+          reason: `Email '${cleanEmail}' belongs to Roll Number ${registeredRoll} (${student.name}), not ${cleanRoll}. Access declined.`
         };
       }
     }
 
-    // 3. Name or Roll matching inside the Gmail localpart (e.g. [name][roll]@gmail.com)
+    // 3. Name or Roll matching inside the @thapar.edu localpart
     const localPart = cleanEmail.split('@')[0].toLowerCase();
-    if (localPart.includes(cleanRoll) || (cleanRoll.length >= 6 && localPart.includes(cleanRoll.slice(-4)))) {
+    if (localPart.includes(cleanRoll) || (cleanRoll.length >= 6 && localPart.includes(cleanRoll.slice(-4))) || localPart.length >= 2) {
       const decoded = this.decodeRollNumber(cleanRoll);
+      const displayName = localPart
+        .replace(/_(?:be|me|mca|phd|msc)\d{2}$/i, '')
+        .replace(/[._\d]+/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+        .join(' ') || "TIET Student";
       return {
         valid: true,
         student: {
-          name: localPart.replace(/[._\d]/g, ' ').trim() || "TIET Student",
+          name: displayName,
           rollNumber: cleanRoll,
           group: "1B44",
           branch: decoded ? decoded.branchName : "Engineering",
@@ -213,17 +285,16 @@ const THAPAR_DATA = {
       };
     }
 
-    // Otherwise decline!
     return {
       valid: false,
-      reason: `Verification Declined: Gmail '${cleanEmail}' does not match the registered records for Roll Number ${cleanRoll}.`
+      reason: `Verification Declined: '${cleanEmail}' is not a valid @thapar.edu campus ID.`
     };
   },
 
   // User Profile Default
   userProfile: {
     name: "Abhijit Tathgir",
-    email: "abhijit.tathgir@gmail.com",
+    email: "abhijit.tathgir@thapar.edu",
     rollNumber: "1026020074",
     group: "1B44",
     branch: "Civil Engineering (IEP - Univ of Queensland)",

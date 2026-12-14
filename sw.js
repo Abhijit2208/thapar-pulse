@@ -1,4 +1,4 @@
-const CACHE_NAME = 'thapar-pulse-v15';
+const CACHE_NAME = 'thapar-pulse-v16';
 
 const APP_SHELL = [
   './',
@@ -23,7 +23,8 @@ const APP_SHELL = [
   './assets/favicon-192.png',
   './assets/tp-mark-512.png',
   './assets/icon-maskable-192.png',
-  './assets/icon-maskable-512.png'
+  './assets/icon-maskable-512.png',
+  './assets/auth-login.svg'
 ];
 
 self.addEventListener('install', (event) => {

@@ -105,83 +105,164 @@
     <div class="lock-orb-purple" id="lock-orb-purple"></div>
     <div class="lock-grain-overlay"></div>
     
-    <div class="lock-card">
+    <div class="lock-card lock-card-split">
       <button type="button" class="lock-theme-toggle-btn" id="lock-theme-toggle-btn" onclick="App.toggleTheme()" title="Toggle Light/Dark Mode">
         <span id="lock-theme-icon">☀️</span>
         <span id="lock-theme-label">Light</span>
       </button>
 
-      <div class="lock-logo-badge">
-        <span>TP</span>
-        <div class="lock-badge-pulse"></div>
+      <!-- Left Column: Doorway Vector Illustration (ThaparConnect Style) -->
+      <div class="lock-illustration-side">
+        <img src="assets/auth-login.svg" alt="ThaparPulse Campus Login" class="lock-illustration-img">
       </div>
-      
-      <h2 class="lock-title">ThaparPulse Gateway</h2>
-      <p class="lock-subtitle" id="lock-card-subtitle">Enter your TIET Registered Email & Roll Number Password</p>
-      <div style="display: inline-block; background: rgba(16, 185, 129, 0.15); color: var(--safe-emerald); font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.6rem; border-radius: 4px; margin-bottom: 1rem; border: 1px solid rgba(16, 185, 129, 0.3);" id="lock-security-badge">🔒 100% Secure • Live 2FA OTP Protected</div>
 
-      <!-- Step 1: Credentials Form -->
-      <form class="lock-form" id="form-lock-login">
-        <div class="form-group" style="margin-bottom: 0;">
-          <label class="form-label">Username (Registered Gmail ID)</label>
-          <input type="email" id="lock-email-input" placeholder="e.g. abhijit.tathgir@gmail.com" required class="form-control" autocomplete="username">
-          <p id="lock-email-hint" style="font-size: 0.72rem; color: var(--safe-emerald); margin-top: 0.25rem; font-weight: 600; display: none;"></p>
+      <!-- Right Column: Google @thapar.edu Sign-In & Campus Auth -->
+      <div class="lock-form-side">
+        <div class="lock-brand-mini">
+          <span class="lock-mini-badge">TP</span>
+          <span>ThaparPulse</span>
         </div>
 
-        <div class="form-group" style="margin-bottom: 0;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <label class="form-label" style="margin-bottom: 0.25rem;">Password (TIET Roll Number)</label>
-            <span id="toggle-pwd-btn" style="font-size: 0.72rem; color: var(--text-muted); cursor: pointer; user-select: none;">👁️ Show</span>
+        <h2 class="lock-title" id="lock-card-title">Welcome Back</h2>
+        <p class="lock-subtitle" id="lock-card-subtitle">Sign in with your campus Google ID to continue</p>
+
+        <div class="lock-domain-chip" id="lock-domain-chip">
+          <span class="lock-domain-dot"></span>
+          <span>Restricted to <strong>@thapar.edu</strong> emails only</span>
+        </div>
+
+        <!-- Inline Error / Status Alert -->
+        <div class="lock-auth-alert" id="lock-auth-alert" role="alert" style="display: none;">
+          <span class="lock-alert-icon">⚠️</span>
+          <span id="lock-auth-alert-text">Only @thapar.edu accounts are permitted.</span>
+        </div>
+
+        <!-- View 1: Primary Google Sign-In Entry -->
+        <div class="lock-google-view" id="lock-view-google">
+          <div class="lock-google-btn-wrap">
+            <button type="button" class="btn-google-pill" id="btn-google-signin">
+              <svg class="google-g-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+              </svg>
+              <span>Sign in with Google</span>
+            </button>
+            <div id="g_id_signin_mount" style="display: none;"></div>
           </div>
-          <input type="password" id="lock-password-input" placeholder="e.g. 1026020074" pattern="[0-9]{6,12}" required class="form-control" autocomplete="current-password">
-          <p id="lock-batch-hint" style="font-size: 0.72rem; color: var(--tiet-gold); margin-top: 0.35rem; font-weight: 600;"></p>
-          <p id="lock-match-hint" style="font-size: 0.75rem; font-weight: 700; margin-top: 0.25rem; display: none;"></p>
+
+          <div class="lock-divider"><span>or</span></div>
+
+          <div class="lock-secondary-actions">
+            <button type="button" class="lock-secondary-link" id="btn-switch-otp-mode">
+              🔑 Use @thapar.edu &amp; Roll No. OTP
+            </button>
+            <button type="button" class="lock-secondary-link lock-install-link" id="lock-install-btn" data-install-trigger onclick="App.triggerInstall()">
+              📲 Install App
+            </button>
+          </div>
         </div>
 
-        <button type="submit" class="btn-unlock-portal" id="btn-request-otp">
-          <span>📩</span> Send Live OTP
-        </button>
+        <!-- View 2: Interactive Google @thapar.edu Account Chooser -->
+        <div class="lock-picker-view" id="lock-view-google-picker" style="display: none;">
+          <div class="picker-header-row">
+            <div class="picker-title-wrap">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+              </svg>
+              <span>Choose your @thapar.edu account</span>
+            </div>
+            <button type="button" class="picker-back-btn" id="btn-back-to-google">← Back</button>
+          </div>
 
-        <button type="button" class="btn-quick-demo" id="btn-quick-demo">
-          ⚡ Quick Demo Login (Fresher Preset)
-        </button>
+          <button type="button" class="picker-account-card" id="btn-preset-thapar-account" onclick="App.signInWithCampusEmail('abhijit.tathgir@thapar.edu', 'Abhijit Tathgir')">
+            <div class="picker-avatar">AT</div>
+            <div class="picker-account-info">
+              <div class="picker-account-name">Abhijit Tathgir</div>
+              <div class="picker-account-email">abhijit.tathgir@thapar.edu</div>
+            </div>
+            <span class="picker-account-arrow">→</span>
+          </button>
 
-        <button type="button" class="btn-quick-demo" id="lock-install-btn" data-install-trigger onclick="App.triggerInstall()" style="border-color: rgba(245, 158, 11, 0.35); color: var(--tiet-gold);">
-          📲 Install Thapar Pulse App
-        </button>
-      </form>
+          <form class="lock-form picker-email-form" id="form-google-email">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="google-email-input">Or use another @thapar.edu Google ID</label>
+              <input type="email" id="google-email-input" placeholder="e.g. name_be25@thapar.edu" required class="form-control" autocomplete="email">
+              <p id="google-email-hint" class="google-email-hint" style="display: none;"></p>
+            </div>
+            <button type="submit" class="btn-unlock-portal" style="margin-top: 0.25rem;">
+              <span>Continue with @thapar.edu</span>
+            </button>
+          </form>
+        </div>
 
-      <!-- Step 2: Live OTP Verification Form (Hidden Initially) -->
-      <form class="lock-form" id="form-lock-otp" style="display: none;">
-        <div class="otp-live-badge" id="otp-live-badge">
-          <div>
-            <div style="font-size: 0.72rem; color: var(--text-muted); text-align: left;">Live OTP Sent to <span id="otp-target-email" style="color: var(--text-primary); font-weight: 700;"></span></div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.2rem;">
-              <span class="otp-code-highlight" id="otp-display-code">------</span>
+        <!-- View 3A: Roll Number + @thapar.edu Credentials Form (Strict @thapar.edu) -->
+        <form class="lock-form" id="form-lock-login" style="display: none;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Campus Email (@thapar.edu)</label>
+            <input type="email" id="lock-email-input" placeholder="e.g. abhijit.tathgir@thapar.edu" required class="form-control" autocomplete="username">
+            <p id="lock-email-hint" style="font-size: 0.72rem; color: var(--safe-emerald); margin-top: 0.25rem; font-weight: 600; display: none;"></p>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label class="form-label" style="margin-bottom: 0.25rem;">Password (TIET Roll Number)</label>
+              <span id="toggle-pwd-btn" style="font-size: 0.72rem; color: var(--text-muted); cursor: pointer; user-select: none;">👁️ Show</span>
+            </div>
+            <input type="password" id="lock-password-input" placeholder="e.g. 1026020074" pattern="[0-9]{6,12}" required class="form-control" autocomplete="current-password">
+            <p id="lock-batch-hint" style="font-size: 0.72rem; color: var(--tiet-gold); margin-top: 0.35rem; font-weight: 600;"></p>
+            <p id="lock-match-hint" style="font-size: 0.75rem; font-weight: 700; margin-top: 0.25rem; display: none;"></p>
+          </div>
+
+          <button type="submit" class="btn-unlock-portal" id="btn-request-otp">
+            <span>📩</span> Send Live OTP
+          </button>
+
+          <button type="button" class="btn-quick-demo" id="btn-quick-demo">
+            ⚡ Quick Demo Login (@thapar.edu)
+          </button>
+
+          <button type="button" class="lock-secondary-link" id="btn-back-to-google-from-otp" style="margin-top: 0.1rem;">
+            ← Back to Google Sign-In
+          </button>
+        </form>
+
+        <!-- View 3B: Live OTP Verification Form (Hidden Initially) -->
+        <form class="lock-form" id="form-lock-otp" style="display: none;">
+          <div class="otp-live-badge" id="otp-live-badge">
+            <div>
+              <div style="font-size: 0.72rem; color: var(--text-muted); text-align: left;">Live OTP Sent to <span id="otp-target-email" style="color: var(--text-primary); font-weight: 700;"></span></div>
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.2rem;">
+                <span class="otp-code-highlight" id="otp-display-code">------</span>
+              </div>
+            </div>
+            <button type="button" class="btn-autofill-otp" id="btn-autofill-otp">📋 Auto-Fill</button>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" style="text-align: center; display: block;">Enter 6-Digit Live Verification Code</label>
+            <div class="otp-input-wrap">
+              <input type="text" id="lock-otp-input" maxlength="6" pattern="[0-9]{6}" placeholder="······" required class="form-control otp-input-field" autocomplete="one-time-code">
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.35rem;">
+              <span style="font-size: 0.75rem; color: var(--text-muted);" id="otp-timer-text">Resend in <strong style="color: var(--tiet-gold);" id="otp-timer-count">60s</strong></span>
+              <button type="button" id="btn-resend-otp" style="background: none; border: none; font-size: 0.75rem; color: var(--tiet-crimson); cursor: pointer; font-weight: 700; display: none;">🔄 Resend OTP</button>
             </div>
           </div>
-          <button type="button" class="btn-autofill-otp" id="btn-autofill-otp">📋 Auto-Fill</button>
-        </div>
 
-        <div class="form-group" style="margin-bottom: 0;">
-          <label class="form-label" style="text-align: center; display: block;">Enter 6-Digit Live Verification Code</label>
-          <div class="otp-input-wrap">
-            <input type="text" id="lock-otp-input" maxlength="6" pattern="[0-9]{6}" placeholder="······" required class="form-control otp-input-field" autocomplete="one-time-code">
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.35rem;">
-            <span style="font-size: 0.75rem; color: var(--text-muted);" id="otp-timer-text">Resend in <strong style="color: var(--tiet-gold);" id="otp-timer-count">60s</strong></span>
-            <button type="button" id="btn-resend-otp" style="background: none; border: none; font-size: 0.75rem; color: var(--tiet-crimson); cursor: pointer; font-weight: 700; display: none;">🔄 Resend OTP</button>
-          </div>
-        </div>
+          <button type="submit" class="btn-unlock-portal" id="btn-verify-otp">
+            <span>🔓</span> Verify OTP &amp; Unlock Portal
+          </button>
 
-        <button type="submit" class="btn-unlock-portal" id="btn-verify-otp">
-          <span>🔓</span> Verify OTP & Unlock Portal
-        </button>
-
-        <button type="button" class="btn-quick-demo" id="btn-back-to-creds" style="color: var(--text-muted); border-color: var(--border-subtle);">
-          ← Change Email / Roll Number
-        </button>
-      </form>
+          <button type="button" class="btn-quick-demo" id="btn-back-to-creds" style="color: var(--text-muted); border-color: var(--border-subtle);">
+            ← Change @thapar.edu Email / Roll Number
+          </button>
+        </form>
+      </div>
     </div>
   </div>
 

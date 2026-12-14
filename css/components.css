@@ -295,20 +295,20 @@
 }
 
 
-/* Lock Card — Glassmorphism with glow */
+/* Lock Card — Two-Pane Glassmorphism Gateway (ThaparConnect Structure) */
 .lock-card {
-  background: rgba(12, 16, 28, 0.85);
+  background: rgba(18, 20, 27, 0.9);
   backdrop-filter: blur(30px) saturate(1.4);
   -webkit-backdrop-filter: blur(30px) saturate(1.4);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-xl);
+  border-radius: 24px;
   padding: 2.5rem 2rem;
   width: 100%;
   max-width: 460px;
   box-shadow:
-    0 0 0 1px rgba(225, 29, 72, 0.15),
-    0 25px 80px rgba(0, 0, 0, 0.85),
-    0 0 60px rgba(225, 29, 72, 0.12),
+    0 0 0 1px rgba(225, 29, 72, 0.12),
+    0 25px 80px rgba(0, 0, 0, 0.8),
+    0 0 60px rgba(225, 29, 72, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
   text-align: center;
   position: relative;
@@ -316,6 +316,344 @@
   overflow: hidden;
   animation: lockCardEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   opacity: 0;
+}
+
+.lock-card.lock-card-split {
+  max-width: 880px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 0.96fr 1.04fr;
+  min-height: 460px;
+  text-align: left;
+}
+
+.lock-illustration-side {
+  background: rgba(255, 255, 255, 0.02);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.75rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.lock-illustration-img {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lock-illustration-img:hover {
+  transform: scale(1.03);
+}
+
+.lock-form-side {
+  padding: 3rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  text-align: left;
+  position: relative;
+  z-index: 1;
+}
+
+.lock-brand-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  margin-bottom: 0.85rem;
+}
+
+.lock-mini-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--tiet-crimson), #be123c);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(225, 29, 72, 0.35);
+}
+
+.lock-domain-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: #fda4af;
+  background: rgba(225, 29, 72, 0.1);
+  border: 1px solid rgba(244, 63, 94, 0.25);
+  padding: 0.3rem 0.72rem;
+  border-radius: 9999px;
+  margin-bottom: 1.25rem;
+}
+
+.lock-domain-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f43f5e;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.7);
+}
+
+.lock-auth-alert {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  font-size: 0.81rem;
+  font-weight: 600;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  line-height: 1.4;
+  background: rgba(244, 63, 94, 0.12);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+  animation: lockAlertShake 0.35s ease;
+}
+
+@keyframes lockAlertShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.lock-google-view {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.lock-google-btn-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.btn-google-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.65rem 1.4rem 0.65rem 0.75rem;
+  border-radius: 9999px;
+  background: #202229;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-google-pill:hover {
+  background: #2a2d36;
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44);
+}
+
+.btn-google-pill:active {
+  transform: scale(0.97);
+}
+
+.google-g-svg {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.lock-divider {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0.9rem;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.lock-divider::before,
+.lock-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lock-secondary-actions {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.lock-secondary-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lock-secondary-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.lock-install-link {
+  color: var(--tiet-gold);
+  border-color: rgba(245, 158, 11, 0.28);
+}
+
+/* Interactive Google @thapar.edu Account Chooser */
+.lock-picker-view {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  animation: lockStaggerIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.picker-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.picker-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.picker-back-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-secondary);
+  border-radius: 9999px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.picker-back-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.picker-account-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.picker-account-card:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(244, 63, 94, 0.45);
+}
+
+.picker-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--tiet-crimson), #be123c);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.picker-account-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.picker-account-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.picker-account-email {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.picker-account-arrow {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.picker-email-form {
+  width: 100%;
+  gap: 0.65rem;
+}
+
+.google-email-hint {
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 0.3rem;
+}
+
+.lock-form {
+  width: 100%;
 }
 
 @keyframes lockCardEntrance {
@@ -447,6 +785,30 @@
     transform: translateY(0);
     filter: blur(0);
   }
+}
+
+.lock-card-split .lock-title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  background: none;
+  -webkit-background-clip: unset;
+  -webkit-text-fill-color: unset;
+  margin-bottom: 0.35rem;
+  position: relative;
+  z-index: 1;
+  animation: lockStaggerIn 0.6s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lock-card-split .lock-subtitle {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+  line-height: 1.45;
+  position: relative;
+  z-index: 1;
+  animation: lockStaggerIn 0.6s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .lock-title {
@@ -2347,12 +2709,43 @@
     border-radius: var(--radius-lg);
   }
 
-  .lock-title {
-    font-size: 1.35rem;
+  .lock-card.lock-card-split {
+    padding: 0;
+    grid-template-columns: 1fr;
+    max-width: 440px;
+    min-height: auto;
+    border-radius: 22px;
   }
 
-  .lock-subtitle {
-    font-size: 0.8rem;
+  .lock-illustration-side {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 1.35rem 1rem 0.9rem;
+  }
+
+  .lock-illustration-img {
+    max-width: 135px;
+  }
+
+  .lock-form-side {
+    padding: 1.5rem 1.35rem 1.75rem;
+    align-items: center;
+    text-align: center;
+  }
+
+  .lock-google-btn-wrap,
+  .lock-secondary-actions {
+    justify-content: center;
+  }
+
+  .lock-title,
+  .lock-card-split .lock-title {
+    font-size: 1.55rem;
+  }
+
+  .lock-subtitle,
+  .lock-card-split .lock-subtitle {
+    font-size: 0.85rem;
     margin-bottom: 0.85rem;
   }
 
@@ -2511,6 +2904,18 @@
 @media (max-width: 420px) {
   .lock-card {
     padding: 1.5rem 1rem;
+  }
+
+  .lock-card.lock-card-split {
+    padding: 0;
+  }
+
+  .lock-form-side {
+    padding: 1.25rem 1rem 1.5rem;
+  }
+
+  .lock-illustration-img {
+    max-width: 112px;
   }
 
   .text-pressure-title span {
@@ -2726,12 +3131,86 @@
 }
 
 [data-theme="light"] .lock-card {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(15, 23, 42, 0.08);
   box-shadow:
     0 20px 60px rgba(15, 23, 42, 0.1),
     0 4px 16px rgba(15, 23, 42, 0.05),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="light"] .lock-illustration-side {
+  background: #f1f5f9;
+  border-right-color: rgba(15, 23, 42, 0.07);
+  border-bottom-color: rgba(15, 23, 42, 0.07);
+}
+
+[data-theme="light"] .lock-illustration-img {
+  filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.14));
+}
+
+[data-theme="light"] .lock-card-split .lock-title {
+  color: #0f172a;
+  background: none;
+  -webkit-text-fill-color: unset;
+}
+
+[data-theme="light"] .lock-domain-chip {
+  color: #be123c;
+  background: rgba(225, 29, 72, 0.08);
+  border-color: rgba(225, 29, 72, 0.22);
+}
+
+[data-theme="light"] .btn-google-pill {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.15);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .btn-google-pill:hover {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.26);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="light"] .lock-divider::before,
+[data-theme="light"] .lock-divider::after {
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+
+[data-theme="light"] .lock-secondary-link,
+[data-theme="light"] .picker-back-btn {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #334155;
+}
+
+[data-theme="light"] .lock-secondary-link:hover,
+[data-theme="light"] .picker-back-btn:hover {
+  background: rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+}
+
+[data-theme="light"] .lock-install-link {
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+[data-theme="light"] .picker-account-card {
+  background: rgba(15, 23, 42, 0.03);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="light"] .picker-account-card:hover {
+  background: rgba(225, 29, 72, 0.04);
+  border-color: rgba(225, 29, 72, 0.35);
+}
+
+[data-theme="light"] .lock-auth-alert {
+  background: rgba(225, 29, 72, 0.08);
+  border-color: rgba(225, 29, 72, 0.28);
+  color: #be123c;
 }
 
 [data-theme="light"] .lock-theme-toggle-btn {
