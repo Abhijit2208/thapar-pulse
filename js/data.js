@@ -36,6 +36,7 @@ const THAPAR_DATA = {
   decodeRollNumber(rollNumber) {
     if (!rollNumber) return null;
     const clean = String(rollNumber).trim().replace(/\D/g, '');
+    if (clean.length < 6) return null;
     
     // TIET 9-digit format: [Entry Category 1 digit][Admission Year 2 digits][Branch Code 3 digits][Serial Seq 3 digits]
     // Example: 102401742 -> Regular B.E. (1), Batch 2024 (24), Branch 017 (COPC), Seq 042
@@ -167,6 +168,20 @@ const THAPAR_DATA = {
     return /^[^\s@]+@(?:[a-z0-9-]+\.)*thapar\.edu$/i.test(clean);
   },
 
+  _formatNameFromEmail(email) {
+    const localPart = (email || '').split('@')[0] || '';
+    const cleaned = localPart
+      .replace(/_(?:be|me|mca|phd|msc|btech|mtech)\d{2}$/i, '')
+      .replace(/[._\d]+/g, ' ')
+      .trim();
+    if (!cleaned) return 'TIET Student';
+    return cleaned
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(' ');
+  },
+
   verifyThaparCampusLogin(email, googleName = '') {
     const cleanEmail = (email || '').trim().toLowerCase();
     if (!cleanEmail) {
@@ -179,41 +194,57 @@ const THAPAR_DATA = {
       };
     }
 
+    const realGoogleName = googleName && googleName.trim() ? googleName.trim() : '';
+
     const foundEntry = Object.entries(this.studentRegistry).find(([, st]) =>
       st.emails.some(e => e.toLowerCase() === cleanEmail)
     );
     if (foundEntry) {
       const [regRoll, student] = foundEntry;
-      return { valid: true, roll: regRoll, email: cleanEmail, student };
+      return {
+        valid: true,
+        roll: regRoll,
+        email: cleanEmail,
+        isCounsellingAccount: regRoll === '1026020074',
+        student: {
+          ...student,
+          name: realGoogleName || student.name
+        }
+      };
     }
 
     const localPart = cleanEmail.split('@')[0];
     const rollMatch = localPart.match(/\d{6,10}/);
-    const derivedRoll = rollMatch ? rollMatch[0] : "1026020074";
-    const decoded = this.decodeRollNumber(derivedRoll);
-    const cleanedWords = localPart
-      .replace(/_(?:be|me|mca|phd|msc)\d{2}$/i, '')
-      .replace(/[._\d]+/g, ' ')
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-      .join(' ');
+    const derivedRoll = rollMatch ? rollMatch[0] : '';
+    const decoded = derivedRoll ? this.decodeRollNumber(derivedRoll) : null;
 
-    const displayName = googleName && googleName.trim()
-      ? googleName.trim()
-      : (cleanedWords || "TIET Student");
+    // Infer semester/year cleanly from official TIET email pattern like name_be25@thapar.edu
+    let inferredSem = decoded ? decoded.semester : 1;
+    if (!decoded) {
+      const yrMatch = localPart.match(/_(?:be|me|mca|btech)(\d{2})$/i);
+      if (yrMatch) {
+        const admYear = 2000 + parseInt(yrMatch[1], 10);
+        if (admYear >= 2026) inferredSem = 1;
+        else if (admYear === 2025) inferredSem = 2;
+        else if (admYear === 2024) inferredSem = 4;
+        else if (admYear === 2023) inferredSem = 6;
+        else inferredSem = 8;
+      }
+    }
+
+    const displayName = realGoogleName || this._formatNameFromEmail(cleanEmail);
 
     return {
       valid: true,
       roll: derivedRoll,
       email: cleanEmail,
+      isCounsellingAccount: false,
       student: {
         name: displayName,
         rollNumber: derivedRoll,
-        group: "1B44",
-        branch: decoded ? decoded.branchName : "Engineering",
-        semester: decoded ? decoded.semester : 1
+        group: '',
+        branch: decoded ? decoded.branchName : 'BE / B.Tech (TIET Patiala)',
+        semester: inferredSem
       }
     };
   },
@@ -276,7 +307,7 @@ const THAPAR_DATA = {
         student: {
           name: displayName,
           rollNumber: cleanRoll,
-          group: "1B44",
+          group: cleanRoll === '1026020074' ? '1B44' : '',
           branch: decoded ? decoded.branchName : "Engineering",
           semester: decoded ? decoded.semester : 1
         },
@@ -291,20 +322,16 @@ const THAPAR_DATA = {
     };
   },
 
-  // User Profile Default
+  // User Profile Default (populated cleanly from logged-in @thapar.edu account)
   userProfile: {
-    name: "Abhijit Tathgir",
-    email: "abhijit.tathgir@thapar.edu",
-    rollNumber: "1026020074",
-    group: "1B44",
-    branch: "Civil Engineering (IEP - Univ of Queensland)",
+    name: "TIET Student",
+    email: "",
+    rollNumber: "",
+    group: "",
+    branch: "BE / B.Tech (TIET Patiala)",
     semester: 1,
-    hostel: "Hostel J (Tower 3)",
-    targetAttendance: 75,
-    fatherName: "Surinder Kumar Tathgir",
-    applicationNo: "BE/BTECH/2026/102346",
-    jeeRank: "573901",
-    pcmPercent: "98%"
+    hostel: "TIET Hostel",
+    targetAttendance: 75
   },
 
   // Semester-wise realistic TIET courses database

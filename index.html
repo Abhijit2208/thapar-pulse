@@ -241,11 +241,11 @@
             <button type="button" class="picker-back-btn" id="btn-back-to-google">← Back</button>
           </div>
 
-          <button type="button" class="picker-account-card" id="btn-preset-thapar-account" onclick="App.signInWithCampusEmail('abhijit.tathgir@thapar.edu', 'Abhijit Tathgir')">
-            <div class="picker-avatar">AT</div>
+          <button type="button" class="picker-account-card" id="btn-preset-thapar-account" style="display: none;">
+            <div class="picker-avatar" id="picker-preset-avatar">TP</div>
             <div class="picker-account-info">
-              <div class="picker-account-name">Abhijit Tathgir</div>
-              <div class="picker-account-email">abhijit.tathgir@thapar.edu</div>
+              <div class="picker-account-name" id="picker-preset-name">TIET Student</div>
+              <div class="picker-account-email" id="picker-preset-email"></div>
             </div>
             <span class="picker-account-arrow">→</span>
           </button>
@@ -419,9 +419,9 @@
 
         <!-- User Profile Pill -->
         <div class="user-pill-chip" onclick="App.openModal('modal-user-profile')" title="Edit Profile & Allotment">
-          <div class="user-avatar" id="sidebar-avatar">AT</div>
+          <div class="user-avatar" id="sidebar-avatar">TP</div>
           <div class="user-pill-text hide-mobile">
-            <span class="profile-name-val">Abhijit Tathgir</span>
+            <span class="profile-name-val">TIET Student</span>
           </div>
         </div>
 
@@ -492,8 +492,8 @@
 
         <!-- User Summary Pill -->
         <div class="hero-user-summary">
-          <span class="hero-welcome-pill">Welcome back, <strong class="profile-name-val user-name-highlight">Abhijit Tathgir</strong> <span class="hero-rocket-icon" aria-hidden="true">🚀</span></span>
-          <span class="hero-group-badge">Allotted Group: 1B44</span>
+          <span class="hero-welcome-pill">Welcome back, <strong class="profile-name-val user-name-highlight">TIET Student</strong> <span class="hero-rocket-icon" aria-hidden="true">🚀</span></span>
+          <span class="hero-group-badge" id="hero-group-badge">Campus Verified • @thapar.edu</span>
           <span class="hero-live-status"><span class="hero-live-dot" aria-hidden="true"></span> Live Session Active</span>
         </div>
 
@@ -1458,22 +1458,22 @@
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Your Name</label>
-            <input type="text" id="profile-name-input" value="Aarav Sharma" required class="form-control">
+            <input type="text" id="profile-name-input" placeholder="Enter your name" required class="form-control">
           </div>
           <div class="form-group">
             <label class="form-label">Roll Number</label>
-            <input type="text" id="profile-roll-input" value="102203456" required class="form-control">
+            <input type="text" id="profile-roll-input" placeholder="e.g. 1026020074" class="form-control">
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Branch</label>
-            <input type="text" id="profile-branch-input" value="COE (Computer Engineering)" class="form-control">
+            <input type="text" id="profile-branch-input" placeholder="e.g. Computer Engineering (COE)" class="form-control">
           </div>
           <div class="form-group">
             <label class="form-label">Hostel</label>
-            <input type="text" id="profile-hostel-input" value="Hostel J (Tower 3)" class="form-control">
+            <input type="text" id="profile-hostel-input" placeholder="e.g. Hostel J" class="form-control">
           </div>
         </div>
 
@@ -1543,27 +1543,27 @@
           <tbody>
             <tr>
               <td class="td-label">Applicant Name :</td>
-              <td class="td-val" id="couns-card-name">ABHIJIT TATHGIR</td>
-              <td class="td-label">Father's Name :</td>
-              <td class="td-val">SURINDER KUMAR TATHGIR</td>
+              <td class="td-val" id="couns-card-name">TIET STUDENT</td>
+              <td class="td-label" id="couns-card-father-label">Father's Name :</td>
+              <td class="td-val" id="couns-card-father">—</td>
             </tr>
             <tr>
               <td class="td-label">PCM (%) :</td>
-              <td class="td-val">98</td>
+              <td class="td-val" id="couns-card-pcm">—</td>
               <td class="td-label">TIET No. :</td>
-              <td class="td-val">102346</td>
+              <td class="td-val" id="couns-card-tietno">—</td>
             </tr>
             <tr>
               <td class="td-label">JEE Percentile (BEST) :</td>
-              <td class="td-val">64.5828137</td>
+              <td class="td-val" id="couns-card-jee">—</td>
               <td class="td-label">JEE All India Rank :</td>
-              <td class="td-val">573901</td>
+              <td class="td-val" id="couns-card-rank">—</td>
             </tr>
             <tr>
               <td class="td-label">Application No. :</td>
-              <td class="td-val">BE/BTECH/2026/102346</td>
+              <td class="td-val" id="couns-card-appno">—</td>
               <td class="td-label">Category Description:</td>
-              <td class="td-val">CHILDREN OF TIET EMPLOYEES</td>
+              <td class="td-val" id="couns-card-cat">—</td>
             </tr>
             <tr>
               <td class="td-label">Allotted Program :</td>
@@ -1573,11 +1573,11 @@
             </tr>
             <tr>
               <td class="td-label">Allotted Branch :</td>
-              <td class="td-val" colspan="3" style="color: #8b0000; font-weight: 700;" id="couns-card-branch">IEP between TIET and University of Queensland (CIVIL ENGINEERING)</td>
+              <td class="td-val" colspan="3" style="color: #8b0000; font-weight: 700;" id="couns-card-branch">BE / B.Tech (TIET Patiala)</td>
             </tr>
             <tr>
               <td class="td-label">Seat Allotted Category:</td>
-              <td class="td-val" colspan="3">INTERNATIONAL ENGG. PROG.</td>
+              <td class="td-val" colspan="3" id="couns-card-seatcat">CAMPUS VERIFIED (@THAPAR.EDU)</td>
             </tr>
           </tbody>
         </table>

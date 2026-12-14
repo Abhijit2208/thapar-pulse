@@ -431,19 +431,22 @@ const App = {
 
     this.clearLockAlert();
     const cs = window.THAPAR_DATA.counsellingStatus;
-    let name = check.student?.name || 'TIET Student';
-    let branch = check.student?.branch || 'Engineering';
+    const realGoogleName = googleName && googleName.trim() ? googleName.trim() : '';
+    let name = realGoogleName || check.student?.name || 'TIET Student';
+    let branch = check.student?.branch || 'BE / B.Tech (TIET Patiala)';
     let sem = check.student?.semester || 1;
-    let group = check.student?.group || '1B44';
+    let group = check.student?.group || '';
 
-    if (check.roll === cs.enrollmentNumber || check.roll === '1026020074') {
-      name = cs.applicantName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+    if (check.isCounsellingAccount) {
+      if (!realGoogleName) {
+        name = cs.applicantName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+      }
       branch = cs.allottedBranch;
       sem = cs.semester;
       group = cs.classGroup;
     }
 
-    this.unlockPortal(name, check.roll, branch, 'Hostel J (Tower 3)', sem, group, check.email);
+    this.unlockPortal(name, check.roll || '', branch, 'TIET Hostel', sem, group, check.email);
     return true;
   },
 
@@ -529,7 +532,8 @@ const App = {
               return;
             }
 
-            this.signInWithCampusEmail(email, profile.name || '');
+            const googleFullName = (profile.name || [profile.given_name, profile.family_name].filter(Boolean).join(' ') || '').trim();
+            this.signInWithCampusEmail(email, googleFullName);
           } catch (err) {
             this.showLockAlert('Unable to verify your Google account. Please try again.');
             this.showToast('❌ Unable to verify Google account', 'error');
@@ -593,23 +597,57 @@ const App = {
     const googleEmailInput = document.getElementById('google-email-input');
     const googleEmailHint = document.getElementById('google-email-hint');
 
-    // Enforce strict @thapar.edu session & migrate any old @gmail.com stored profiles
+    // Enforce strict @thapar.edu session & auto-heal any stale legacy profile mismatches
     const savedProfileRaw = localStorage.getItem('thapar_user_profile');
     if (savedProfileRaw) {
       try {
-        const parsed = JSON.parse(savedProfileRaw);
+        let parsed = JSON.parse(savedProfileRaw);
         if (!parsed.email || !window.THAPAR_DATA.isThaparEmail(parsed.email)) {
           isAuth = 'false';
           localStorage.setItem('thapar_is_authenticated', 'false');
-          parsed.email = 'abhijit.tathgir@thapar.edu';
-          localStorage.setItem('thapar_user_profile', JSON.stringify(parsed));
+          localStorage.removeItem('thapar_user_profile');
+        } else {
+          const cleanEmail = parsed.email.trim().toLowerCase();
+          const counsEmails = window.THAPAR_DATA.studentRegistry['1026020074']?.emails || [];
+          const isCounsEmail = counsEmails.some(e => e.toLowerCase() === cleanEmail);
+          if (!isCounsEmail && (parsed.rollNumber === '1026020074' || parsed.name === 'Abhijit Tathgir')) {
+            const healed = window.THAPAR_DATA.verifyThaparCampusLogin(cleanEmail);
+            if (healed.valid) {
+              parsed = {
+                ...parsed,
+                name: healed.student.name,
+                email: healed.email,
+                rollNumber: healed.roll || '',
+                branch: healed.student.branch,
+                semester: healed.student.semester,
+                group: healed.student.group || ''
+              };
+              localStorage.setItem('thapar_user_profile', JSON.stringify(parsed));
+            }
+          }
+          window.THAPAR_DATA.userProfile = { ...window.THAPAR_DATA.userProfile, ...parsed };
         }
-        window.THAPAR_DATA.userProfile = { ...window.THAPAR_DATA.userProfile, ...parsed };
       } catch (e) {}
     }
 
-    // Populate lock screen inputs if existing valid @thapar.edu profile exists
+    // Populate lock screen inputs only if a verified @thapar.edu session already exists
     const p = window.THAPAR_DATA.userProfile;
+    const presetCard = document.getElementById('btn-preset-thapar-account');
+    if (presetCard && p.email && window.THAPAR_DATA.isThaparEmail(p.email)) {
+      const displayName = p.name || window.THAPAR_DATA._formatNameFromEmail(p.email);
+      const words = displayName.trim().split(/\s+/).filter(Boolean);
+      const initials = words.length > 1
+        ? (words[0][0] + words[words.length - 1][0]).toUpperCase()
+        : displayName.slice(0, 2).toUpperCase();
+      const avatarEl = document.getElementById('picker-preset-avatar');
+      const nameEl = document.getElementById('picker-preset-name');
+      const mailEl = document.getElementById('picker-preset-email');
+      if (avatarEl) avatarEl.textContent = initials || 'TP';
+      if (nameEl) nameEl.textContent = displayName;
+      if (mailEl) mailEl.textContent = p.email;
+      presetCard.style.display = 'flex';
+      presetCard.onclick = () => this.signInWithCampusEmail(p.email, displayName);
+    }
     const emailInput = document.getElementById('lock-email-input');
     const pwdInput = document.getElementById('lock-password-input');
     const otpInput = document.getElementById('lock-otp-input');
@@ -779,10 +817,10 @@ const App = {
       generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
       const cs = window.THAPAR_DATA.counsellingStatus;
 
-      let name = studentData?.name || "Abhijit Tathgir";
-      let branch = studentData?.branch || "Civil Engineering (IEP - Univ of Queensland)";
+      let name = studentData?.name || "TIET Student";
+      let branch = studentData?.branch || "BE / B.Tech (TIET Patiala)";
       let sem = studentData?.semester || 1;
-      let group = studentData?.group || "1B44";
+      let group = studentData?.group || "";
 
       if (roll === cs.enrollmentNumber || roll === '1026020074') {
         name = cs.applicantName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
@@ -798,7 +836,7 @@ const App = {
         group,
         branch,
         semester: sem,
-        hostel: "Hostel J (Tower 3)"
+        hostel: "TIET Hostel"
       };
 
       this.setLockView('otp-verify');
@@ -939,12 +977,23 @@ const App = {
     }
   },
 
-  unlockPortal(name, roll, branch, hostel, semester = 1, group = '1B44', email = '') {
+  unlockPortal(name, roll, branch, hostel, semester = 1, group = '', email = '') {
     const lockScreen = document.getElementById('lock-screen');
     const countdownOverlay = document.getElementById('countdown-overlay');
 
-    // Store pending data for after countdown
+    // Store pending data and immediately update visible profile UI for the signed-in account
     this._pendingUnlock = { name, roll, branch, hostel, semester, group, email };
+    window.THAPAR_DATA.userProfile = {
+      ...window.THAPAR_DATA.userProfile,
+      name,
+      rollNumber: roll,
+      branch,
+      hostel,
+      semester,
+      group,
+      ...(email ? { email } : {})
+    };
+    this.updateProfileUI();
 
     // Hide lock screen first
     if (lockScreen) {
@@ -1534,7 +1583,10 @@ const App = {
     const savedProfile = localStorage.getItem('thapar_user_profile');
     if (savedProfile) {
       try {
-        window.THAPAR_DATA.userProfile = JSON.parse(savedProfile);
+        const parsed = JSON.parse(savedProfile);
+        if (parsed.email && window.THAPAR_DATA.isThaparEmail(parsed.email)) {
+          window.THAPAR_DATA.userProfile = { ...window.THAPAR_DATA.userProfile, ...parsed };
+        }
       } catch (e) {}
     }
 
@@ -1547,17 +1599,30 @@ const App = {
     const rollEls = document.querySelectorAll('.profile-roll-val');
     const hostelEls = document.querySelectorAll('.profile-hostel-val');
     const avatarEl = document.getElementById('sidebar-avatar');
+    const heroGroupBadge = document.getElementById('hero-group-badge');
 
-    const decoded = window.THAPAR_DATA.decodeRollNumber(p.rollNumber);
-    const branchDisplay = decoded ? decoded.branchShort : (p.branch ? p.branch.split(' ')[0] : 'COE');
+    const cleanName = (p.name && p.name.trim()) ? p.name.trim() : 'TIET Student';
+    const hasNumericRoll = !!(p.rollNumber && /^\d{6,}$/.test(String(p.rollNumber).trim()));
+    const decoded = hasNumericRoll ? window.THAPAR_DATA.decodeRollNumber(p.rollNumber) : null;
+    const branchDisplay = decoded ? decoded.branchShort : (p.branch ? p.branch.split(' ')[0] : 'TIET');
+    const rollText = hasNumericRoll ? `${p.rollNumber} • ${branchDisplay}` : (p.email || 'Verified @thapar.edu');
 
-    nameEls.forEach(el => el.innerText = p.name);
-    rollEls.forEach(el => el.innerText = `${p.rollNumber} • ${branchDisplay}`);
-    hostelEls.forEach(el => el.innerText = p.hostel);
+    nameEls.forEach(el => { el.innerText = cleanName; });
+    rollEls.forEach(el => { el.innerText = rollText; });
+    hostelEls.forEach(el => { el.innerText = p.hostel || 'TIET Hostel'; });
 
-    if (avatarEl && p.name) {
-      const initials = p.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    if (avatarEl) {
+      const words = cleanName.split(/\s+/).filter(Boolean);
+      const initials = words.length > 1
+        ? (words[0][0] + words[words.length - 1][0]).toUpperCase()
+        : cleanName.slice(0, 2).toUpperCase();
       avatarEl.innerText = initials || 'TP';
+    }
+
+    if (heroGroupBadge) {
+      heroGroupBadge.innerText = p.group
+        ? `Allotted Group: ${p.group}`
+        : `Campus ID: ${hasNumericRoll ? p.rollNumber : (p.email || '@thapar.edu')}`;
     }
 
     // Sync profile form values if modal open
@@ -1568,26 +1633,31 @@ const App = {
     const semInput = document.getElementById('profile-sem-input');
     const targetInput = document.getElementById('profile-target-input');
 
-    if (nameInput) nameInput.value = p.name;
-    if (rollInput) rollInput.value = p.rollNumber;
-    if (branchInput) branchInput.value = p.branch;
-    if (hostelInput) hostelInput.value = p.hostel;
+    if (nameInput) nameInput.value = cleanName;
+    if (rollInput) rollInput.value = p.rollNumber || '';
+    if (branchInput) branchInput.value = p.branch || '';
+    if (hostelInput) hostelInput.value = p.hostel || '';
     if (semInput) semInput.value = p.semester || 1;
     if (targetInput) targetInput.value = p.targetAttendance || 75;
 
-    // Sync Counselling Status modal card fields
+    // Sync Counselling Status modal strictly to the active signed-in student
     const cs = window.THAPAR_DATA.counsellingStatus || {};
-    const counsRoll = document.getElementById('couns-card-roll');
-    const counsName = document.getElementById('couns-card-name');
-    const counsGroup = document.getElementById('couns-card-group');
-    const counsBranch = document.getElementById('couns-card-branch');
-    const counsSem = document.getElementById('couns-card-sem');
+    const isCounsStudent = hasNumericRoll && String(p.rollNumber) === String(cs.enrollmentNumber);
+    const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
 
-    if (counsRoll) counsRoll.innerText = p.rollNumber || cs.enrollmentNumber || '1026020074';
-    if (counsName) counsName.innerText = (p.name || cs.applicantName || 'ABHIJIT TATHGIR').toUpperCase();
-    if (counsGroup) counsGroup.innerText = p.group || cs.classGroup || '1B44';
-    if (counsBranch) counsBranch.innerText = p.branch || cs.allottedBranch || 'IEP (CIVIL ENGINEERING)';
-    if (counsSem) counsSem.innerText = p.semester || cs.semester || 1;
+    setEl('couns-card-roll', p.rollNumber || p.email || 'CAMPUS ID');
+    setEl('couns-card-name', cleanName.toUpperCase());
+    setEl('couns-card-group', p.group || 'VERIFIED');
+    setEl('couns-card-branch', p.branch || 'BE / B.Tech (TIET Patiala)');
+    setEl('couns-card-sem', p.semester || 1);
+    setEl('couns-card-father', isCounsStudent ? cs.fatherName : '—');
+    setEl('couns-card-pcm', isCounsStudent ? cs.pcmPercent : '—');
+    setEl('couns-card-tietno', isCounsStudent ? cs.tietNo : '—');
+    setEl('couns-card-jee', isCounsStudent ? cs.jeePercentile : '—');
+    setEl('couns-card-rank', isCounsStudent ? cs.jeeRank : '—');
+    setEl('couns-card-appno', isCounsStudent ? cs.applicationNo : (p.email || '—'));
+    setEl('couns-card-cat', isCounsStudent ? cs.categoryDescription : 'THAPAR CAMPUS ID');
+    setEl('couns-card-seatcat', isCounsStudent ? cs.seatAllottedCategory : '@THAPAR.EDU AUTHENTICATED');
   },
 
   saveProfile(updated) {
