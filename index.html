@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thapar Pulse | TIET Patiala Campus Operating System</title>
-  <meta name="description" content="Thapar Pulse (ThaparPulse) is the all-in-one student life platform for Thapar Institute of Engineering & Technology (TIET Patiala) - 75% attendance predictor, Rajpura/Chandigarh cab pooling, hostel mess menus, past MST/EST papers, campus marketplace, and society recruitments.">
-  <meta name="keywords" content="Thapar Pulse, ThaparPulse, TIET Patiala, Thapar University, Thapar mess menu, Thapar attendance calculator, Thapar cab share, Thapar PYQs, Thapar timetable, Thapar CGPA calculator">
+  <meta name="description"
+    content="Thapar Pulse (ThaparPulse) is the all-in-one student life platform for Thapar Institute of Engineering & Technology (TIET Patiala) - 75% attendance predictor, Rajpura/Chandigarh cab pooling, hostel mess menus, past MST/EST papers, campus marketplace, and society recruitments.">
+  <meta name="keywords"
+    content="Thapar Pulse, ThaparPulse, TIET Patiala, Thapar University, Thapar mess menu, Thapar attendance calculator, Thapar cab share, Thapar PYQs, Thapar timetable, Thapar CGPA calculator">
   <meta name="author" content="Abhijit Tathgir">
   <meta name="application-name" content="Thapar Pulse">
   <meta name="robots" content="index, follow">
@@ -15,7 +18,8 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Thapar Pulse">
   <meta property="og:title" content="Thapar Pulse | TIET Patiala Campus Operating System">
-  <meta property="og:description" content="All-in-one campus companion for TIET Patiala students: 75% attendance predictor, cab pooling, hostel mess menus, PYQs vault, and CGPA calculator.">
+  <meta property="og:description"
+    content="All-in-one campus companion for TIET Patiala students: 75% attendance predictor, cab pooling, hostel mess menus, PYQs vault, and CGPA calculator.">
   <meta property="og:url" content="https://thapar-pulse.vercel.app/">
   <meta property="og:image" content="https://thapar-pulse.vercel.app/assets/tp-mark-512.png">
   <meta property="og:image:width" content="512">
@@ -26,7 +30,8 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Thapar Pulse | TIET Patiala Campus Operating System">
-  <meta name="twitter:description" content="All-in-one campus companion for TIET Patiala students: attendance forecaster, cab pooling, hostel mess menus, PYQs vault, and CGPA calculator.">
+  <meta name="twitter:description"
+    content="All-in-one campus companion for TIET Patiala students: attendance forecaster, cab pooling, hostel mess menus, PYQs vault, and CGPA calculator.">
   <meta name="twitter:image" content="https://thapar-pulse.vercel.app/assets/tp-mark-512.png">
 
   <!-- Structured Data for Google Site Name & Search Engines -->
@@ -62,12 +67,14 @@
   <!-- Google Fonts Variable: Roboto Flex & Space Grotesk -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Space+Grotesk:wght@400;600;700&display=swap"
+    rel="stylesheet">
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="css/index.css">
   <link rel="stylesheet" href="css/components.css">
-  <script>try{if(localStorage.getItem('thapar_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+  <script>try { if (localStorage.getItem('thapar_theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) { }</script>
 
   <!-- PWA Manifest & Mobile App Capabilities -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -86,6 +93,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="assets/favicon-192.png">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
+
 <body>
 
   <!-- ======================================================================
@@ -105,9 +113,10 @@
     <canvas id="lock-particles-canvas"></canvas>
     <div class="lock-orb-purple" id="lock-orb-purple"></div>
     <div class="lock-grain-overlay"></div>
-    
+
     <div class="lock-card lock-card-split">
-      <button type="button" class="lock-theme-toggle-btn" id="lock-theme-toggle-btn" onclick="App.toggleTheme()" title="Toggle Light/Dark Mode">
+      <button type="button" class="lock-theme-toggle-btn" id="lock-theme-toggle-btn" onclick="App.toggleTheme()"
+        title="Toggle Light/Dark Mode">
         <span id="lock-theme-icon">☀️</span>
         <span id="lock-theme-label">Light</span>
       </button>
@@ -115,63 +124,97 @@
       <!-- Left Column: Animated Doorway Vector Scene -->
       <div class="lock-illustration-side">
         <div class="lock-door-aura" aria-hidden="true"></div>
-        <svg class="lock-illustration-img lock-door-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800.012 793.179" role="img" aria-label="Animated campus doorway illustration">
+        <svg class="lock-illustration-img lock-door-svg" xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 800.012 793.179" role="img" aria-label="Animated campus doorway illustration">
           <defs>
             <clipPath id="lockWindowClip">
-              <path d="M705.852,759.927H507.422a9.869,9.869,0,0,1-9.922-9.792V307.223a9.869,9.869,0,0,1,9.921-9.792H705.852a9.869,9.869,0,0,1,9.921,9.792V750.135a9.869,9.869,0,0,1-9.922,9.792Z" transform="translate(283.19 85.073)"/>
+              <path
+                d="M705.852,759.927H507.422a9.869,9.869,0,0,1-9.922-9.792V307.223a9.869,9.869,0,0,1,9.921-9.792H705.852a9.869,9.869,0,0,1,9.921,9.792V750.135a9.869,9.869,0,0,1-9.922,9.792Z"
+                transform="translate(283.19 85.073)" />
             </clipPath>
             <linearGradient id="lockWindowBeamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#f7245c" stop-opacity="0"/>
-              <stop offset="50%" stop-color="#fda4af" stop-opacity="0.45"/>
-              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+              <stop offset="0%" stop-color="#f7245c" stop-opacity="0" />
+              <stop offset="50%" stop-color="#fda4af" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
             </linearGradient>
           </defs>
 
           <g transform="translate(-571.203 -218.417)">
             <!-- Ambient Floating Light Motes -->
-            <circle cx="660" cy="360" r="6" fill="#f7245c" class="door-mote door-mote-1"/>
-            <circle cx="1210" cy="310" r="5" fill="#fbbf24" class="door-mote door-mote-2"/>
-            <circle cx="715" cy="275" r="4.5" fill="#38bdf8" class="door-mote door-mote-3"/>
+            <circle cx="660" cy="360" r="6" fill="#f7245c" class="door-mote door-mote-1" />
+            <circle cx="1210" cy="310" r="5" fill="#fbbf24" class="door-mote door-mote-2" />
+            <circle cx="715" cy="275" r="4.5" fill="#38bdf8" class="door-mote door-mote-3" />
 
             <!-- Door Frame & Arch -->
             <g class="door-frame-group">
-              <path d="M981.632,982.127H424.5V410.494c0-121.619,98.944-220.563,220.563-220.563H761.069c121.619,0,220.563,98.944,220.563,220.563Z" transform="translate(244.764 28.486)" fill="#f2f2f2"/>
-              <path d="M865.627,982.125H424.5V410.492a218.856,218.856,0,0,1,42.122-129.658c1.013-1.381,2.024-2.744,3.066-4.092a220.511,220.511,0,0,1,46.943-45.564c1.007-.733,2.018-1.453,3.044-2.173a220.046,220.046,0,0,1,48.039-25.123c1.009-.382,2.036-.765,3.063-1.133a219.832,219.832,0,0,1,47.484-11.2c1-.137,2.035-.244,3.065-.352a223.293,223.293,0,0,1,47.479,0c1.028.107,2.059.215,3.074.353a219.788,219.788,0,0,1,47.471,11.2c1.027.367,2.055.75,3.066,1.134A219.5,219.5,0,0,1,769.9,228.635c1.025.7,2.051,1.424,3.062,2.144a222.832,222.832,0,0,1,28.06,23.757,220.263,220.263,0,0,1,19.423,22.21c1.039,1.344,2.049,2.707,3.061,4.086a218.858,218.858,0,0,1,42.124,129.66Z" transform="translate(244.764 28.488)" fill="#ccc"/>
-              <path d="M1064.222,710.828H266.783c-.71,0-1.286-.814-1.286-1.817s.576-1.818,1.286-1.818h797.439c.71,0,1.286.814,1.286,1.818S1064.933,710.828,1064.222,710.828Z" transform="translate(305.707 300.768)" fill="#e6e6e6"/>
+              <path
+                d="M981.632,982.127H424.5V410.494c0-121.619,98.944-220.563,220.563-220.563H761.069c121.619,0,220.563,98.944,220.563,220.563Z"
+                transform="translate(244.764 28.486)" fill="#f2f2f2" />
+              <path
+                d="M865.627,982.125H424.5V410.492a218.856,218.856,0,0,1,42.122-129.658c1.013-1.381,2.024-2.744,3.066-4.092a220.511,220.511,0,0,1,46.943-45.564c1.007-.733,2.018-1.453,3.044-2.173a220.046,220.046,0,0,1,48.039-25.123c1.009-.382,2.036-.765,3.063-1.133a219.832,219.832,0,0,1,47.484-11.2c1-.137,2.035-.244,3.065-.352a223.293,223.293,0,0,1,47.479,0c1.028.107,2.059.215,3.074.353a219.788,219.788,0,0,1,47.471,11.2c1.027.367,2.055.75,3.066,1.134A219.5,219.5,0,0,1,769.9,228.635c1.025.7,2.051,1.424,3.062,2.144a222.832,222.832,0,0,1,28.06,23.757,220.263,220.263,0,0,1,19.423,22.21c1.039,1.344,2.049,2.707,3.061,4.086a218.858,218.858,0,0,1,42.124,129.66Z"
+                transform="translate(244.764 28.488)" fill="#ccc" />
+              <path
+                d="M1064.222,710.828H266.783c-.71,0-1.286-.814-1.286-1.817s.576-1.818,1.286-1.818h797.439c.71,0,1.286.814,1.286,1.818S1064.933,710.828,1064.222,710.828Z"
+                transform="translate(305.707 300.768)" fill="#e6e6e6" />
 
               <!-- 6-Pane Door Window + Light Beam Shimmer -->
               <g class="door-window-group">
-                <path d="M705.852,759.927H507.422a9.869,9.869,0,0,1-9.922-9.792V307.223a9.869,9.869,0,0,1,9.921-9.792H705.852a9.869,9.869,0,0,1,9.921,9.792V750.135a9.869,9.869,0,0,1-9.922,9.792Z" transform="translate(283.19 85.073)" fill="#fff"/>
+                <path
+                  d="M705.852,759.927H507.422a9.869,9.869,0,0,1-9.922-9.792V307.223a9.869,9.869,0,0,1,9.921-9.792H705.852a9.869,9.869,0,0,1,9.921,9.792V750.135a9.869,9.869,0,0,1-9.922,9.792Z"
+                  transform="translate(283.19 85.073)" fill="#fff" />
                 <g clip-path="url(#lockWindowClip)">
-                  <rect x="640" y="340" width="120" height="580" fill="url(#lockWindowBeamGrad)" class="door-window-sheen"/>
+                  <rect x="640" y="340" width="120" height="580" fill="url(#lockWindowBeamGrad)"
+                    class="door-window-sheen" />
                 </g>
-                <rect width="218.274" height="3.053" transform="translate(780.69 525.816)" fill="#ccc"/>
-                <rect width="218.274" height="3.053" transform="translate(781.453 699.995)" fill="#ccc"/>
-                <rect width="3.053" height="464.023" transform="translate(849.378 382.505)" fill="#ccc"/>
-                <rect width="3.053" height="464.023" transform="translate(925.697 382.505)" fill="#ccc"/>
+                <rect width="218.274" height="3.053" transform="translate(780.69 525.816)" fill="#ccc" />
+                <rect width="218.274" height="3.053" transform="translate(781.453 699.995)" fill="#ccc" />
+                <rect width="3.053" height="464.023" transform="translate(849.378 382.505)" fill="#ccc" />
+                <rect width="3.053" height="464.023" transform="translate(925.697 382.505)" fill="#ccc" />
               </g>
 
               <!-- Pulsing Crimson Doorknob -->
-              <circle cx="1074.52" cy="589.331" r="24.422" fill="none" stroke="#f7245c" stroke-width="4" class="door-knob-halo"/>
-              <circle cx="1074.52" cy="589.331" r="24.422" fill="none" stroke="#f7245c" stroke-width="3" class="door-knob-halo door-knob-halo-delay"/>
-              <circle cx="1074.52" cy="589.331" r="24.422" fill="#f7245c" class="door-knob-core"/>
+              <circle cx="1074.52" cy="589.331" r="24.422" fill="none" stroke="#f7245c" stroke-width="4"
+                class="door-knob-halo" />
+              <circle cx="1074.52" cy="589.331" r="24.422" fill="none" stroke="#f7245c" stroke-width="3"
+                class="door-knob-halo door-knob-halo-delay" />
+              <circle cx="1074.52" cy="589.331" r="24.422" fill="#f7245c" class="door-knob-core" />
             </g>
 
             <!-- Character Walking Up & Reaching for Doorknob -->
             <g class="door-char-group">
               <g transform="translate(1075.599 381.07)">
-                <path d="M532.06,220.925a23,23,0,0,1-.621,5.294l-17.588,74.846a19.759,19.759,0,0,1-23.787,14.714l-70.488-21.872-3.442-1.063a20.41,20.41,0,0,1-15.462,3.21c-10.231-1.81-17.314-10.136-15.82-18.609s11-13.862,21.23-12.062a20.45,20.45,0,0,1,13.441,8.294l.052.01.179.032,61.352,7.589,5.157-62.226a22.937,22.937,0,0,1,45.8,1.842Z" transform="translate(-384.654 -92.478)" fill="#ed9da0"/>
-                <path d="M523.778,220.925a23,23,0,0,1-.621,5.294l-14.431,78a19.759,19.759,0,0,1-23.787,14.714l-70.488-19.6,3.158-30.523h0l53.679,7.368,6.694-57.1a22.937,22.937,0,0,1,45.8,1.842Z" transform="translate(-376.371 -92.478)" fill="#f7245c"/>
-                <rect width="21.152" height="21.152" transform="translate(221.929 552.023) rotate(-36.399)" fill="#ed9da0"/>
-                <path d="M601.519,570.531l-36.191,26.681a25.93,25.93,0,0,1-10.5,4.579l-9.036,1.712a4.978,4.978,0,0,1-4.842-7.965l10.957-13.956,14.423-29.737.083.076c2.085,1.906,5.251,4.772,5.488,4.912,4.454.986,7.875.432,10.167-1.646,4-3.624,3.193-10.733,3.184-10.8l-.007-.055.047-.028a3.561,3.561,0,0,1,3.119-.427c2.082.76,3.168,3.492,3.324,3.911,2.032.285,7.318,6.345,7.743,6.836,3.041.551,5.135,1.693,6.223,3.393a6.917,6.917,0,0,1,.548,5.635A12.556,12.556,0,0,1,601.519,570.531Z" transform="translate(-341.504 3.596)" fill="#2f2e43"/>
-                <rect width="21.152" height="21.152" transform="translate(71.799 589.151)" fill="#ed9da0"/>
-                <path d="M469.188,615.868H424.225a25.933,25.933,0,0,1-11.168-2.545l-8.289-3.984a4.978,4.978,0,0,1,.829-9.284l17.1-4.732,29.255-15.377.022.111c.547,2.771,1.395,6.957,1.5,7.211,3,3.437,6.082,5.021,9.16,4.708,5.369-.544,8.938-6.744,8.974-6.807l.027-.048.055.006a3.561,3.561,0,0,1,2.764,1.507c1.225,1.847.478,4.691.355,5.12,1.467,1.435,2.125,9.45,2.176,10.1,2.121,2.248,3.129,4.409,3,6.424a6.918,6.918,0,0,1-2.9,4.861,12.557,12.557,0,0,1-7.893,2.733Z" transform="translate(-379.847 13.676)" fill="#2f2e43"/>
-                <path d="M550.486,317.714H449.111L432.951,654.023h35.7l23.066-152.868,92.559,122.294,33.792-30.574-67.584-91.721Z" transform="translate(-371.229 -59.214)" fill="#2f2e43"/>
-                <path d="M522.94,162.995a37.361,37.361,0,1,0-48.555,35.653l7.223,47.733,36.82-30.683s-7.954-10.131-12.22-21.556A37.321,37.321,0,0,0,522.94,162.995Z" transform="translate(-366.985 -112.605)" fill="#ed9da0"/>
-                <path d="M524.276,281.639l16.557,48.79-93.675-1.053,13.967-44.58Z" transform="translate(-367.28 -69.241)" fill="#ed9da0"/>
-                <path d="M518.46,184.739l-41.541,14.442L437.647,401.925l80.814,9.867h39.5l-30.18-201.615a67.286,67.286,0,0,0-9.323-25.438h0Z" transform="translate(-369.923 -96.176)" fill="#f7245c"/>
-                <path d="M497.342,378.487l.723-33.325-19.458-.422-.723,33.325a20.428,20.428,0,0,0-6.155,14.543c-.225,10.388,6.561,18.96,15.158,19.147s15.749-8.083,15.974-18.471a20.428,20.428,0,0,0-5.519-14.8Z" transform="translate(-360.452 -51.702)" fill="#ed9da0"/>
-                <path d="M421.883,197.209c1.943.331,4.223-4.377,6.4-8.963,4.562-9.6,7.462-15.7,7.682-24.328.188-7.352-1.854-5.422-3.841-21.767-.655-5.391-9.865-5.381-11.74-7.941-3.166-4.324,1.692-6.107-6.186-8.7-14.756-4.865-21.428,2.693-30.8,3.344-.237.016-4.882,4.56-7.477,4.795-4.546.412-11.1-.3-14.043-7.222-2.749-6.476-4.57,12.448-2.113,14.789a49.753,49.753,0,0,1,5.776,7.342c.1.411-4.331-12.944-5.776-8.99-1.04,2.845-1.991,21.244.654,21.794,2.212.46,20.594,7.52,40.974-6.4.723-.494.04.294,2.561,6.4,3.179,7.7,3.9,8.121,3.841,10.243-.12,4.593-3.569,5.946-2.561,8.963a6.2,6.2,0,0,0,6.4,3.841c2.7-.558,3.165-3.9,5.122-3.841,1.676.051,3.664,2.575,3.841,5.122.373,5.366-7.571,6.842-8.963,14.085-.786,4.088,8.458-2.865,10.243-2.561Z" transform="translate(-274.113 -123.882)" fill="#090814"/>
+                <path
+                  d="M532.06,220.925a23,23,0,0,1-.621,5.294l-17.588,74.846a19.759,19.759,0,0,1-23.787,14.714l-70.488-21.872-3.442-1.063a20.41,20.41,0,0,1-15.462,3.21c-10.231-1.81-17.314-10.136-15.82-18.609s11-13.862,21.23-12.062a20.45,20.45,0,0,1,13.441,8.294l.052.01.179.032,61.352,7.589,5.157-62.226a22.937,22.937,0,0,1,45.8,1.842Z"
+                  transform="translate(-384.654 -92.478)" fill="#ed9da0" />
+                <path
+                  d="M523.778,220.925a23,23,0,0,1-.621,5.294l-14.431,78a19.759,19.759,0,0,1-23.787,14.714l-70.488-19.6,3.158-30.523h0l53.679,7.368,6.694-57.1a22.937,22.937,0,0,1,45.8,1.842Z"
+                  transform="translate(-376.371 -92.478)" fill="#f7245c" />
+                <rect width="21.152" height="21.152" transform="translate(221.929 552.023) rotate(-36.399)"
+                  fill="#ed9da0" />
+                <path
+                  d="M601.519,570.531l-36.191,26.681a25.93,25.93,0,0,1-10.5,4.579l-9.036,1.712a4.978,4.978,0,0,1-4.842-7.965l10.957-13.956,14.423-29.737.083.076c2.085,1.906,5.251,4.772,5.488,4.912,4.454.986,7.875.432,10.167-1.646,4-3.624,3.193-10.733,3.184-10.8l-.007-.055.047-.028a3.561,3.561,0,0,1,3.119-.427c2.082.76,3.168,3.492,3.324,3.911,2.032.285,7.318,6.345,7.743,6.836,3.041.551,5.135,1.693,6.223,3.393a6.917,6.917,0,0,1,.548,5.635A12.556,12.556,0,0,1,601.519,570.531Z"
+                  transform="translate(-341.504 3.596)" fill="#2f2e43" />
+                <rect width="21.152" height="21.152" transform="translate(71.799 589.151)" fill="#ed9da0" />
+                <path
+                  d="M469.188,615.868H424.225a25.933,25.933,0,0,1-11.168-2.545l-8.289-3.984a4.978,4.978,0,0,1,.829-9.284l17.1-4.732,29.255-15.377.022.111c.547,2.771,1.395,6.957,1.5,7.211,3,3.437,6.082,5.021,9.16,4.708,5.369-.544,8.938-6.744,8.974-6.807l.027-.048.055.006a3.561,3.561,0,0,1,2.764,1.507c1.225,1.847.478,4.691.355,5.12,1.467,1.435,2.125,9.45,2.176,10.1,2.121,2.248,3.129,4.409,3,6.424a6.918,6.918,0,0,1-2.9,4.861,12.557,12.557,0,0,1-7.893,2.733Z"
+                  transform="translate(-379.847 13.676)" fill="#2f2e43" />
+                <path
+                  d="M550.486,317.714H449.111L432.951,654.023h35.7l23.066-152.868,92.559,122.294,33.792-30.574-67.584-91.721Z"
+                  transform="translate(-371.229 -59.214)" fill="#2f2e43" />
+                <path
+                  d="M522.94,162.995a37.361,37.361,0,1,0-48.555,35.653l7.223,47.733,36.82-30.683s-7.954-10.131-12.22-21.556A37.321,37.321,0,0,0,522.94,162.995Z"
+                  transform="translate(-366.985 -112.605)" fill="#ed9da0" />
+                <path d="M524.276,281.639l16.557,48.79-93.675-1.053,13.967-44.58Z"
+                  transform="translate(-367.28 -69.241)" fill="#ed9da0" />
+                <path
+                  d="M518.46,184.739l-41.541,14.442L437.647,401.925l80.814,9.867h39.5l-30.18-201.615a67.286,67.286,0,0,0-9.323-25.438h0Z"
+                  transform="translate(-369.923 -96.176)" fill="#f7245c" />
+                <path
+                  d="M497.342,378.487l.723-33.325-19.458-.422-.723,33.325a20.428,20.428,0,0,0-6.155,14.543c-.225,10.388,6.561,18.96,15.158,19.147s15.749-8.083,15.974-18.471a20.428,20.428,0,0,0-5.519-14.8Z"
+                  transform="translate(-360.452 -51.702)" fill="#ed9da0" />
+                <path
+                  d="M421.883,197.209c1.943.331,4.223-4.377,6.4-8.963,4.562-9.6,7.462-15.7,7.682-24.328.188-7.352-1.854-5.422-3.841-21.767-.655-5.391-9.865-5.381-11.74-7.941-3.166-4.324,1.692-6.107-6.186-8.7-14.756-4.865-21.428,2.693-30.8,3.344-.237.016-4.882,4.56-7.477,4.795-4.546.412-11.1-.3-14.043-7.222-2.749-6.476-4.57,12.448-2.113,14.789a49.753,49.753,0,0,1,5.776,7.342c.1.411-4.331-12.944-5.776-8.99-1.04,2.845-1.991,21.244.654,21.794,2.212.46,20.594,7.52,40.974-6.4.723-.494.04.294,2.561,6.4,3.179,7.7,3.9,8.121,3.841,10.243-.12,4.593-3.569,5.946-2.561,8.963a6.2,6.2,0,0,0,6.4,3.841c2.7-.558,3.165-3.9,5.122-3.841,1.676.051,3.664,2.575,3.841,5.122.373,5.366-7.571,6.842-8.963,14.085-.786,4.088,8.458-2.865,10.243-2.561Z"
+                  transform="translate(-274.113 -123.882)" fill="#090814" />
               </g>
             </g>
           </g>
@@ -203,11 +246,16 @@
         <div class="lock-google-view" id="lock-view-google">
           <div class="lock-google-btn-wrap">
             <button type="button" class="btn-google-pill" id="btn-google-signin">
-              <svg class="google-g-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+              <svg class="google-g-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"
+                aria-hidden="true">
+                <path fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                <path fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                <path fill="#FBBC05"
+                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                <path fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
               </svg>
               <span>Sign in with Google</span>
             </button>
@@ -215,7 +263,8 @@
           </div>
 
           <div class="lock-secondary-actions" style="margin-top: 1.1rem;">
-            <button type="button" class="lock-secondary-link lock-install-link" id="lock-install-btn" data-install-trigger onclick="App.triggerInstall()">
+            <button type="button" class="lock-secondary-link lock-install-link" id="lock-install-btn"
+              data-install-trigger onclick="App.triggerInstall()">
               📲 Install App
             </button>
           </div>
@@ -226,10 +275,14 @@
           <div class="picker-header-row">
             <div class="picker-title-wrap">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                <path fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                <path fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                <path fill="#FBBC05"
+                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                <path fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
               </svg>
               <span>Choose your @thapar.edu account</span>
             </div>
@@ -248,7 +301,8 @@
           <form class="lock-form picker-email-form" id="form-google-email">
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label" for="google-email-input">Or use another @thapar.edu Google ID</label>
-              <input type="email" id="google-email-input" placeholder="e.g. name_be25@thapar.edu" required class="form-control" autocomplete="email">
+              <input type="email" id="google-email-input" placeholder="e.g. name_be25@thapar.edu" required
+                class="form-control" autocomplete="email">
               <p id="google-email-hint" class="google-email-hint" style="display: none;"></p>
             </div>
             <button type="submit" class="btn-unlock-portal" style="margin-top: 0.25rem;">
@@ -277,7 +331,7 @@
   </div>
 
   <div class="app-container">
-    
+
     <!-- ====================================================================
          UNIFIED FLOATING TOP BAR (CLEAN, ELEGANT, ANIMATED)
          ==================================================================== -->
@@ -340,12 +394,14 @@
         </button>
 
         <!-- Add Subject -->
-        <button type="button" class="header-action-btn compact nav-add-btn" onclick="App.openModal('modal-add-subject')" title="Add Subject">
+        <button type="button" class="header-action-btn compact nav-add-btn" onclick="App.openModal('modal-add-subject')"
+          title="Add Subject">
           <span>+</span> <span class="hide-mobile">Subject</span>
         </button>
 
         <!-- Install App -->
-        <button type="button" class="bar-icon-btn install-icon-btn" id="header-install-btn" data-install-trigger onclick="App.triggerInstall()" title="Install Thapar Pulse App">
+        <button type="button" class="bar-icon-btn install-icon-btn" id="header-install-btn" data-install-trigger
+          onclick="App.triggerInstall()" title="Install Thapar Pulse App">
           <span>📲</span>
         </button>
 
@@ -373,7 +429,7 @@
          2. MAIN VIEWPORT WRAPPER (FULL WIDTH IMMERSIVE CANVAS)
          ==================================================================== -->
     <main class="main-wrapper full-width">
-      
+
       <!-- Live Campus Alerts Ticker -->
       <div class="campus-live-ticker">
         <span class="ticker-pill">Campus Pulse</span>
@@ -424,9 +480,11 @@
 
         <!-- User Summary Pill -->
         <div class="hero-user-summary">
-          <span class="hero-welcome-pill">Welcome back, <strong class="profile-name-val user-name-highlight">TIET Student</strong> <span class="hero-rocket-icon" aria-hidden="true">🚀</span></span>
+          <span class="hero-welcome-pill">Welcome back, <strong class="profile-name-val user-name-highlight">TIET
+              Student</strong> <span class="hero-rocket-icon" aria-hidden="true">🚀</span></span>
           <span class="hero-group-badge" id="hero-group-badge">Campus Verified • @thapar.edu</span>
-          <span class="hero-live-status"><span class="hero-live-dot" aria-hidden="true"></span> Live Session Active</span>
+          <span class="hero-live-status"><span class="hero-live-dot" aria-hidden="true"></span> Live Session
+            Active</span>
         </div>
 
         <!-- Quick Navigation Actions -->
@@ -449,10 +507,12 @@
           <button class="header-action-btn" onclick="App.scrollToSection('tab-cgpa')">
             <span>🎯</span> CGPA Calc
           </button>
-          <button class="header-action-btn" onclick="App.openModal('modal-counselling-status')" style="background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.4); color: var(--tiet-gold);">
+          <button class="header-action-btn" onclick="App.openModal('modal-counselling-status')"
+            style="background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.4); color: var(--tiet-gold);">
             <span>🏛️</span> Allotment Status (1B44)
           </button>
-          <button class="header-action-btn hero-btn-crimson" id="hero-install-btn" data-install-trigger onclick="App.triggerInstall()">
+          <button class="header-action-btn hero-btn-crimson" id="hero-install-btn" data-install-trigger
+            onclick="App.triggerInstall()">
             <span>📲</span> Install App
           </button>
         </div>
@@ -468,12 +528,12 @@
 
       <!-- Main Content Container (Scroll-Driven Interactive Portal) -->
       <div class="content-body">
-        
+
         <!-- ================================================================
              TAB 1: ATTENDANCE & BUNK FORECASTER (DASHBOARD)
              ================================================================ -->
         <section class="tab-view active" id="tab-dashboard">
-          
+
 
           <!-- Hero Overview -->
           <div class="dashboard-hero">
@@ -481,12 +541,17 @@
             <div class="stat-overview-card">
               <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                 <div>
-                  <span id="dashboard-batch-tag" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tiet-gold); font-weight: 700;">Batch of 2024-28 • 2nd Year</span>
-                  <h2 id="dashboard-semester-heading" style="font-size: 1.5rem; font-weight: 800; margin-top: 0.2rem;">Semester 4 Attendance Forecast</h2>
-                  <p style="font-size: 0.82rem; color: var(--text-secondary);">Target Threshold: <strong style="color: var(--text-primary);">75% Minimum for EST/MST</strong></p>
+                  <span id="dashboard-batch-tag"
+                    style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tiet-gold); font-weight: 700;">Batch
+                    of 2024-28 • 2nd Year</span>
+                  <h2 id="dashboard-semester-heading" style="font-size: 1.5rem; font-weight: 800; margin-top: 0.2rem;">
+                    Semester 4 Attendance Forecast</h2>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary);">Target Threshold: <strong
+                      style="color: var(--text-primary);">75% Minimum for EST/MST</strong></p>
                 </div>
-                
-                <button class="header-action-btn" onclick="AttendanceModule.resetDefaults()" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">
+
+                <button class="header-action-btn" onclick="AttendanceModule.resetDefaults()"
+                  style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">
                   ↻ Reset Sample
                 </button>
               </div>
@@ -506,14 +571,15 @@
                   <span class="metric-value safe" id="metric-safe-count">5</span>
                 </div>
                 <div class="metric-box">
-                  <span class="metric-label">Critical (<75%)</span>
-                  <span class="metric-value danger" id="metric-critical-count">1</span>
+                  <span class="metric-label">Critical (<75%)< /span>
+                      <span class="metric-value danger" id="metric-critical-count">1</span>
                 </div>
               </div>
             </div>
 
             <!-- Right Circular Radial Meter Card -->
-            <div class="card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+            <div class="card"
+              style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
               <div class="progress-circle-wrap">
                 <svg viewBox="0 0 120 120" width="140" height="140" aria-hidden="true">
                   <circle class="progress-bg" cx="60" cy="60" r="50"></circle>
@@ -530,37 +596,53 @@
                   <span style="color: var(--text-muted);">Cutoff: <strong>75%</strong></span>
                   <span style="color: var(--safe-emerald); font-weight: 700;">Safe Zone (+7.4%)</span>
                 </div>
-                <div style="background: var(--border-subtle); height: 6px; border-radius: var(--radius-full); overflow: hidden;">
-                  <div style="background: linear-gradient(90deg, var(--danger-rose), var(--warning-amber), var(--safe-emerald)); width: 100%; height: 100%;"></div>
+                <div
+                  style="background: var(--border-subtle); height: 6px; border-radius: var(--radius-full); overflow: hidden;">
+                  <div
+                    style="background: linear-gradient(90deg, var(--danger-rose), var(--warning-amber), var(--safe-emerald)); width: 100%; height: 100%;">
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- Semester Switcher Bar -->
-          <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 0.75rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+          <div
+            style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 0.75rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
             <div style="display: flex; align-items: center; gap: 0.5rem;">
-              <span style="font-size: 0.85rem; font-weight: 700; color: var(--tiet-gold);">🎓 Select Semester According to Batch:</span>
+              <span style="font-size: 0.85rem; font-weight: 700; color: var(--tiet-gold);">🎓 Select Semester According
+                to Batch:</span>
             </div>
             <div class="filter-pills" style="margin-bottom: 0;">
-              <button class="filter-pill sem-pill-btn" data-sem="1" onclick="AttendanceModule.switchSemester(1)">Sem 1</button>
-              <button class="filter-pill sem-pill-btn" data-sem="2" onclick="AttendanceModule.switchSemester(2)">Sem 2</button>
-              <button class="filter-pill sem-pill-btn" data-sem="3" onclick="AttendanceModule.switchSemester(3)">Sem 3</button>
-              <button class="filter-pill sem-pill-btn active" data-sem="4" onclick="AttendanceModule.switchSemester(4)">Sem 4</button>
-              <button class="filter-pill sem-pill-btn" data-sem="5" onclick="AttendanceModule.switchSemester(5)">Sem 5</button>
-              <button class="filter-pill sem-pill-btn" data-sem="6" onclick="AttendanceModule.switchSemester(6)">Sem 6</button>
-              <button class="filter-pill sem-pill-btn" data-sem="7" onclick="AttendanceModule.switchSemester(7)">Sem 7</button>
-              <button class="filter-pill sem-pill-btn" data-sem="8" onclick="AttendanceModule.switchSemester(8)">Sem 8</button>
+              <button class="filter-pill sem-pill-btn" data-sem="1" onclick="AttendanceModule.switchSemester(1)">Sem
+                1</button>
+              <button class="filter-pill sem-pill-btn" data-sem="2" onclick="AttendanceModule.switchSemester(2)">Sem
+                2</button>
+              <button class="filter-pill sem-pill-btn" data-sem="3" onclick="AttendanceModule.switchSemester(3)">Sem
+                3</button>
+              <button class="filter-pill sem-pill-btn active" data-sem="4"
+                onclick="AttendanceModule.switchSemester(4)">Sem 4</button>
+              <button class="filter-pill sem-pill-btn" data-sem="5" onclick="AttendanceModule.switchSemester(5)">Sem
+                5</button>
+              <button class="filter-pill sem-pill-btn" data-sem="6" onclick="AttendanceModule.switchSemester(6)">Sem
+                6</button>
+              <button class="filter-pill sem-pill-btn" data-sem="7" onclick="AttendanceModule.switchSemester(7)">Sem
+                7</button>
+              <button class="filter-pill sem-pill-btn" data-sem="8" onclick="AttendanceModule.switchSemester(8)">Sem
+                8</button>
             </div>
           </div>
 
           <!-- Section Heading -->
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
             <div>
-              <h3 id="bunk-forecast-heading" style="font-size: 1.2rem; font-weight: 700;">Course Bunk Forecast — Semester 4</h3>
-              <p style="font-size: 0.8rem; color: var(--text-muted);">Real-time calculations based on TIET Webkiosk policy</p>
+              <h3 id="bunk-forecast-heading" style="font-size: 1.2rem; font-weight: 700;">Course Bunk Forecast —
+                Semester 4</h3>
+              <p style="font-size: 0.8rem; color: var(--text-muted);">Real-time calculations based on TIET Webkiosk
+                policy</p>
             </div>
-            
+
             <div style="display: flex; gap: 0.5rem; align-items: center;">
               <span style="font-size: 0.78rem; color: var(--text-muted);">Target:</span>
               <button class="filter-pill active" onclick="AttendanceModule.setTarget(75)">75%</button>
@@ -581,9 +663,10 @@
              TAB 2: THAPAR RIDESHARE & CAB POOLING
              ================================================================ -->
         <section class="tab-view" id="tab-rideshare">
-          
+
           <div class="card section-banner section-banner-sky" style="margin-bottom: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
               <div>
                 <h3 style="font-size: 1.3rem; font-weight: 800;">Split Cabs & Save Money 🚖</h3>
                 <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">
@@ -599,11 +682,17 @@
           <!-- Filters -->
           <div class="filter-pills">
             <button class="filter-pill active" onclick="RideshareModule.setFilter('all')">All Destinations</button>
-            <button class="filter-pill" onclick="RideshareModule.setFilter('rajpura')">🚆 Rajpura Railway Station</button>
-            <button class="filter-pill" onclick="RideshareModule.setFilter('chandigarh')">✈️ Chandigarh / Elante / IXC</button>
-            <button class="filter-pill" onclick="RideshareModule.setFilter('delhi')">🏛️ Delhi (IGI / Kashmere Gate)</button>
-            <button class="filter-pill" onclick="RideshareModule.setFilter('patiala')">🚌 Patiala Bus Stand / Cantt</button>
-            <button class="filter-pill" id="female-filter-pill" onclick="this.classList.toggle('active'); RideshareModule.toggleFemaleOnly(this.classList.contains('active'))" style="border-color: #f472b6;">
+            <button class="filter-pill" onclick="RideshareModule.setFilter('rajpura')">🚆 Rajpura Railway
+              Station</button>
+            <button class="filter-pill" onclick="RideshareModule.setFilter('chandigarh')">✈️ Chandigarh / Elante /
+              IXC</button>
+            <button class="filter-pill" onclick="RideshareModule.setFilter('delhi')">🏛️ Delhi (IGI / Kashmere
+              Gate)</button>
+            <button class="filter-pill" onclick="RideshareModule.setFilter('patiala')">🚌 Patiala Bus Stand /
+              Cantt</button>
+            <button class="filter-pill" id="female-filter-pill"
+              onclick="this.classList.toggle('active'); RideshareModule.toggleFemaleOnly(this.classList.contains('active'))"
+              style="border-color: #f472b6;">
               👩 Female Riders Only
             </button>
           </div>
@@ -620,24 +709,35 @@
              TAB 3: HOSTEL MESS MENU & CAMPUS FOOD
              ================================================================ -->
         <section class="tab-view" id="tab-mess">
-          
+
           <!-- Hostel Selection Tabs -->
           <div class="hostel-tabs">
-            <button class="hostel-tab-btn active" data-hostel="Hostel J" onclick="MessModule.setHostel('Hostel J')">Hostel J (Freshers)</button>
-            <button class="hostel-tab-btn" data-hostel="Hostel M" onclick="MessModule.setHostel('Hostel M')">Hostel M (Sophomores)</button>
-            <button class="hostel-tab-btn" data-hostel="Hostel H" onclick="MessModule.setHostel('Hostel H')">Hostel H (Seniors)</button>
-            <button class="hostel-tab-btn" data-hostel="Hostel E (Girls)" onclick="MessModule.setHostel('Hostel E (Girls)')">Hostel E & Girls Hostels</button>
+            <button class="hostel-tab-btn active" data-hostel="Hostel J"
+              onclick="MessModule.setHostel('Hostel J')">Hostel J (Freshers)</button>
+            <button class="hostel-tab-btn" data-hostel="Hostel M" onclick="MessModule.setHostel('Hostel M')">Hostel M
+              (Sophomores)</button>
+            <button class="hostel-tab-btn" data-hostel="Hostel H" onclick="MessModule.setHostel('Hostel H')">Hostel H
+              (Seniors)</button>
+            <button class="hostel-tab-btn" data-hostel="Hostel E (Girls)"
+              onclick="MessModule.setHostel('Hostel E (Girls)')">Hostel E & Girls Hostels</button>
           </div>
 
           <!-- Day Filter Pills -->
           <div class="filter-pills" style="margin-bottom: 1.25rem;">
-            <button class="filter-pill day-pill-btn active" data-day="Monday" onclick="MessModule.setDay('Monday')">Mon</button>
-            <button class="filter-pill day-pill-btn" data-day="Tuesday" onclick="MessModule.setDay('Tuesday')">Tue</button>
-            <button class="filter-pill day-pill-btn" data-day="Wednesday" onclick="MessModule.setDay('Wednesday')">Wed</button>
-            <button class="filter-pill day-pill-btn" data-day="Thursday" onclick="MessModule.setDay('Thursday')">Thu</button>
-            <button class="filter-pill day-pill-btn" data-day="Friday" onclick="MessModule.setDay('Friday')">Fri</button>
-            <button class="filter-pill day-pill-btn" data-day="Saturday" onclick="MessModule.setDay('Saturday')">Sat</button>
-            <button class="filter-pill day-pill-btn" data-day="Sunday" onclick="MessModule.setDay('Sunday')">Sun</button>
+            <button class="filter-pill day-pill-btn active" data-day="Monday"
+              onclick="MessModule.setDay('Monday')">Mon</button>
+            <button class="filter-pill day-pill-btn" data-day="Tuesday"
+              onclick="MessModule.setDay('Tuesday')">Tue</button>
+            <button class="filter-pill day-pill-btn" data-day="Wednesday"
+              onclick="MessModule.setDay('Wednesday')">Wed</button>
+            <button class="filter-pill day-pill-btn" data-day="Thursday"
+              onclick="MessModule.setDay('Thursday')">Thu</button>
+            <button class="filter-pill day-pill-btn" data-day="Friday"
+              onclick="MessModule.setDay('Friday')">Fri</button>
+            <button class="filter-pill day-pill-btn" data-day="Saturday"
+              onclick="MessModule.setDay('Saturday')">Sat</button>
+            <button class="filter-pill day-pill-btn" data-day="Sunday"
+              onclick="MessModule.setDay('Sunday')">Sun</button>
           </div>
 
           <!-- Meal Breakdown Cards Grid -->
@@ -669,9 +769,10 @@
              TAB 4: ACADEMIC VAULT (PYQS & TOPPER NOTES)
              ================================================================ -->
         <section class="tab-view" id="tab-vault">
-          
+
           <div class="card section-banner section-banner-gold" style="margin-bottom: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
               <div>
                 <h3 style="font-size: 1.3rem; font-weight: 800;">MST & EST Question Paper Archive 📖</h3>
                 <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">
@@ -688,42 +789,63 @@
           <div class="vault-search-box">
             <div class="search-input-wrapper" style="flex: 1; min-width: 240px;">
               <span>🔍</span>
-              <input type="text" id="vault-search-input" placeholder="Search by course code (e.g., UMA010, UCB008, UEE001), subject, or topic...">
+              <input type="text" id="vault-search-input"
+                placeholder="Search by course code (e.g., UMA010, UCB008, UEE001), subject, or topic...">
             </div>
 
-            <select id="vault-subject-select" class="form-control" style="max-width: 280px; min-width: 210px;" aria-label="Filter by Subject">
+            <select id="vault-subject-select" class="form-control" style="max-width: 280px; min-width: 210px;"
+              aria-label="Filter by Subject">
               <option value="all">📚 All Subjects</option>
             </select>
 
             <!-- Pool Filter Row -->
             <div class="filter-pills" style="margin-bottom: 0; width: 100%;">
-              <button class="filter-pill vault-pool-btn active" data-pool="all" onclick="AcademicModule.setPoolFilter('all')">🌐 All Pools &amp; Years</button>
-              <button class="filter-pill vault-pool-btn" data-pool="Pool A" onclick="AcademicModule.setPoolFilter('Pool A')">🅰️ Pool A (38)</button>
-              <button class="filter-pill vault-pool-btn" data-pool="Pool B" onclick="AcademicModule.setPoolFilter('Pool B')">🅱️ Pool B (15)</button>
+              <button class="filter-pill vault-pool-btn active" data-pool="all"
+                onclick="AcademicModule.setPoolFilter('all')">🌐 All Pools &amp; Years</button>
+              <button class="filter-pill vault-pool-btn" data-pool="Pool A"
+                onclick="AcademicModule.setPoolFilter('Pool A')">🅰️ Pool A (38)</button>
+              <button class="filter-pill vault-pool-btn" data-pool="Pool B"
+                onclick="AcademicModule.setPoolFilter('Pool B')">🅱️ Pool B (15)</button>
             </div>
 
             <!-- Type / Format Filter Row -->
             <div class="filter-pills" style="margin-bottom: 0; width: 100%;">
-              <button class="filter-pill vault-type-btn active" data-type="all" onclick="AcademicModule.setTypeFilter('all')">All Materials</button>
-              <button class="filter-pill vault-type-btn" data-type="MST" onclick="AcademicModule.setTypeFilter('MST')">📄 MST Papers</button>
-              <button class="filter-pill vault-type-btn" data-type="EST" onclick="AcademicModule.setTypeFilter('EST')">📄 EST Papers</button>
-              <button class="filter-pill vault-type-btn" data-type="PYQ" onclick="AcademicModule.setTypeFilter('PYQ')">📑 AUX / Quiz PYQs</button>
-              <button class="filter-pill vault-type-btn" data-type="Notes" onclick="AcademicModule.setTypeFilter('Notes')">📝 Notes &amp; Lectures</button>
-              <button class="filter-pill vault-type-btn" data-type="Assignments" onclick="AcademicModule.setTypeFilter('Assignments')">📋 Assignments / Tuts</button>
-              <button class="filter-pill vault-type-btn" data-type="Books" onclick="AcademicModule.setTypeFilter('Books')">📕 Books</button>
-              <button class="filter-pill vault-type-btn vault-ppt-pill" data-type="PPT" onclick="AcademicModule.setTypeFilter('PPT')">📊 PPT Slides</button>
-              <button class="filter-pill vault-type-btn vault-doc-pill" data-type="DOC" onclick="AcademicModule.setTypeFilter('DOC')">📝 Word Docs</button>
-              <button class="filter-pill vault-type-btn" data-type="LINK" onclick="AcademicModule.setTypeFilter('LINK')">🎥 Playlists / Links</button>
+              <button class="filter-pill vault-type-btn active" data-type="all"
+                onclick="AcademicModule.setTypeFilter('all')">All Materials</button>
+              <button class="filter-pill vault-type-btn" data-type="MST"
+                onclick="AcademicModule.setTypeFilter('MST')">📄 MST Papers</button>
+              <button class="filter-pill vault-type-btn" data-type="EST"
+                onclick="AcademicModule.setTypeFilter('EST')">📄 EST Papers</button>
+              <button class="filter-pill vault-type-btn" data-type="PYQ"
+                onclick="AcademicModule.setTypeFilter('PYQ')">📑 AUX / Quiz PYQs</button>
+              <button class="filter-pill vault-type-btn" data-type="Notes"
+                onclick="AcademicModule.setTypeFilter('Notes')">📝 Notes &amp; Lectures</button>
+              <button class="filter-pill vault-type-btn" data-type="Assignments"
+                onclick="AcademicModule.setTypeFilter('Assignments')">📋 Assignments / Tuts</button>
+              <button class="filter-pill vault-type-btn" data-type="Books"
+                onclick="AcademicModule.setTypeFilter('Books')">📕 Books</button>
+              <button class="filter-pill vault-type-btn vault-ppt-pill" data-type="PPT"
+                onclick="AcademicModule.setTypeFilter('PPT')">📊 PPT Slides</button>
+              <button class="filter-pill vault-type-btn vault-doc-pill" data-type="DOC"
+                onclick="AcademicModule.setTypeFilter('DOC')">📝 Word Docs</button>
+              <button class="filter-pill vault-type-btn" data-type="LINK"
+                onclick="AcademicModule.setTypeFilter('LINK')">🎥 Playlists / Links</button>
             </div>
 
             <!-- Branch Filter Row -->
             <div class="filter-pills" style="margin-bottom: 0;">
-              <button class="filter-pill vault-branch-btn active" data-branch="all" onclick="AcademicModule.setBranchFilter('all')">🌐 All Branches</button>
-              <button class="filter-pill vault-branch-btn" data-branch="cs" onclick="AcademicModule.setBranchFilter('cs')">🖥️ CS (COE/COPC/AIML)</button>
-              <button class="filter-pill vault-branch-btn" data-branch="ec" onclick="AcademicModule.setBranchFilter('ec')">⚡ ECE / ENC / EE</button>
-              <button class="filter-pill vault-branch-btn" data-branch="me" onclick="AcademicModule.setBranchFilter('me')">🔧 ME / CE</button>
-              <button class="filter-pill vault-branch-btn" data-branch="che" onclick="AcademicModule.setBranchFilter('che')">🧪 CHE / BT / BME</button>
-              <button class="filter-pill vault-branch-btn" data-branch="common" onclick="AcademicModule.setBranchFilter('common')">📚 1st Year Common</button>
+              <button class="filter-pill vault-branch-btn active" data-branch="all"
+                onclick="AcademicModule.setBranchFilter('all')">🌐 All Branches</button>
+              <button class="filter-pill vault-branch-btn" data-branch="cs"
+                onclick="AcademicModule.setBranchFilter('cs')">🖥️ CS (COE/COPC/AIML)</button>
+              <button class="filter-pill vault-branch-btn" data-branch="ec"
+                onclick="AcademicModule.setBranchFilter('ec')">⚡ ECE / ENC / EE</button>
+              <button class="filter-pill vault-branch-btn" data-branch="me"
+                onclick="AcademicModule.setBranchFilter('me')">🔧 ME / CE</button>
+              <button class="filter-pill vault-branch-btn" data-branch="che"
+                onclick="AcademicModule.setBranchFilter('che')">🧪 CHE / BT / BME</button>
+              <button class="filter-pill vault-branch-btn" data-branch="common"
+                onclick="AcademicModule.setBranchFilter('common')">📚 1st Year Common</button>
             </div>
           </div>
 
@@ -743,17 +865,22 @@
              TAB 5: CAMPUS BAZAAR & LOST-FOUND
              ================================================================ -->
         <section class="tab-view" id="tab-bazaar">
-          
+
           <!-- Top Subtab Switcher -->
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
             <div class="hostel-tabs" style="margin-bottom: 0;">
-              <button class="hostel-tab-btn bazaar-main-tab active" data-tab="market" onclick="MarketplaceModule.setTab('market')">🛍️ Campus Marketplace</button>
-              <button class="hostel-tab-btn bazaar-main-tab" data-tab="lostfound" onclick="MarketplaceModule.setTab('lostfound')">🔍 Lost & Found Board</button>
+              <button class="hostel-tab-btn bazaar-main-tab active" data-tab="market"
+                onclick="MarketplaceModule.setTab('market')">🛍️ Campus Marketplace</button>
+              <button class="hostel-tab-btn bazaar-main-tab" data-tab="lostfound"
+                onclick="MarketplaceModule.setTab('lostfound')">🔍 Lost & Found Board</button>
             </div>
 
             <div style="display: flex; gap: 0.5rem;">
-              <button class="header-action-btn primary" onclick="App.openModal('modal-post-bazaar')">+ Sell Item</button>
-              <button class="header-action-btn" onclick="App.openModal('modal-post-lostfound')">🚨 Report Lost/Found</button>
+              <button class="header-action-btn primary" onclick="App.openModal('modal-post-bazaar')">+ Sell
+                Item</button>
+              <button class="header-action-btn" onclick="App.openModal('modal-post-lostfound')">🚨 Report
+                Lost/Found</button>
             </div>
           </div>
 
@@ -761,11 +888,16 @@
           <div id="bazaar-market-view">
             <!-- Category Filters -->
             <div class="filter-pills">
-              <button class="filter-pill bazaar-cat-btn active" data-cat="all" onclick="MarketplaceModule.setCategory('all')">All Items</button>
-              <button class="filter-pill bazaar-cat-btn" data-cat="Bicycles" onclick="MarketplaceModule.setCategory('Bicycles')">🚲 Bicycles</button>
-              <button class="filter-pill bazaar-cat-btn" data-cat="Engineering Tools" onclick="MarketplaceModule.setCategory('Engineering Tools')">📐 Drafters & Tools</button>
-              <button class="filter-pill bazaar-cat-btn" data-cat="Room Appliances" onclick="MarketplaceModule.setCategory('Room Appliances')">🫖 Kettles & Coolers</button>
-              <button class="filter-pill bazaar-cat-btn" data-cat="Apparel & Books" onclick="MarketplaceModule.setCategory('Apparel & Books')">🥼 Lab Coats & Books</button>
+              <button class="filter-pill bazaar-cat-btn active" data-cat="all"
+                onclick="MarketplaceModule.setCategory('all')">All Items</button>
+              <button class="filter-pill bazaar-cat-btn" data-cat="Bicycles"
+                onclick="MarketplaceModule.setCategory('Bicycles')">🚲 Bicycles</button>
+              <button class="filter-pill bazaar-cat-btn" data-cat="Engineering Tools"
+                onclick="MarketplaceModule.setCategory('Engineering Tools')">📐 Drafters & Tools</button>
+              <button class="filter-pill bazaar-cat-btn" data-cat="Room Appliances"
+                onclick="MarketplaceModule.setCategory('Room Appliances')">🫖 Kettles & Coolers</button>
+              <button class="filter-pill bazaar-cat-btn" data-cat="Apparel & Books"
+                onclick="MarketplaceModule.setCategory('Apparel & Books')">🥼 Lab Coats & Books</button>
             </div>
 
             <div class="bazaar-grid" id="bazaar-items-grid">
@@ -787,9 +919,10 @@
              TAB 6: SOCIETIES & EVENTS RADAR
              ================================================================ -->
         <section class="tab-view" id="tab-societies">
-          
+
           <div class="card section-banner section-banner-crimson" style="margin-bottom: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
               <div>
                 <h3 style="font-size: 1.3rem; font-weight: 800;">Societies, Chapters & Fest Core 🌟</h3>
                 <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">
@@ -801,9 +934,13 @@
 
           <!-- Filter Pills -->
           <div class="filter-pills">
-            <button class="filter-pill soc-cat-btn active" data-cat="all" onclick="SocietiesModule.setCategory('all')">All Societies</button>
-            <button class="filter-pill soc-cat-btn" data-cat="tech" onclick="SocietiesModule.setCategory('tech')">💻 Technical & Coding (CCS, OWASP, MLSC)</button>
-            <button class="filter-pill soc-cat-btn" data-cat="cultural" onclick="SocietiesModule.setCategory('cultural')">🎉 Mega Events & Induction (Frosh, Saturnalia, EDC)</button>
+            <button class="filter-pill soc-cat-btn active" data-cat="all"
+              onclick="SocietiesModule.setCategory('all')">All Societies</button>
+            <button class="filter-pill soc-cat-btn" data-cat="tech" onclick="SocietiesModule.setCategory('tech')">💻
+              Technical & Coding (CCS, OWASP, MLSC)</button>
+            <button class="filter-pill soc-cat-btn" data-cat="cultural"
+              onclick="SocietiesModule.setCategory('cultural')">🎉 Mega Events & Induction (Frosh, Saturnalia,
+              EDC)</button>
           </div>
 
           <!-- Societies Grid -->
@@ -818,9 +955,9 @@
              TAB 7: ANONYMOUS CAMPUS FEED & SENIOR ADVICE
              ================================================================ -->
         <section class="tab-view" id="tab-feed">
-          
+
           <div class="feed-container">
-            
+
             <!-- Create Post Card -->
             <div class="create-post-card">
               <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -840,10 +977,14 @@
 
             <!-- Feed Tag Filter -->
             <div class="filter-pills" style="margin-bottom: 0.5rem;">
-              <button class="filter-pill feed-tag-btn active" data-tag="all" onclick="FeedModule.setTag('all')">All Posts</button>
-              <button class="filter-pill feed-tag-btn" data-tag="Placement Prep" onclick="FeedModule.setTag('Placement Prep')">💼 Placement Prep</button>
-              <button class="filter-pill feed-tag-btn" data-tag="Hostel Banter" onclick="FeedModule.setTag('Hostel Banter')">🏠 Hostel Life</button>
-              <button class="filter-pill feed-tag-btn" data-tag="Academic Advice" onclick="FeedModule.setTag('Academic Advice')">📖 Academic Tips</button>
+              <button class="filter-pill feed-tag-btn active" data-tag="all" onclick="FeedModule.setTag('all')">All
+                Posts</button>
+              <button class="filter-pill feed-tag-btn" data-tag="Placement Prep"
+                onclick="FeedModule.setTag('Placement Prep')">💼 Placement Prep</button>
+              <button class="filter-pill feed-tag-btn" data-tag="Hostel Banter"
+                onclick="FeedModule.setTag('Hostel Banter')">🏠 Hostel Life</button>
+              <button class="filter-pill feed-tag-btn" data-tag="Academic Advice"
+                onclick="FeedModule.setTag('Academic Advice')">📖 Academic Tips</button>
             </div>
 
             <!-- Feed Posts List -->
@@ -861,49 +1002,60 @@
              ================================================================ -->
         <section class="tab-view" id="tab-timetable">
           <div class="card" style="margin-bottom: 1.5rem;">
-            <div class="card-header timetable-banner-header" style="border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div class="card-header timetable-banner-header"
+              style="border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
               <div class="card-title-group">
                 <div class="card-icon-badge gold">📅</div>
                 <div>
                   <h3 class="card-title" id="tt-allotted-title">Live Schedule — Class Group 1B44</h3>
-                  <p class="card-subtitle" id="tt-allotted-sub">Civil Engineering (IEP) • Semester 1 • 2026-27 Odd Schedule</p>
+                  <p class="card-subtitle" id="tt-allotted-sub">Civil Engineering (IEP) • Semester 1 • 2026-27 Odd
+                    Schedule</p>
                 </div>
               </div>
 
               <div style="display: flex; gap: 0.5rem;">
-                <button class="header-action-btn" onclick="App.openModal('modal-counselling-status')" style="font-size: 0.78rem; background: rgba(245,158,11,0.15); color: var(--tiet-gold); border-color: rgba(245,158,11,0.35);">
+                <button class="header-action-btn" onclick="App.openModal('modal-counselling-status')"
+                  style="font-size: 0.78rem; background: rgba(245,158,11,0.15); color: var(--tiet-gold); border-color: rgba(245,158,11,0.35);">
                   🏛️ Allotment Card
                 </button>
               </div>
             </div>
-            
-            <div style="padding: 1.25rem 1.5rem; background: transparent; border-bottom: 1px solid var(--border-subtle);">
+
+            <div
+              style="padding: 1.25rem 1.5rem; background: transparent; border-bottom: 1px solid var(--border-subtle);">
               <form id="timetable-search-form" onsubmit="event.preventDefault();">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                  <label class="form-label" style="margin-bottom: 0; font-size: 0.78rem; color: var(--text-muted);">Switch Class Group (e.g. 1B44, 2CO11, 3CO15)</label>
+                <div
+                  style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                  <label class="form-label"
+                    style="margin-bottom: 0; font-size: 0.78rem; color: var(--text-muted);">Switch Class Group (e.g.
+                    1B44, 2CO11, 3CO15)</label>
                   <div id="tt-selected-display"></div>
                 </div>
                 <div style="position: relative;">
-                  <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 0.95rem; color: var(--text-muted);">🔍</span>
-                  <input type="text" id="tt-group-search" placeholder="Type group code to switch..." value="1B44" class="form-control" style="padding-left: 2.5rem;" autocomplete="off" spellcheck="false">
+                  <span
+                    style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 0.95rem; color: var(--text-muted);">🔍</span>
+                  <input type="text" id="tt-group-search" placeholder="Type group code to switch..." value="1B44"
+                    class="form-control" style="padding-left: 2.5rem;" autocomplete="off" spellcheck="false">
                   <div id="tt-search-results" class="tt-search-dropdown"></div>
                 </div>
               </form>
             </div>
           </div>
-          
+
           <!-- Timetable Grid Container -->
           <div id="tt-loading-state" style="text-align: center; padding: 2rem; color: var(--text-muted);">
-            <div class="lock-badge-pulse" style="width: 24px; height: 24px; margin: 0 auto 1rem; position: static;"></div>
+            <div class="lock-badge-pulse" style="width: 24px; height: 24px; margin: 0 auto 1rem; position: static;">
+            </div>
             Loading timetable data...
           </div>
-          
+
           <div id="tt-error-state" style="display: none; text-align: center; padding: 2rem; color: var(--danger-rose);">
             Failed to load timetable.
           </div>
 
           <div id="tt-grid-container" style="display: none;">
-            <div style="overflow-x: auto; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);">
+            <div
+              style="overflow-x: auto; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);">
               <table class="tt-native-table" id="tt-native-table">
                 <!-- Rendered via JS -->
               </table>
@@ -916,7 +1068,7 @@
              TAB 9: TARGET CGPA & RELATIVE GRADE SIMULATOR
              ================================================================ -->
         <section class="tab-view" id="tab-cgpa">
-          
+
           <div class="card" style="max-width: 680px; margin: 0 auto;">
             <div class="card-header">
               <div class="card-title-group">
@@ -932,26 +1084,31 @@
               <div class="form-row">
                 <div class="form-group">
                   <label class="form-label">Current CGPA (Prior Semesters)</label>
-                  <input type="number" id="cgpa-curr-input" step="0.01" min="0" max="10" value="7.65" class="form-control">
+                  <input type="number" id="cgpa-curr-input" step="0.01" min="0" max="10" value="7.65"
+                    class="form-control">
                 </div>
                 <div class="form-group">
                   <label class="form-label">Completed Credits So Far</label>
-                  <input type="number" id="cgpa-credits-input" step="0.5" min="1" max="200" value="62" class="form-control">
+                  <input type="number" id="cgpa-credits-input" step="0.5" min="1" max="200" value="62"
+                    class="form-control">
                 </div>
               </div>
 
               <div class="form-row">
                 <div class="form-group">
                   <label class="form-label">Current Semester Credits</label>
-                  <input type="number" id="cgpa-sem-credits-input" step="0.5" min="1" max="35" value="21" class="form-control">
+                  <input type="number" id="cgpa-sem-credits-input" step="0.5" min="1" max="35" value="21"
+                    class="form-control">
                 </div>
                 <div class="form-group">
                   <label class="form-label">Dream / Target CGPA</label>
-                  <input type="number" id="cgpa-target-input" step="0.01" min="0" max="10" value="8.50" class="form-control">
+                  <input type="number" id="cgpa-target-input" step="0.01" min="0" max="10" value="8.50"
+                    class="form-control">
                 </div>
               </div>
 
-              <button type="submit" class="header-action-btn primary" style="width: 100%; justify-content: center; padding: 0.75rem; font-size: 0.95rem; margin-top: 0.5rem;">
+              <button type="submit" class="header-action-btn primary"
+                style="width: 100%; justify-content: center; padding: 0.75rem; font-size: 0.95rem; margin-top: 0.5rem;">
                 Calculate Required SGPA ➔
               </button>
             </form>
@@ -978,7 +1135,8 @@
     <div class="modal-card">
       <button class="modal-close-btn">✕</button>
       <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">Add New Course</h3>
-      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">Track attendance percentage and safe bunks</p>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">Track attendance percentage and
+        safe bunks</p>
 
       <form id="form-add-subject">
         <div class="form-row">
@@ -994,7 +1152,8 @@
 
         <div class="form-group">
           <label class="form-label">Course Title</label>
-          <input type="text" id="sub-name-input" placeholder="Computer Networks & Security" required class="form-control">
+          <input type="text" id="sub-name-input" placeholder="Computer Networks & Security" required
+            class="form-control">
         </div>
 
         <div class="form-row">
@@ -1008,7 +1167,8 @@
           </div>
         </div>
 
-        <button type="submit" class="header-action-btn primary" style="width: 100%; justify-content: center; padding: 0.75rem; margin-top: 0.5rem;">
+        <button type="submit" class="header-action-btn primary"
+          style="width: 100%; justify-content: center; padding: 0.75rem; margin-top: 0.5rem;">
           Save Course to Tracker
         </button>
       </form>
@@ -1020,7 +1180,8 @@
     <div class="modal-card">
       <button class="modal-close-btn">✕</button>
       <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">Post a Cab Pool</h3>
-      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">Find co-passengers from Thapar hostels to split the ride fare</p>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">Find co-passengers from Thapar
+        hostels to split the ride fare</p>
 
       <form id="form-post-ride">
         <div class="form-row">
@@ -1030,7 +1191,8 @@
           </div>
           <div class="form-group">
             <label class="form-label">Destination</label>
-            <input type="text" id="ride-to-input" placeholder="Rajpura Railway Station / Chandigarh" required class="form-control">
+            <input type="text" id="ride-to-input" placeholder="Rajpura Railway Station / Chandigarh" required
+              class="form-control">
           </div>
         </div>
 
@@ -1072,18 +1234,22 @@
         </div>
 
         <div class="form-group" style="display: flex; align-items: center; gap: 0.6rem; margin-top: 0.25rem;">
-          <input type="checkbox" id="ride-female-only-input" style="width: 18px; height: 18px; accent-color: var(--tiet-crimson);">
-          <label for="ride-female-only-input" style="font-size: 0.85rem; color: #f472b6; font-weight: 600; cursor: pointer;">
+          <input type="checkbox" id="ride-female-only-input"
+            style="width: 18px; height: 18px; accent-color: var(--tiet-crimson);">
+          <label for="ride-female-only-input"
+            style="font-size: 0.85rem; color: #f472b6; font-weight: 600; cursor: pointer;">
             Female co-passengers only
           </label>
         </div>
 
         <div class="form-group">
           <label class="form-label">Extra Notes (Train / Flight Details)</label>
-          <textarea id="ride-notes-input" rows="2" placeholder="Catching Vande Bharat at 5:45 PM. Cab already booked." class="form-control"></textarea>
+          <textarea id="ride-notes-input" rows="2" placeholder="Catching Vande Bharat at 5:45 PM. Cab already booked."
+            class="form-control"></textarea>
         </div>
 
-        <button type="submit" class="header-action-btn primary" style="width: 100%; justify-content: center; padding: 0.75rem;">
+        <button type="submit" class="header-action-btn primary"
+          style="width: 100%; justify-content: center; padding: 0.75rem;">
           Publish Cab Pool
         </button>
       </form>
@@ -1095,7 +1261,8 @@
     <div class="modal-card" style="max-width: 600px;">
       <button class="modal-close-btn">✕</button>
       <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem;">📤 Contribute Study Material</h3>
-      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">Help TIET peers and juniors prepare for MST/EST exams. Upload PDF, PPT, or Word documents.</p>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">Help TIET peers and juniors
+        prepare for MST/EST exams. Upload PDF, PPT, or Word documents.</p>
 
       <form id="form-contrib-pyq">
         <!-- File Upload Dropzone -->
@@ -1104,26 +1271,33 @@
           <div class="file-dropzone" id="pyq-dropzone" onclick="document.getElementById('pyq-file-input').click()">
             <input type="file" id="pyq-file-input" accept=".pdf,.ppt,.pptx,.doc,.docx" style="display:none;">
             <div style="font-size: 2rem; margin-bottom: 0.4rem;">📎</div>
-            <p id="dropzone-text" style="font-size: 0.88rem; color: var(--text-secondary); font-weight: 600;">Click or drag &amp; drop file to upload</p>
-            <p style="font-size: 0.75rem; color: var(--text-muted);">Supported: PDF, PPT, PPTX, DOC, DOCX (Max 50 MB)</p>
+            <p id="dropzone-text" style="font-size: 0.88rem; color: var(--text-secondary); font-weight: 600;">Click or
+              drag &amp; drop file to upload</p>
+            <p style="font-size: 0.75rem; color: var(--text-muted);">Supported: PDF, PPT, PPTX, DOC, DOCX (Max 50 MB)
+            </p>
           </div>
           <!-- File Preview Row -->
           <div class="file-selected-box" id="file-preview-container" style="display: none;">
             <div style="display: flex; align-items: center; gap: 0.6rem; flex: 1; min-width: 0;">
               <span id="preview-file-icon" style="font-size: 1.4rem;">📄</span>
               <div style="min-width: 0;">
-                <p id="preview-file-name" style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;"></p>
+                <p id="preview-file-name"
+                  style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;">
+                </p>
                 <p id="preview-file-size" style="font-size: 0.75rem; color: var(--text-muted); margin: 0;"></p>
               </div>
             </div>
-            <button type="button" onclick="AcademicModule.clearSelectedFile()" style="background: rgba(225,29,72,0.15); color: var(--tiet-crimson-light); border: none; border-radius: var(--radius-sm); padding: 0.25rem 0.6rem; cursor: pointer; font-size: 0.78rem; font-weight: 600; flex-shrink: 0;">✕ Remove</button>
+            <button type="button" onclick="AcademicModule.clearSelectedFile()"
+              style="background: rgba(225,29,72,0.15); color: var(--tiet-crimson-light); border: none; border-radius: var(--radius-sm); padding: 0.25rem 0.6rem; cursor: pointer; font-size: 0.78rem; font-weight: 600; flex-shrink: 0;">✕
+              Remove</button>
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Course Code <span style="color: var(--tiet-crimson-light);">*</span></label>
-            <input type="text" id="pyq-code-input" placeholder="e.g. UCS415" required class="form-control" style="text-transform: uppercase;">
+            <input type="text" id="pyq-code-input" placeholder="e.g. UCS415" required class="form-control"
+              style="text-transform: uppercase;">
           </div>
           <div class="form-group">
             <label class="form-label">Format / Type</label>
@@ -1140,7 +1314,8 @@
 
         <div class="form-group">
           <label class="form-label">Document Title <span style="color: var(--tiet-crimson-light);">*</span></label>
-          <input type="text" id="pyq-title-input" placeholder="e.g. Design & Analysis of Algorithms EST 2025 Solved" required class="form-control">
+          <input type="text" id="pyq-title-input" placeholder="e.g. Design & Analysis of Algorithms EST 2025 Solved"
+            required class="form-control">
         </div>
 
         <div class="form-row">
@@ -1148,18 +1323,23 @@
             <label class="form-label">Branch / Department</label>
             <select id="pyq-branch-input" class="form-control">
               <optgroup label="🖥️ Computer Science & IT">
-                <option value="Computer Science &amp; Engineering (COPC)">COPC — Computer Science &amp; Engineering</option>
+                <option value="Computer Science &amp; Engineering (COPC)">COPC — Computer Science &amp; Engineering
+                </option>
                 <option value="Computer Engineering (COE)">COE — Computer Engineering</option>
                 <option value="Computer Science &amp; Business Systems (COBS)">COBS — CS &amp; Business Systems</option>
-                <option value="Artificial Intelligence &amp; Machine Learning (AIML)">AIML — AI &amp; Machine Learning</option>
-                <option value="Computer Science &amp; Engineering - Derabassi (COSE)">COSE — CSE Derabassi Campus</option>
+                <option value="Artificial Intelligence &amp; Machine Learning (AIML)">AIML — AI &amp; Machine Learning
+                </option>
+                <option value="Computer Science &amp; Engineering - Derabassi (COSE)">COSE — CSE Derabassi Campus
+                </option>
               </optgroup>
               <optgroup label="⚡ Electronics &amp; Electrical">
-                <option value="Electronics &amp; Communication Engineering (ECE)">ECE — Electronics &amp; Communication</option>
+                <option value="Electronics &amp; Communication Engineering (ECE)">ECE — Electronics &amp; Communication
+                </option>
                 <option value="Electronics &amp; Computer Engineering (ENC)">ENC — Electronics &amp; Computer</option>
                 <option value="Electrical Engineering (EE)">EE — Electrical Engineering</option>
                 <option value="Electrical &amp; Computer Engineering (EEC)">EEC — Electrical &amp; Computer</option>
-                <option value="Electronics (Instrumentation &amp; Control) (EIC)">EIC — Instrumentation &amp; Control</option>
+                <option value="Electronics (Instrumentation &amp; Control) (EIC)">EIC — Instrumentation &amp; Control
+                </option>
               </optgroup>
               <optgroup label="🔧 Mechanical &amp; Civil">
                 <option value="Mechanical Engineering (ME)">ME — Mechanical Engineering</option>
@@ -1195,10 +1375,12 @@
 
         <div class="form-group">
           <label class="form-label">Key Topics (Comma Separated)</label>
-          <input type="text" id="pyq-tags-input" placeholder="e.g. Dynamic Programming, Graphs, Greedy Algorithms" class="form-control">
+          <input type="text" id="pyq-tags-input" placeholder="e.g. Dynamic Programming, Graphs, Greedy Algorithms"
+            class="form-control">
         </div>
 
-        <button type="submit" class="header-action-btn primary" style="width: 100%; justify-content: center; padding: 0.85rem; font-size: 0.95rem;">
+        <button type="submit" class="header-action-btn primary"
+          style="width: 100%; justify-content: center; padding: 0.85rem; font-size: 0.95rem;">
           📤 Upload to Academic Vault
         </button>
       </form>
@@ -1211,31 +1393,40 @@
       <button class="modal-close-btn" onclick="AcademicModule.closePreview()">✕</button>
 
       <!-- Header -->
-      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+      <div
+        style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
         <div style="flex: 1; min-width: 0;">
           <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
             <span id="doc-viewer-format-badge" class="paper-type-tag pdf">PDF</span>
           </div>
-          <h3 id="doc-viewer-title" style="font-size: 1.1rem; font-weight: 800; margin: 0; line-height: 1.35; color: var(--text-primary);">Document Title</h3>
+          <h3 id="doc-viewer-title"
+            style="font-size: 1.1rem; font-weight: 800; margin: 0; line-height: 1.35; color: var(--text-primary);">
+            Document Title</h3>
           <p id="doc-viewer-meta" style="font-size: 0.76rem; color: var(--text-muted); margin: 0.35rem 0 0;"></p>
         </div>
-        <button id="doc-viewer-download-btn" class="btn-download-pyq" style="flex-shrink: 0; padding: 0.5rem 1rem; font-size: 0.82rem;">
+        <button id="doc-viewer-download-btn" class="btn-download-pyq"
+          style="flex-shrink: 0; padding: 0.5rem 1rem; font-size: 0.82rem;">
           📥 Download
         </button>
       </div>
 
       <!-- Document Body (rendered content) -->
-      <div id="doc-viewer-body" style="flex: 1; overflow-y: auto; margin-bottom: 1rem; border-radius: var(--radius-md);">
+      <div id="doc-viewer-body"
+        style="flex: 1; overflow-y: auto; margin-bottom: 1rem; border-radius: var(--radius-md);">
         <!-- Rendered dynamically by AcademicModule.renderPreviewPage() -->
       </div>
 
       <!-- Navigation Footer -->
-      <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 0.85rem; flex-shrink: 0;">
-        <button id="doc-prev-page-btn" class="header-action-btn" style="padding: 0.4rem 0.9rem; font-size: 0.82rem;" disabled>
+      <div
+        style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 0.85rem; flex-shrink: 0;">
+        <button id="doc-prev-page-btn" class="header-action-btn" style="padding: 0.4rem 0.9rem; font-size: 0.82rem;"
+          disabled>
           ← Prev
         </button>
-        <span id="doc-viewer-page-indicator" style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Page 1 of 1</span>
-        <button id="doc-next-page-btn" class="header-action-btn" style="padding: 0.4rem 0.9rem; font-size: 0.82rem;" disabled>
+        <span id="doc-viewer-page-indicator"
+          style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Page 1 of 1</span>
+        <button id="doc-next-page-btn" class="header-action-btn" style="padding: 0.4rem 0.9rem; font-size: 0.82rem;"
+          disabled>
           Next →
         </button>
       </div>
@@ -1247,12 +1438,14 @@
     <div class="modal-card">
       <button class="modal-close-btn">✕</button>
       <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">Sell an Item on Campus</h3>
-      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">Bicycles, ED Drafters, Room Coolers, Kettles & Books</p>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">Bicycles, ED Drafters, Room
+        Coolers, Kettles & Books</p>
 
       <form id="form-post-bazaar">
         <div class="form-group">
           <label class="form-label">Item Title</label>
-          <input type="text" id="bazaar-title-input" placeholder="Hero Sprint 21 Speed Cycle / Omega Drafter" required class="form-control">
+          <input type="text" id="bazaar-title-input" placeholder="Hero Sprint 21 Speed Cycle / Omega Drafter" required
+            class="form-control">
         </div>
 
         <div class="form-row">
@@ -1289,10 +1482,12 @@
 
         <div class="form-group">
           <label class="form-label">Item Description</label>
-          <textarea id="bazaar-desc-input" rows="2" placeholder="Smooth gears, includes cycle lock and front light." class="form-control"></textarea>
+          <textarea id="bazaar-desc-input" rows="2" placeholder="Smooth gears, includes cycle lock and front light."
+            class="form-control"></textarea>
         </div>
 
-        <button type="submit" class="header-action-btn primary" style="width: 100%; justify-content: center; padding: 0.75rem;">
+        <button type="submit" class="header-action-btn primary"
+          style="width: 100%; justify-content: center; padding: 0.75rem;">
           List Item on Bazaar
         </button>
       </form>
@@ -1304,7 +1499,8 @@
     <div class="modal-card">
       <button class="modal-close-btn">✕</button>
       <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">Report Lost or Found Item</h3>
-      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">Central Library, TAN Audi, LP Halls, COS Food Court</p>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">Central Library, TAN Audi, LP
+        Halls, COS Food Court</p>
 
       <form id="form-post-lostfound">
         <div class="form-row">
@@ -1317,26 +1513,31 @@
           </div>
           <div class="form-group">
             <label class="form-label">Item Name</label>
-            <input type="text" id="lf-title-input" placeholder="Casio fx-991EX Calculator / Earphones" required class="form-control">
+            <input type="text" id="lf-title-input" placeholder="Casio fx-991EX Calculator / Earphones" required
+              class="form-control">
           </div>
         </div>
 
         <div class="form-group">
           <label class="form-label">Campus Location</label>
-          <input type="text" id="lf-loc-input" placeholder="Central Library 2nd floor / LP 104" required class="form-control">
+          <input type="text" id="lf-loc-input" placeholder="Central Library 2nd floor / LP 104" required
+            class="form-control">
         </div>
 
         <div class="form-group">
           <label class="form-label">Details / Identifying Features</label>
-          <textarea id="lf-details-input" rows="2" placeholder="Black case with a small sticker on back." class="form-control"></textarea>
+          <textarea id="lf-details-input" rows="2" placeholder="Black case with a small sticker on back."
+            class="form-control"></textarea>
         </div>
 
         <div class="form-group">
           <label class="form-label">Contact Person & Phone</label>
-          <input type="text" id="lf-contact-input" placeholder="Rahul - 9876543210 / Hostel J Caretaker" class="form-control">
+          <input type="text" id="lf-contact-input" placeholder="Rahul - 9876543210 / Hostel J Caretaker"
+            class="form-control">
         </div>
 
-        <button type="submit" class="header-action-btn primary" style="width: 100%; justify-content: center; padding: 0.75rem;">
+        <button type="submit" class="header-action-btn primary"
+          style="width: 100%; justify-content: center; padding: 0.75rem;">
           Post Lost & Found Notice
         </button>
       </form>
@@ -1348,7 +1549,8 @@
     <div class="modal-card">
       <button class="modal-close-btn">✕</button>
       <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">New Campus Post</h3>
-      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">Share anonymous advice, questions, or hostel life thoughts</p>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">Share anonymous advice,
+        questions, or hostel life thoughts</p>
 
       <form id="form-create-post">
         <div class="form-row">
@@ -1363,16 +1565,20 @@
           </div>
           <div class="form-group">
             <label class="form-label">Alias / Handle</label>
-            <input type="text" id="post-alias-input" placeholder="Hostel J Resident / Senior 4th Year" class="form-control">
+            <input type="text" id="post-alias-input" placeholder="Hostel J Resident / Senior 4th Year"
+              class="form-control">
           </div>
         </div>
 
         <div class="form-group">
           <label class="form-label">Your Message / Advice</label>
-          <textarea id="post-content-input" rows="4" placeholder="What's on your mind? Share tips, ask course advice, or review campus spots..." required class="form-control"></textarea>
+          <textarea id="post-content-input" rows="4"
+            placeholder="What's on your mind? Share tips, ask course advice, or review campus spots..." required
+            class="form-control"></textarea>
         </div>
 
-        <button type="submit" class="header-action-btn primary" style="width: 100%; justify-content: center; padding: 0.75rem;">
+        <button type="submit" class="header-action-btn primary"
+          style="width: 100%; justify-content: center; padding: 0.75rem;">
           Share with TIET Community
         </button>
       </form>
@@ -1384,7 +1590,8 @@
     <div class="modal-card">
       <button class="modal-close-btn">✕</button>
       <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">Edit Profile & Attendance Goal</h3>
-      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">Customize your hostel, branch, and target criteria</p>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">Customize your hostel, branch,
+        and target criteria</p>
 
       <form id="form-user-profile">
         <div class="form-row">
@@ -1401,7 +1608,8 @@
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Branch</label>
-            <input type="text" id="profile-branch-input" placeholder="e.g. Computer Engineering (COE)" class="form-control">
+            <input type="text" id="profile-branch-input" placeholder="e.g. Computer Engineering (COE)"
+              class="form-control">
           </div>
           <div class="form-group">
             <label class="form-label">Hostel</label>
@@ -1410,6 +1618,11 @@
         </div>
 
         <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Batch / Class Group</label>
+            <input type="text" id="profile-group-input" list="onboard-group-list" placeholder="e.g. 1B44, 2CO11"
+              maxlength="16" class="form-control" style="text-transform: uppercase;">
+          </div>
           <div class="form-group">
             <label class="form-label">Current Semester</label>
             <select id="profile-sem-input" class="form-control">
@@ -1423,17 +1636,20 @@
               <option value="8">Semester 8 (4th Year)</option>
             </select>
           </div>
-          <div class="form-group">
-            <label class="form-label">Target Attendance Cutoff (%)</label>
-            <input type="number" id="profile-target-input" min="60" max="95" value="75" class="form-control">
-          </div>
         </div>
 
-        <button type="submit" class="header-action-btn primary" style="width: 100%; justify-content: center; padding: 0.75rem;">
+        <div class="form-group">
+          <label class="form-label">Target Attendance Cutoff (%)</label>
+          <input type="number" id="profile-target-input" min="60" max="95" value="75" class="form-control">
+        </div>
+
+        <button type="submit" class="header-action-btn primary"
+          style="width: 100%; justify-content: center; padding: 0.75rem;">
           Save Profile Changes
         </button>
 
-        <button type="button" class="header-action-btn" onclick="App.openModal('modal-counselling-status')" style="width: 100%; justify-content: center; margin-top: 0.6rem; background: rgba(245, 158, 11, 0.15); color: var(--tiet-gold); border-color: rgba(245, 158, 11, 0.35);">
+        <button type="button" class="header-action-btn" onclick="App.openModal('modal-counselling-status')"
+          style="width: 100%; justify-content: center; margin-top: 0.6rem; background: rgba(245, 158, 11, 0.15); color: var(--tiet-gold); border-color: rgba(245, 158, 11, 0.35);">
           🎓 View Official TIET Counselling Allotment (Class 1B44)
         </button>
       </form>
@@ -1443,8 +1659,10 @@
   <!-- 8. Official TIET Counselling Status Modal (CounsStudentStatus.jsp replica) -->
   <div class="modal-backdrop" id="modal-counselling-status">
     <div class="modal-card" style="max-width: 780px; padding: 0; overflow: hidden; border-color: #d9b875;">
-      <div style="background: #e8d0a0; padding: 0.6rem 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #c9a765;">
-        <span style="font-size: 0.85rem; font-weight: 700; color: #4a2810;">🏛️ Thapar University Admission &amp; Counselling Portal</span>
+      <div
+        style="background: #e8d0a0; padding: 0.6rem 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #c9a765;">
+        <span style="font-size: 0.85rem; font-weight: 700; color: #4a2810;">🏛️ Thapar University Admission &amp;
+          Counselling Portal</span>
         <button class="modal-close-btn" style="position: static; color: #4a2810;">✕</button>
       </div>
 
@@ -1458,14 +1676,19 @@
 
         <!-- Top Row: Enrollment & Class Group -->
         <div class="tiet-couns-banner">
-          <div>Enrollment Number : <span style="font-family: monospace; color: #8b0000; font-size: 1.05rem;" id="couns-card-roll">1026020074</span></div>
-          <div>Class Group : <span style="background: #8b0000; color: #fff; padding: 0.15rem 0.6rem; border-radius: 4px; font-family: monospace;" id="couns-card-group">1B44</span></div>
+          <div>Enrollment Number : <span style="font-family: monospace; color: #8b0000; font-size: 1.05rem;"
+              id="couns-card-roll">1026020074</span></div>
+          <div>Class Group : <span
+              style="background: #8b0000; color: #fff; padding: 0.15rem 0.6rem; border-radius: 4px; font-family: monospace;"
+              id="couns-card-group">1B44</span></div>
         </div>
 
         <!-- Callout Banner -->
         <div class="tiet-couns-callout">
-          <strong>Please begin attending lectures, labs, and tutorials according to the schedule for your new Class Group</strong><br>
-          <a href="#timetable" onclick="App.closeAllModals(); App.switchTab('timetable');" style="color: #0b5ed7; font-weight: 700; text-decoration: underline; display: inline-block; margin-top: 0.35rem;">
+          <strong>Please begin attending lectures, labs, and tutorials according to the schedule for your new Class
+            Group</strong><br>
+          <a href="#timetable" onclick="App.closeAllModals(); App.switchTab('timetable');"
+            style="color: #0b5ed7; font-weight: 700; text-decoration: underline; display: inline-block; margin-top: 0.35rem;">
             📅 View Timetable UG &amp; PG (2026-27 Odd) for Group 1B44 ➔
           </a>
         </div>
@@ -1505,7 +1728,8 @@
             </tr>
             <tr>
               <td class="td-label">Allotted Branch :</td>
-              <td class="td-val" colspan="3" style="color: #8b0000; font-weight: 700;" id="couns-card-branch">BE / B.Tech (TIET Patiala)</td>
+              <td class="td-val" colspan="3" style="color: #8b0000; font-weight: 700;" id="couns-card-branch">BE /
+                B.Tech (TIET Patiala)</td>
             </tr>
             <tr>
               <td class="td-label">Seat Allotted Category:</td>
@@ -1516,7 +1740,8 @@
 
         <!-- Disclaimer -->
         <div class="tiet-couns-disclaimer">
-          <strong style="color: #d32f2f;">Disclaimer :</strong> While all care has been taken to ensure accuracy of the above data, the same is subject to re-verification/correction at an appropriate time.
+          <strong style="color: #d32f2f;">Disclaimer :</strong> While all care has been taken to ensure accuracy of the
+          above data, the same is subject to re-verification/correction at an appropriate time.
         </div>
       </div>
     </div>
@@ -1525,9 +1750,12 @@
   <!-- 8. Command Palette Modal (Ctrl + K) -->
   <div class="modal-backdrop" id="modal-command-palette">
     <div class="modal-card" style="max-width: 600px; padding: 1.25rem;">
-      <div style="display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+      <div
+        style="display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem; margin-bottom: 1rem;">
         <span style="font-size: 1.2rem;">⚡</span>
-        <input type="text" id="cmd-search-input" placeholder="Search mess dishes, subjects, societies, or jump to tab..." class="form-control" style="border: none; background: transparent; font-size: 1.05rem; padding: 0;">
+        <input type="text" id="cmd-search-input"
+          placeholder="Search mess dishes, subjects, societies, or jump to tab..." class="form-control"
+          style="border: none; background: transparent; font-size: 1.05rem; padding: 0;">
         <span class="search-kbd">ESC to close</span>
       </div>
 
@@ -1542,18 +1770,22 @@
     <div class="modal-card" style="max-width: 460px;">
       <button class="modal-close-btn">✕</button>
       <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem;">
-        <img src="assets/icon-maskable-192.png" alt="Thapar Pulse App Icon" width="48" height="48" style="border-radius: 12px; border: 1px solid var(--border-subtle);">
+        <img src="assets/icon-maskable-192.png" alt="Thapar Pulse App Icon" width="48" height="48"
+          style="border-radius: 12px; border: 1px solid var(--border-subtle);">
         <div>
           <h3 style="font-size: 1.15rem; font-weight: 700;">Install Thapar Pulse</h3>
-          <p style="font-size: 0.8rem; color: var(--text-muted);">Add to your Home Screen or Desktop for quick offline-ready access</p>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Add to your Home Screen or Desktop for quick
+            offline-ready access</p>
         </div>
       </div>
 
-      <div id="pwa-install-steps" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; font-size: 0.86rem; line-height: 1.55; color: var(--text-secondary);">
+      <div id="pwa-install-steps"
+        style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; font-size: 0.86rem; line-height: 1.55; color: var(--text-secondary);">
         <!-- Populated dynamically by App.showInstallHelpModal() -->
       </div>
 
-      <button type="button" class="header-action-btn primary" onclick="App.closeModal('modal-pwa-install')" style="width: 100%; justify-content: center; margin-top: 1rem; padding: 0.65rem;">
+      <button type="button" class="header-action-btn primary" onclick="App.closeModal('modal-pwa-install')"
+        style="width: 100%; justify-content: center; margin-top: 1rem; padding: 0.65rem;">
         Got it
       </button>
     </div>
@@ -1572,26 +1804,71 @@
       </div>
 
       <p style="font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary); margin-bottom: 1rem;">
-        Thapar Pulse brings everyday TIET essentials into one fast, installable workspace — 75% attendance tracking, Pool A &amp; B PYQs/notes vault, cab pooling, veg hostel mess menus, live timetable, CGPA simulator, campus bazaar, societies, and community feed.
+        Thapar Pulse brings everyday TIET essentials into one fast, installable workspace — 75% attendance tracking,
+        Pool A &amp; B PYQs/notes vault, cab pooling, veg hostel mess menus, live timetable, CGPA simulator, campus
+        bazaar, societies, and community feed.
       </p>
 
-      <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem 1rem; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1.15rem;">
-        Have past MST/EST papers, handwritten notes, or want to help with development &amp; UI design? Share them with fellow Thaparians directly below.
+      <div
+        style="background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem 1rem; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1.15rem;">
+        Have past MST/EST papers, handwritten notes, or want to help with development &amp; UI design? Share them with
+        fellow Thaparians directly below.
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 0.55rem;">
-        <button type="button" class="header-action-btn primary" onclick="App.closeModal('modal-about-tp'); App.openModal('modal-contrib-pyq')" style="width: 100%; justify-content: center; padding: 0.68rem;">
+        <button type="button" class="header-action-btn primary"
+          onclick="App.closeModal('modal-about-tp'); App.openModal('modal-contrib-pyq')"
+          style="width: 100%; justify-content: center; padding: 0.68rem;">
           📤 Contribute Notes / PYQs
         </button>
-        <a href="https://github.com/Abhijit2208/thapar-pulse" target="_blank" rel="noopener noreferrer" class="header-action-btn" style="width: 100%; justify-content: center; padding: 0.68rem; text-decoration: none;">
+        <a href="https://github.com/Abhijit2208/thapar-pulse" target="_blank" rel="noopener noreferrer"
+          class="header-action-btn"
+          style="width: 100%; justify-content: center; padding: 0.68rem; text-decoration: none;">
           💻 View Project on GitHub
         </a>
       </div>
     </div>
   </div>
 
+  <!-- 11. First-Time Account Setup Modal (Name & Batch No.) -->
+  <div class="modal-backdrop" id="modal-onboarding" data-locked-modal="true" role="dialog" aria-modal="true" aria-labelledby="onboard-modal-title">
+    <div class="modal-card onboard-modal-card">
+      <div class="onboard-header">
+        <div class="tp-popup-mark" aria-hidden="true">tp.</div>
+        <div>
+          <h3 id="onboard-modal-title">Welcome to Thapar Pulse</h3>
+          <p class="onboard-subtitle">Choose your display name and batch / group number to get started.</p>
+        </div>
+      </div>
+
+      <div class="onboard-email-chip" id="onboard-email-chip">
+        <span class="lock-domain-dot" aria-hidden="true"></span>
+        <span id="onboard-email-text">Verified @thapar.edu</span>
+      </div>
+
+      <form id="form-onboarding" class="onboard-form">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="onboard-name-input">Username / Display Name</label>
+          <input type="text" id="onboard-name-input" class="form-control" placeholder="e.g. Aarav Sharma" maxlength="40" required autocomplete="name">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="onboard-batch-input">Batch / Class Group No.</label>
+          <input type="text" id="onboard-batch-input" class="form-control" list="onboard-group-list" placeholder="e.g. 1B44, 2CO11, 1A12" maxlength="16" required style="text-transform: uppercase;">
+          <datalist id="onboard-group-list"></datalist>
+          <p class="onboard-helper-text">Used to load your group's timetable and personalize your dashboard badge.</p>
+        </div>
+
+        <button type="submit" class="btn-unlock-portal onboard-submit-btn">
+          <span>Save &amp; Continue →</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Floating Popup: Install ThaparPulse Banner -->
-  <aside id="tp-install-popup" class="tp-install-popup" role="dialog" aria-label="Install ThaparPulse App" aria-hidden="true">
+  <aside id="tp-install-popup" class="tp-install-popup" role="dialog" aria-label="Install ThaparPulse App"
+    aria-hidden="true">
     <div class="tp-popup-mark" aria-hidden="true">tp.</div>
     <div class="tp-install-copy">
       <h4>Install ThaparPulse</h4>
@@ -1599,14 +1876,16 @@
     </div>
     <div class="tp-install-actions">
       <button type="button" class="tp-install-btn" id="tp-install-popup-btn" onclick="App.triggerInstallFromPopup()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
           <polyline points="7 10 12 15 17 10"></polyline>
           <line x1="12" y1="15" x2="12" y2="3"></line>
         </svg>
         <span>Install</span>
       </button>
-      <button type="button" class="tp-install-close" onclick="App.dismissInstallPopup()" aria-label="Dismiss install banner">✕</button>
+      <button type="button" class="tp-install-close" onclick="App.dismissInstallPopup()"
+        aria-label="Dismiss install banner">✕</button>
     </div>
   </aside>
 
@@ -1622,14 +1901,16 @@
     </div>
     <div class="tp-grow-actions">
       <button type="button" class="tp-grow-btn-primary" onclick="App.openContributeFromPopup()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="22" y1="2" x2="11" y2="13"></line>
           <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
         </svg>
         <span>Apply to Contribute</span>
       </button>
       <button type="button" class="tp-grow-btn-secondary" onclick="App.openAboutFromPopup()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="16" x2="12" y2="12"></line>
           <line x1="12" y1="8" x2="12.01" y2="8"></line>
@@ -1640,18 +1921,22 @@
   </aside>
 
   <!-- Mobile Quick-Navigation Sheet ("More" drawer) -->
-  <div id="mobile-more-backdrop" class="mobile-more-backdrop" onclick="App.toggleMobileMoreSheet(true)" aria-hidden="true"></div>
-  <section id="mobile-more-sheet" class="mobile-more-sheet" role="dialog" aria-modal="true" aria-label="More Campus Sections" aria-hidden="true">
+  <div id="mobile-more-backdrop" class="mobile-more-backdrop" onclick="App.toggleMobileMoreSheet(true)"
+    aria-hidden="true"></div>
+  <section id="mobile-more-sheet" class="mobile-more-sheet" role="dialog" aria-modal="true"
+    aria-label="More Campus Sections" aria-hidden="true">
     <div class="mobile-sheet-handle" aria-hidden="true"></div>
     <div class="mobile-sheet-header">
       <div class="mobile-sheet-title-group">
         <span class="mobile-sheet-badge">1B44 · TIET</span>
         <h3>Explore Campus</h3>
       </div>
-      <button type="button" class="mobile-sheet-close" onclick="App.toggleMobileMoreSheet(true)" aria-label="Close menu">✕</button>
+      <button type="button" class="mobile-sheet-close" onclick="App.toggleMobileMoreSheet(true)"
+        aria-label="Close menu">✕</button>
     </div>
     <div class="mobile-sheet-grid">
-      <button type="button" class="mobile-sheet-item" data-tab-target="timetable" onclick="App.selectMobileSheetTab('timetable')">
+      <button type="button" class="mobile-sheet-item" data-tab-target="timetable"
+        onclick="App.selectMobileSheetTab('timetable')">
         <span class="mobile-sheet-icon">📅</span>
         <span class="mobile-sheet-label">Timetable</span>
       </button>
@@ -1659,11 +1944,13 @@
         <span class="mobile-sheet-icon">🎓</span>
         <span class="mobile-sheet-label">CGPA Calc</span>
       </button>
-      <button type="button" class="mobile-sheet-item" data-tab-target="bazaar" onclick="App.selectMobileSheetTab('bazaar')">
+      <button type="button" class="mobile-sheet-item" data-tab-target="bazaar"
+        onclick="App.selectMobileSheetTab('bazaar')">
         <span class="mobile-sheet-icon">🛍️</span>
         <span class="mobile-sheet-label">Bazaar</span>
       </button>
-      <button type="button" class="mobile-sheet-item" data-tab-target="societies" onclick="App.selectMobileSheetTab('societies')">
+      <button type="button" class="mobile-sheet-item" data-tab-target="societies"
+        onclick="App.selectMobileSheetTab('societies')">
         <span class="mobile-sheet-icon">🎭</span>
         <span class="mobile-sheet-label">Societies</span>
       </button>
@@ -1671,7 +1958,8 @@
         <span class="mobile-sheet-icon">💬</span>
         <span class="mobile-sheet-label">Live Feed</span>
       </button>
-      <button type="button" class="mobile-sheet-item" onclick="App.toggleMobileMoreSheet(true); App.openCommandPalette()">
+      <button type="button" class="mobile-sheet-item"
+        onclick="App.toggleMobileMoreSheet(true); App.openCommandPalette()">
         <span class="mobile-sheet-icon">🔍</span>
         <span class="mobile-sheet-label">Quick Search</span>
       </button>
@@ -1681,11 +1969,13 @@
         <span>🌓</span>
         <span>Theme</span>
       </button>
-      <button type="button" class="mobile-sheet-util-btn" onclick="App.toggleMobileMoreSheet(true); App.triggerInstall()">
+      <button type="button" class="mobile-sheet-util-btn"
+        onclick="App.toggleMobileMoreSheet(true); App.triggerInstall()">
         <span>📲</span>
         <span>Install App</span>
       </button>
-      <button type="button" class="mobile-sheet-util-btn mobile-sheet-util-danger" onclick="App.toggleMobileMoreSheet(true); App.lockPortal()">
+      <button type="button" class="mobile-sheet-util-btn mobile-sheet-util-danger"
+        onclick="App.toggleMobileMoreSheet(true); App.lockPortal()">
         <span>🔒</span>
         <span>Lock</span>
       </button>
@@ -1711,7 +2001,8 @@
       <span class="mobile-nav-icon">📚</span>
       <span class="mobile-nav-label">Vault</span>
     </button>
-    <button type="button" id="mobile-more-btn" class="mobile-nav-btn" onclick="App.toggleMobileMoreSheet()" aria-label="More sections" aria-expanded="false" aria-controls="mobile-more-sheet">
+    <button type="button" id="mobile-more-btn" class="mobile-nav-btn" onclick="App.toggleMobileMoreSheet()"
+      aria-label="More sections" aria-expanded="false" aria-controls="mobile-more-sheet">
       <span class="mobile-nav-icon">✨</span>
       <span class="mobile-nav-label">More</span>
     </button>
@@ -1734,4 +2025,5 @@
   <script src="js/app.js"></script>
 
 </body>
+
 </html>

@@ -35,14 +35,26 @@ const App = {
     // Initialize scroll-triggered pop-up animations across cards & sections
     this.initScrollReveal();
 
-    // Show initial welcome toast & floating popups if authenticated
+    // Show initial welcome toast, onboarding (if first time), or floating popups if authenticated
     if (localStorage.getItem('thapar_is_authenticated') === 'true') {
+      const activeEmail = (window.THAPAR_DATA.userProfile.email || '').trim().toLowerCase();
+      const needsFirstSetup = activeEmail && window.THAPAR_DATA.isThaparEmail(activeEmail) && !this.getAccountOnboarding(activeEmail);
       setTimeout(() => {
-        this.showToast(`Welcome back, ${window.THAPAR_DATA.userProfile.name} ⚡`, 'info');
         this.triggerLogoEntrance();
         this._initHeroParallax();
+        if (needsFirstSetup) {
+          this.openOnboardingModal(
+            activeEmail,
+            window.THAPAR_DATA.userProfile.name || '',
+            window.THAPAR_DATA.userProfile.group || ''
+          );
+        } else {
+          this.showToast(`Welcome back, ${window.THAPAR_DATA.userProfile.name} ⚡`, 'info');
+        }
       }, 600);
-      this.initFloatingPopups();
+      if (!needsFirstSetup) {
+        this.initFloatingPopups();
+      }
     }
   },
 
@@ -403,6 +415,54 @@ const App = {
     if (alertEl) alertEl.style.display = 'none';
   },
 
+  getOnboardedAccounts() {
+    try {
+      return JSON.parse(localStorage.getItem('thapar_onboarded_accounts') || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  },
+
+  getAccountOnboarding(email) {
+    const clean = (email || '').trim().toLowerCase();
+    if (!clean) return null;
+    const map = this.getOnboardedAccounts();
+    return map[clean] || null;
+  },
+
+  saveAccountOnboarding(email, name, group) {
+    const clean = (email || '').trim().toLowerCase();
+    if (!clean) return;
+    const map = this.getOnboardedAccounts();
+    map[clean] = { name, group, updatedAt: Date.now() };
+    localStorage.setItem('thapar_onboarded_accounts', JSON.stringify(map));
+  },
+
+  populateBatchDatalist() {
+    const dl = document.getElementById('onboard-group-list');
+    if (!dl) return;
+    const groups = (window.TimetableModule && Array.isArray(window.TimetableModule.allGroups))
+      ? window.TimetableModule.allGroups
+      : [];
+    if (!groups.length || dl.children.length === groups.length) return;
+    dl.innerHTML = groups.map(g => `<option value="${g}"></option>`).join('');
+  },
+
+  openOnboardingModal(email, defaultName = '', defaultGroup = '') {
+    this.populateBatchDatalist();
+    const emailText = document.getElementById('onboard-email-text');
+    const nameInput = document.getElementById('onboard-name-input');
+    const batchInput = document.getElementById('onboard-batch-input');
+    if (emailText) emailText.textContent = email || 'Verified @thapar.edu';
+    if (nameInput) nameInput.value = defaultName && defaultName !== 'TIET Student' ? defaultName : '';
+    if (batchInput) batchInput.value = defaultGroup || '';
+    this._onboardingEmail = (email || '').trim().toLowerCase();
+    this.openModal('modal-onboarding');
+    setTimeout(() => {
+      if (nameInput) nameInput.focus();
+    }, 180);
+  },
+
   signInWithCampusEmail(email, googleName = '') {
     const check = window.THAPAR_DATA.verifyThaparCampusLogin(email, googleName);
     const googleHint = document.getElementById('google-email-hint');
@@ -437,7 +497,14 @@ const App = {
       group = cs.classGroup;
     }
 
-    this.unlockPortal(name, check.roll || '', branch, 'TIET Hostel', sem, group, check.email);
+    const savedOnboard = this.getAccountOnboarding(check.email);
+    const needsOnboarding = !savedOnboard;
+    if (savedOnboard) {
+      if (savedOnboard.name) name = savedOnboard.name;
+      if (savedOnboard.group) group = savedOnboard.group;
+    }
+
+    this.unlockPortal(name, check.roll || '', branch, 'TIET Hostel', sem, group, check.email, needsOnboarding);
     return true;
   },
 
@@ -692,12 +759,12 @@ const App = {
     this.setLockView('google');
   },
 
-  unlockPortal(name, roll, branch, hostel, semester = 1, group = '', email = '') {
+  unlockPortal(name, roll, branch, hostel, semester = 1, group = '', email = '', needsOnboarding = false) {
     const lockScreen = document.getElementById('lock-screen');
     const countdownOverlay = document.getElementById('countdown-overlay');
 
     // Store pending data and immediately update visible profile UI for the signed-in account
-    this._pendingUnlock = { name, roll, branch, hostel, semester, group, email };
+    this._pendingUnlock = { name, roll, branch, hostel, semester, group, email, needsOnboarding };
     window.THAPAR_DATA.userProfile = {
       ...window.THAPAR_DATA.userProfile,
       name,
@@ -809,7 +876,7 @@ const App = {
     const data = this._pendingUnlock;
     if (!data) return;
 
-    const { name, roll, branch, hostel, semester, group, email } = data;
+    const { name, roll, branch, hostel, semester, group, email, needsOnboarding } = data;
 
     // Create and attach dynamic shockwave ripple for cinematic unlock
     const shockwave = document.createElement('div');
@@ -854,7 +921,6 @@ const App = {
     // Animate overall attendance percentage counter
     this.animateNumberCounter('metric-overall-pct', 0, 82.4, '%', 1200);
 
-    this.showToast(`Welcome, ${name}! ThaparPulse is unlocked for Semester ${semester} ⚡`, 'success');
     this._pendingUnlock = null;
 
     // Trigger elastic wave entrance across the Text Pressure hero logo
@@ -862,8 +928,15 @@ const App = {
       this.triggerLogoEntrance();
     }, 250);
 
-    // Schedule Install & Help Us Grow floating popups after unlock
-    this.initFloatingPopups();
+    // First-time login: ask for display name & batch no. before showing corner popups
+    if (needsOnboarding) {
+      setTimeout(() => {
+        this.openOnboardingModal(email, name, group);
+      }, 350);
+    } else {
+      this.showToast(`Welcome, ${name}! ThaparPulse is unlocked for Semester ${semester} ⚡`, 'success');
+      this.initFloatingPopups();
+    }
   },
 
   initHeroDust() {
@@ -1290,6 +1363,7 @@ const App = {
     localStorage.setItem('thapar_is_authenticated', 'false');
     this.setLockView('google');
     this.hideAllFloatingPopups();
+    this.closeModal('modal-onboarding');
 
     if (lockScreen) {
       lockScreen.classList.remove('unlocked');
@@ -1345,10 +1419,12 @@ const App = {
     }
 
     // Sync profile form values if modal open
+    this.populateBatchDatalist();
     const nameInput = document.getElementById('profile-name-input');
     const rollInput = document.getElementById('profile-roll-input');
     const branchInput = document.getElementById('profile-branch-input');
     const hostelInput = document.getElementById('profile-hostel-input');
+    const groupInput = document.getElementById('profile-group-input');
     const semInput = document.getElementById('profile-sem-input');
     const targetInput = document.getElementById('profile-target-input');
 
@@ -1356,6 +1432,7 @@ const App = {
     if (rollInput) rollInput.value = p.rollNumber || '';
     if (branchInput) branchInput.value = p.branch || '';
     if (hostelInput) hostelInput.value = p.hostel || '';
+    if (groupInput) groupInput.value = p.group || '';
     if (semInput) semInput.value = p.semester || 1;
     if (targetInput) targetInput.value = p.targetAttendance || 75;
 
@@ -1913,10 +1990,10 @@ const App = {
   },
 
   initModals() {
-    // Backdrop click close
+    // Backdrop click close (skip locked onboarding modal)
     document.querySelectorAll('.modal-backdrop').forEach(modal => {
       modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
+        if (e.target === modal && modal.dataset.lockedModal !== 'true') {
           modal.classList.remove('active');
         }
       });
@@ -1930,12 +2007,41 @@ const App = {
       });
     });
 
-    // Escape key
+    // Escape key (skip locked onboarding modal)
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        document.querySelectorAll('.modal-backdrop.active').forEach(m => m.classList.remove('active'));
+        document.querySelectorAll('.modal-backdrop.active').forEach(m => {
+          if (m.dataset.lockedModal !== 'true') m.classList.remove('active');
+        });
       }
     });
+
+    // First-time onboarding form listener (Username & Batch No.)
+    const onboardForm = document.getElementById('form-onboarding');
+    if (onboardForm) {
+      onboardForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameVal = (document.getElementById('onboard-name-input')?.value || '').trim();
+        const batchVal = (document.getElementById('onboard-batch-input')?.value || '').trim().toUpperCase();
+        if (!nameVal || !batchVal) {
+          this.showToast('Please enter both your username and batch number.', 'error');
+          return;
+        }
+        const activeEmail = this._onboardingEmail || window.THAPAR_DATA.userProfile.email || '';
+        this.saveAccountOnboarding(activeEmail, nameVal, batchVal);
+        this.saveProfile({
+          name: nameVal,
+          group: batchVal,
+          ...(activeEmail ? { email: activeEmail } : {})
+        });
+        if (window.TimetableModule && batchVal) {
+          window.TimetableModule.selectGroup(batchVal);
+        }
+        this.closeModal('modal-onboarding');
+        this.showToast(`Welcome, ${nameVal} (Batch ${batchVal})! ⚡`, 'success');
+        this.initFloatingPopups();
+      });
+    }
 
     // Profile form listener
     const profileForm = document.getElementById('form-user-profile');
@@ -1943,14 +2049,24 @@ const App = {
       profileForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const semEl = document.getElementById('profile-sem-input');
+        const nameVal = document.getElementById('profile-name-input').value.trim();
+        const groupVal = (document.getElementById('profile-group-input')?.value || '').trim().toUpperCase();
+        const activeEmail = window.THAPAR_DATA.userProfile.email || '';
+        if (activeEmail && nameVal && groupVal) {
+          this.saveAccountOnboarding(activeEmail, nameVal, groupVal);
+        }
         this.saveProfile({
-          name: document.getElementById('profile-name-input').value,
+          name: nameVal,
           rollNumber: document.getElementById('profile-roll-input').value,
           branch: document.getElementById('profile-branch-input').value,
           hostel: document.getElementById('profile-hostel-input').value,
+          ...(groupVal ? { group: groupVal } : {}),
           semester: semEl ? parseInt(semEl.value, 10) : 4,
           targetAttendance: parseInt(document.getElementById('profile-target-input').value, 10) || 75
         });
+        if (window.TimetableModule && groupVal) {
+          window.TimetableModule.selectGroup(groupVal);
+        }
         this.closeModal('modal-user-profile');
       });
     }
