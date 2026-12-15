@@ -1627,6 +1627,86 @@
     </div>
   </div>
 
+  <!-- 10. About Thapar Pulse Modal -->
+  <div class="modal-backdrop" id="modal-about-tp">
+    <div class="modal-card" style="max-width: 480px;">
+      <button class="modal-close-btn">✕</button>
+      <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem;">
+        <div class="tp-popup-mark" aria-hidden="true">tp.</div>
+        <div>
+          <h3 style="font-size: 1.2rem; font-weight: 800;">About Thapar Pulse</h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Student-built campus companion for TIET Patiala</p>
+        </div>
+      </div>
+
+      <p style="font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary); margin-bottom: 1rem;">
+        Thapar Pulse brings everyday TIET essentials into one fast, installable workspace — 75% attendance tracking, Pool A &amp; B PYQs/notes vault, cab pooling, veg hostel mess menus, live timetable, CGPA simulator, campus bazaar, societies, and community feed.
+      </p>
+
+      <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem 1rem; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1.15rem;">
+        Have past MST/EST papers, handwritten notes, or want to help with development &amp; UI design? Share them with fellow Thaparians directly below.
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.55rem;">
+        <button type="button" class="header-action-btn primary" onclick="App.closeModal('modal-about-tp'); App.openModal('modal-contrib-pyq')" style="width: 100%; justify-content: center; padding: 0.68rem;">
+          📤 Contribute Notes / PYQs
+        </button>
+        <a href="https://github.com/Abhijit2208/thapar-pulse" target="_blank" rel="noopener noreferrer" class="header-action-btn" style="width: 100%; justify-content: center; padding: 0.68rem; text-decoration: none;">
+          💻 View Project on GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Popup: Install ThaparPulse Banner -->
+  <aside id="tp-install-popup" class="tp-install-popup" role="dialog" aria-label="Install ThaparPulse App" aria-hidden="true">
+    <div class="tp-popup-mark" aria-hidden="true">tp.</div>
+    <div class="tp-install-copy">
+      <h4>Install ThaparPulse</h4>
+      <p>Install our mobile app for faster access, dark mode &amp; study tools.</p>
+    </div>
+    <div class="tp-install-actions">
+      <button type="button" class="tp-install-btn" id="tp-install-popup-btn" onclick="App.triggerInstallFromPopup()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Install</span>
+      </button>
+      <button type="button" class="tp-install-close" onclick="App.dismissInstallPopup()" aria-label="Dismiss install banner">✕</button>
+    </div>
+  </aside>
+
+  <!-- Floating Popup: Help Us Grow Card -->
+  <aside id="tp-grow-popup" class="tp-grow-popup" role="dialog" aria-label="Help Us Grow" aria-hidden="true">
+    <button type="button" class="tp-grow-close" onclick="App.dismissGrowPopup()" aria-label="Close popup">✕</button>
+    <div class="tp-grow-top">
+      <div class="tp-popup-mark" aria-hidden="true">tp.</div>
+      <div class="tp-grow-copy">
+        <h4>Help Us Grow</h4>
+        <p>Share notes/resources or help us with dev &amp; design!</p>
+      </div>
+    </div>
+    <div class="tp-grow-actions">
+      <button type="button" class="tp-grow-btn-primary" onclick="App.openContributeFromPopup()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+        <span>Apply to Contribute</span>
+      </button>
+      <button type="button" class="tp-grow-btn-secondary" onclick="App.openAboutFromPopup()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span>Learn More About Us</span>
+      </button>
+    </div>
+  </aside>
+
   <!-- Mobile Quick-Navigation Sheet ("More" drawer) -->
   <div id="mobile-more-backdrop" class="mobile-more-backdrop" onclick="App.toggleMobileMoreSheet(true)" aria-hidden="true"></div>
   <section id="mobile-more-sheet" class="mobile-more-sheet" role="dialog" aria-modal="true" aria-label="More Campus Sections" aria-hidden="true">

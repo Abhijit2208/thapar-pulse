@@ -35,13 +35,14 @@ const App = {
     // Initialize scroll-triggered pop-up animations across cards & sections
     this.initScrollReveal();
 
-    // Show initial welcome toast if authenticated
+    // Show initial welcome toast & floating popups if authenticated
     if (localStorage.getItem('thapar_is_authenticated') === 'true') {
       setTimeout(() => {
         this.showToast(`Welcome back, ${window.THAPAR_DATA.userProfile.name} ⚡`, 'info');
         this.triggerLogoEntrance();
         this._initHeroParallax();
       }, 600);
+      this.initFloatingPopups();
     }
   },
 
@@ -1146,6 +1147,9 @@ const App = {
     setTimeout(() => {
       this.triggerLogoEntrance();
     }, 250);
+
+    // Schedule Install & Help Us Grow floating popups after unlock
+    this.initFloatingPopups();
   },
 
   initHeroDust() {
@@ -1571,6 +1575,7 @@ const App = {
     const lockScreen = document.getElementById('lock-screen');
     localStorage.setItem('thapar_is_authenticated', 'false');
     this.setLockView('google');
+    this.hideAllFloatingPopups();
 
     if (lockScreen) {
       lockScreen.classList.remove('unlocked');
@@ -2455,6 +2460,7 @@ const App = {
     window.addEventListener('appinstalled', () => {
       this._deferredInstallPrompt = null;
       this.updateInstallButtons();
+      this.dismissInstallPopup(true);
       this.closeModal('modal-pwa-install');
       this.showToast('Thapar Pulse installed on your device! 🎉', 'success');
     });
@@ -2520,6 +2526,109 @@ const App = {
       }
     }
     this.openModal('modal-pwa-install');
+  },
+
+  _popupTimers: [],
+
+  _clearPopupTimers() {
+    if (Array.isArray(this._popupTimers)) {
+      this._popupTimers.forEach(t => clearTimeout(t));
+    }
+    this._popupTimers = [];
+  },
+
+  initFloatingPopups() {
+    this._clearPopupTimers();
+    if (localStorage.getItem('thapar_is_authenticated') !== 'true') return;
+
+    const isMobile = window.matchMedia('(max-width: 900px)').matches;
+    const installDismissed = localStorage.getItem('tp_install_popup_dismissed') === '1' || this.isAppInstalled();
+    const growDismissed = localStorage.getItem('tp_grow_popup_dismissed') === '1';
+
+    if (!installDismissed) {
+      const t1 = setTimeout(() => {
+        if (localStorage.getItem('thapar_is_authenticated') === 'true' && !this.isAppInstalled()) {
+          this.showInstallPopup();
+        }
+      }, 2000);
+      this._popupTimers.push(t1);
+    }
+
+    if (!growDismissed && (!isMobile || installDismissed)) {
+      const t2 = setTimeout(() => {
+        if (localStorage.getItem('thapar_is_authenticated') === 'true') {
+          this.showGrowPopup();
+        }
+      }, isMobile ? 3500 : 3800);
+      this._popupTimers.push(t2);
+    }
+  },
+
+  showInstallPopup() {
+    const el = document.getElementById('tp-install-popup');
+    if (!el || this.isAppInstalled()) return;
+    el.classList.add('visible');
+    el.setAttribute('aria-hidden', 'false');
+  },
+
+  dismissInstallPopup(persist = true) {
+    const el = document.getElementById('tp-install-popup');
+    if (el) {
+      el.classList.remove('visible');
+      el.setAttribute('aria-hidden', 'true');
+    }
+    if (persist) {
+      localStorage.setItem('tp_install_popup_dismissed', '1');
+      const isMobile = window.matchMedia('(max-width: 900px)').matches;
+      const growDismissed = localStorage.getItem('tp_grow_popup_dismissed') === '1';
+      if (isMobile && !growDismissed && localStorage.getItem('thapar_is_authenticated') === 'true') {
+        const t = setTimeout(() => {
+          if (localStorage.getItem('thapar_is_authenticated') === 'true') this.showGrowPopup();
+        }, 1100);
+        this._popupTimers.push(t);
+      }
+    }
+  },
+
+  showGrowPopup() {
+    const el = document.getElementById('tp-grow-popup');
+    if (!el) return;
+    el.classList.add('visible');
+    el.setAttribute('aria-hidden', 'false');
+  },
+
+  dismissGrowPopup(persist = true) {
+    const el = document.getElementById('tp-grow-popup');
+    if (el) {
+      el.classList.remove('visible');
+      el.setAttribute('aria-hidden', 'true');
+    }
+    if (persist) {
+      localStorage.setItem('tp_grow_popup_dismissed', '1');
+    }
+  },
+
+  hideAllFloatingPopups() {
+    this._clearPopupTimers();
+    this.dismissInstallPopup(false);
+    this.dismissGrowPopup(false);
+  },
+
+  async triggerInstallFromPopup() {
+    await this.triggerInstall();
+    if (this.isAppInstalled()) {
+      this.dismissInstallPopup(true);
+    }
+  },
+
+  openContributeFromPopup() {
+    this.dismissGrowPopup(true);
+    this.openModal('modal-contrib-pyq');
+  },
+
+  openAboutFromPopup() {
+    this.dismissGrowPopup(true);
+    this.openModal('modal-about-tp');
   },
 
   // CGPA & Target Grade Simulator Logic

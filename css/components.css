@@ -3767,3 +3767,342 @@
 [data-theme="light"] .vault-doc-pill {
   color: #1d4ed8;
 }
+
+/* ==========================================================================
+   FLOATING POPUPS: "HELP US GROW" & "INSTALL THAPARPULSE"
+   ========================================================================== */
+.tp-popup-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #101116;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Help Us Grow Card (Bottom-Right on Desktop) */
+.tp-grow-popup {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  width: min(368px, calc(100vw - 2rem));
+  padding: 1.2rem;
+  border-radius: 20px;
+  background: rgba(18, 19, 24, 0.96);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  z-index: 54;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 26px, 0) scale(0.96);
+  transition: opacity 0.28s ease, transform 0.38s cubic-bezier(0.34, 1.4, 0.64, 1);
+  box-sizing: border-box;
+}
+
+.tp-grow-popup.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.tp-grow-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.8rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tp-grow-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+.tp-grow-top {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding-right: 2.2rem;
+  margin-bottom: 1rem;
+}
+
+.tp-grow-copy h4 {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.2rem;
+}
+
+.tp-grow-copy p {
+  font-size: 0.83rem;
+  line-height: 1.4;
+  color: #b4b7c2;
+  margin: 0;
+}
+
+.tp-grow-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.tp-grow-btn-primary,
+.tp-grow-btn-secondary {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tp-grow-btn-primary {
+  background: #f8fafc;
+  color: #090b10;
+  border: 1px solid #f8fafc;
+}
+
+.tp-grow-btn-primary:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.tp-grow-btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.tp-grow-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+/* Install ThaparPulse Banner (Bottom-Left on Desktop) */
+.tp-install-popup {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  width: min(446px, calc(100vw - 2rem));
+  padding: 0.9rem 1rem;
+  border-radius: 18px;
+  background: rgba(18, 19, 24, 0.96);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  z-index: 54;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 24px, 0) scale(0.96);
+  transition: opacity 0.28s ease, transform 0.38s cubic-bezier(0.34, 1.4, 0.64, 1);
+  box-sizing: border-box;
+}
+
+.tp-install-popup.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.tp-install-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.tp-install-copy h4 {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.15rem;
+}
+
+.tp-install-copy p {
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: #9ca3af;
+  margin: 0;
+}
+
+.tp-install-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.tp-install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.92rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #090b10;
+  border: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.18s ease, background 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tp-install-btn:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.tp-install-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 0.88rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.18s ease, background 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tp-install-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Light Mode Overrides */
+[data-theme="light"] .tp-popup-mark {
+  background: #0f172a;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #ffffff;
+}
+
+[data-theme="light"] .tp-grow-popup,
+[data-theme="light"] .tp-install-popup {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 20px 52px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+[data-theme="light"] .tp-grow-copy h4,
+[data-theme="light"] .tp-install-copy h4 {
+  color: #0f172a;
+}
+
+[data-theme="light"] .tp-grow-copy p,
+[data-theme="light"] .tp-install-copy p {
+  color: #475569;
+}
+
+[data-theme="light"] .tp-grow-close {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #475569;
+}
+
+[data-theme="light"] .tp-grow-close:hover,
+[data-theme="light"] .tp-install-close:hover {
+  background: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+
+[data-theme="light"] .tp-install-close {
+  color: #64748b;
+}
+
+[data-theme="light"] .tp-grow-btn-primary,
+[data-theme="light"] .tp-install-btn {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+[data-theme="light"] .tp-grow-btn-primary:hover,
+[data-theme="light"] .tp-install-btn:hover {
+  background: #1e293b;
+}
+
+[data-theme="light"] .tp-grow-btn-secondary {
+  background: rgba(15, 23, 42, 0.04);
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="light"] .tp-grow-btn-secondary:hover {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+/* Mobile Layout (Float cleanly above .mobile-bottom-bar) */
+@media (max-width: 900px) {
+  .tp-grow-popup,
+  .tp-install-popup {
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+    max-width: 480px;
+    margin: 0 auto;
+    bottom: calc(max(0.7rem, env(safe-area-inset-bottom)) + 74px);
+  }
+}
+
+@media (max-width: 440px) {
+  .tp-install-popup {
+    padding: 0.75rem 0.8rem;
+    gap: 0.65rem;
+  }
+  .tp-popup-mark {
+    width: 38px;
+    height: 38px;
+    font-size: 0.94rem;
+  }
+  .tp-install-copy p {
+    font-size: 0.72rem;
+  }
+  .tp-install-btn {
+    padding: 0.5rem 0.72rem;
+    font-size: 0.78rem;
+  }
+  .tp-grow-popup {
+    padding: 1rem;
+  }
+}
