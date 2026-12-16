@@ -13,9 +13,38 @@ const AttendanceModule = {
 
   init() {
     this.detectBatchFromRoll(window.THAPAR_DATA.userProfile.rollNumber);
+    this.syncBatchYearFromGroup(window.THAPAR_DATA.userProfile.group);
     this.loadState();
     this.render();
     this.bindEvents();
+  },
+
+  getAccountKeySuffix() {
+    const email = (window.THAPAR_DATA?.userProfile?.email || '').trim().toLowerCase();
+    return email ? '_' + email.replace(/[^a-z0-9]/g, '_') : '';
+  },
+
+  syncBatchYearFromGroup(group) {
+    const clean = (group || '').trim().toUpperCase();
+    if (!clean) return;
+    const digit = clean.charAt(0);
+    const map = {
+      '1': { sem: 1, adm: 2026, year: '1st Year (Freshers)' },
+      '2': { sem: 3, adm: 2025, year: '2nd Year (Sophomores)' },
+      '3': { sem: 5, adm: 2024, year: '3rd Year (Juniors)' },
+      '4': { sem: 7, adm: 2023, year: '4th Year (Final Year)' }
+    };
+    if (map[digit]) {
+      this.batchYear = map[digit].adm;
+      this.batchGradYear = map[digit].adm + 4;
+      this.yearString = map[digit].year;
+      if (!window.THAPAR_DATA?.userProfile?.rollNumber || !/^\d{6,}$/.test(window.THAPAR_DATA.userProfile.rollNumber)) {
+        this.currentSemester = map[digit].sem;
+        if (window.THAPAR_DATA?.userProfile) {
+          window.THAPAR_DATA.userProfile.semester = this.currentSemester;
+        }
+      }
+    }
   },
 
   detectBatchFromRoll(rollNumber) {
@@ -35,26 +64,47 @@ const AttendanceModule = {
   },
 
   loadState() {
-    const savedSem = localStorage.getItem('thapar_current_semester');
+    const suffix = this.getAccountKeySuffix();
+    const semKey = `thapar_current_semester${suffix}`;
+    const savedSem = localStorage.getItem(semKey);
     if (savedSem) {
       this.currentSemester = parseInt(savedSem, 10) || this.currentSemester;
     }
 
-    const saved = localStorage.getItem(`thapar_attendance_subjects_sem_${this.currentSemester}`);
+    const subjKey = `thapar_attendance_subjects${suffix}_sem_${this.currentSemester}`;
+    const saved = localStorage.getItem(subjKey);
     if (saved) {
       try {
         this.subjects = JSON.parse(saved);
       } catch (e) {
-        this.loadSemesterPresets(this.currentSemester);
+        this.loadZeroPresets(this.currentSemester, window.THAPAR_DATA?.userProfile?.group);
       }
     } else {
-      this.loadSemesterPresets(this.currentSemester);
+      this.loadZeroPresets(this.currentSemester, window.THAPAR_DATA?.userProfile?.group);
     }
 
-    const savedTarget = localStorage.getItem('thapar_attendance_target');
+    const savedTarget = localStorage.getItem(`thapar_attendance_target${suffix}`);
     if (savedTarget) {
       this.targetPercentage = parseInt(savedTarget, 10) || 75;
     }
+  },
+
+  loadZeroPresets(sem, group = '') {
+    const ttSubjects = (group && window.TimetableModule && typeof window.TimetableModule.getSubjectsForGroup === 'function')
+      ? window.TimetableModule.getSubjectsForGroup(group)
+      : [];
+    if (ttSubjects.length > 0) {
+      this.subjects = ttSubjects;
+      return;
+    }
+    const base = (window.THAPAR_DATA.semesterPresets && window.THAPAR_DATA.semesterPresets[sem])
+      ? window.THAPAR_DATA.semesterPresets[sem]
+      : (window.THAPAR_DATA.attendanceSubjects || []);
+    this.subjects = JSON.parse(JSON.stringify(base)).map(sub => ({
+      ...sub,
+      attendedClasses: 0,
+      totalClasses: 0
+    }));
   },
 
   loadSemesterPresets(sem) {
@@ -65,25 +115,46 @@ const AttendanceModule = {
     }
   },
 
+  resetForFirstLogin(group = '') {
+    this.syncBatchYearFromGroup(group);
+    this.loadZeroPresets(this.currentSemester, group);
+    this.saveState();
+    this.render();
+  },
+
+  syncFromTimetableIfFresh(group = '') {
+    if (!group) return;
+    const totalMarked = this.subjects.reduce((sum, s) => sum + (s.totalClasses || 0), 0);
+    if (totalMarked > 0) return;
+    const ttSubjects = window.TimetableModule?.getSubjectsForGroup(group) || [];
+    if (ttSubjects.length > 0) {
+      this.syncBatchYearFromGroup(group);
+      this.subjects = ttSubjects;
+      this.saveState();
+      this.render();
+    }
+  },
+
   switchSemester(semNumber) {
     this.currentSemester = parseInt(semNumber, 10) || 4;
-    localStorage.setItem('thapar_current_semester', this.currentSemester.toString());
+    const suffix = this.getAccountKeySuffix();
+    localStorage.setItem(`thapar_current_semester${suffix}`, this.currentSemester.toString());
 
     // Update user profile semester
     if (window.THAPAR_DATA.userProfile) {
       window.THAPAR_DATA.userProfile.semester = this.currentSemester;
     }
 
-    // Check if customized subjects exist for this sem, else load presets
-    const saved = localStorage.getItem(`thapar_attendance_subjects_sem_${this.currentSemester}`);
+    // Check if customized subjects exist for this account & sem, else start cleanly at 0
+    const saved = localStorage.getItem(`thapar_attendance_subjects${suffix}_sem_${this.currentSemester}`);
     if (saved) {
       try {
         this.subjects = JSON.parse(saved);
       } catch (e) {
-        this.loadSemesterPresets(this.currentSemester);
+        this.loadZeroPresets(this.currentSemester, window.THAPAR_DATA?.userProfile?.group);
       }
     } else {
-      this.loadSemesterPresets(this.currentSemester);
+      this.loadZeroPresets(this.currentSemester, window.THAPAR_DATA?.userProfile?.group);
     }
 
     this.render();
@@ -91,13 +162,23 @@ const AttendanceModule = {
   },
 
   saveState() {
-    localStorage.setItem(`thapar_attendance_subjects_sem_${this.currentSemester}`, JSON.stringify(this.subjects));
-    localStorage.setItem('thapar_attendance_target', this.targetPercentage.toString());
-    localStorage.setItem('thapar_current_semester', this.currentSemester.toString());
+    const suffix = this.getAccountKeySuffix();
+    localStorage.setItem(`thapar_attendance_subjects${suffix}_sem_${this.currentSemester}`, JSON.stringify(this.subjects));
+    localStorage.setItem(`thapar_attendance_target${suffix}`, this.targetPercentage.toString());
+    localStorage.setItem(`thapar_current_semester${suffix}`, this.currentSemester.toString());
   },
 
   calculateBunkMetrics(attended, total, targetPct = this.targetPercentage) {
-    const currentPct = total > 0 ? (attended / total) * 100 : 100;
+    if (!total || total <= 0) {
+      return {
+        currentPct: '0.0',
+        safeBunks: 0,
+        requiredClasses: 0,
+        status: 'neutral'
+      };
+    }
+
+    const currentPct = (attended / total) * 100;
     
     // Formula for safe bunks: floor((attended - (targetPct/100)*total) / (targetPct/100))
     // Formula for required streak to reach targetPct: ceil(((targetPct/100)*total - attended) / (1 - (targetPct/100)))
@@ -105,7 +186,7 @@ const AttendanceModule = {
     
     let safeBunks = 0;
     let requiredClasses = 0;
-    let status = 'safe'; // 'safe' | 'warning' | 'danger'
+    let status = 'safe'; // 'safe' | 'warning' | 'danger' | 'neutral'
 
     if (currentPct >= targetPct) {
       safeBunks = Math.floor((attended - targetDecimal * total) / targetDecimal);
@@ -133,13 +214,25 @@ const AttendanceModule = {
       attendedClasses += sub.attendedClasses;
     });
 
-    const overallPct = totalClasses > 0 ? ((attendedClasses / totalClasses) * 100).toFixed(1) : "100.0";
+    if (totalClasses <= 0) {
+      return {
+        totalClasses: 0,
+        attendedClasses: 0,
+        overallPct: 0,
+        status: 'neutral',
+        safeSubjectsCount: 0,
+        criticalSubjectsCount: 0
+      };
+    }
+
+    const overallPct = ((attendedClasses / totalClasses) * 100).toFixed(1);
     const status = overallPct >= this.targetPercentage ? (overallPct < this.targetPercentage + 5 ? 'warning' : 'safe') : 'danger';
 
     let safeSubjectsCount = 0;
     let criticalSubjectsCount = 0;
 
     this.subjects.forEach(sub => {
+      if (sub.totalClasses <= 0) return;
       const metric = this.calculateBunkMetrics(sub.attendedClasses, sub.totalClasses);
       if (metric.status === 'safe' || metric.status === 'warning') safeSubjectsCount++;
       else criticalSubjectsCount++;
@@ -194,7 +287,7 @@ const AttendanceModule = {
     });
 
     if (overallPctEl) {
-      overallPctEl.innerText = `${metrics.overallPct}%`;
+      overallPctEl.innerText = metrics.totalClasses === 0 ? '0%' : `${metrics.overallPct}%`;
       overallPctEl.className = `metric-value ${metrics.status}`;
     }
 
@@ -219,9 +312,35 @@ const AttendanceModule = {
       const offset = circumference - (metrics.overallPct / 100) * circumference;
       ringCircle.style.strokeDashoffset = offset;
       
-      ringCircle.style.stroke = metrics.status === 'safe' ? 'var(--safe-emerald)' : (metrics.status === 'warning' ? 'var(--warning-amber)' : 'var(--danger-rose)');
-      ringText.innerText = `${metrics.overallPct}%`;
-      ringText.style.color = metrics.status === 'safe' ? 'var(--safe-emerald)' : (metrics.status === 'warning' ? 'var(--warning-amber)' : 'var(--danger-rose)');
+      const strokeColor = metrics.status === 'safe'
+        ? 'var(--safe-emerald)'
+        : (metrics.status === 'warning' ? 'var(--warning-amber)' : (metrics.status === 'neutral' ? 'rgba(148, 163, 184, 0.35)' : 'var(--danger-rose)'));
+      const textColor = metrics.status === 'safe'
+        ? 'var(--safe-emerald)'
+        : (metrics.status === 'warning' ? 'var(--warning-amber)' : (metrics.status === 'neutral' ? 'var(--text-primary)' : 'var(--danger-rose)'));
+      ringCircle.style.stroke = strokeColor;
+      ringText.innerText = metrics.totalClasses === 0 ? '0%' : `${metrics.overallPct}%`;
+      ringText.style.color = textColor;
+    }
+
+    const zoneLabel = document.getElementById('attendance-zone-label');
+    const zoneBar = document.getElementById('attendance-zone-bar');
+    if (zoneLabel && zoneBar) {
+      if (metrics.totalClasses === 0) {
+        zoneLabel.innerText = 'Start tracking (0%)';
+        zoneLabel.style.color = 'var(--text-muted)';
+        zoneBar.style.width = '0%';
+      } else {
+        const diff = (metrics.overallPct - this.targetPercentage).toFixed(1);
+        if (metrics.overallPct >= this.targetPercentage) {
+          zoneLabel.innerText = `Safe Zone (+${diff}%)`;
+          zoneLabel.style.color = 'var(--safe-emerald)';
+        } else {
+          zoneLabel.innerText = `Shortage (${diff}%)`;
+          zoneLabel.style.color = 'var(--danger-rose)';
+        }
+        zoneBar.style.width = `${Math.min(100, Math.max(0, metrics.overallPct))}%`;
+      }
     }
   },
 
@@ -242,7 +361,14 @@ const AttendanceModule = {
       const metric = this.calculateBunkMetrics(sub.attendedClasses, sub.totalClasses);
       let statusBadge = '';
 
-      if (metric.status === 'safe') {
+      if (metric.status === 'neutral') {
+        statusBadge = `
+          <div class="bunk-status-badge neutral">
+            <span>🆕</span>
+            <span>No classes marked yet — tap <strong>Attended (+1)</strong> or <strong>Missed (+0)</strong></span>
+          </div>
+        `;
+      } else if (metric.status === 'safe') {
         statusBadge = `
           <div class="bunk-status-badge safe">
             <span>🛡️</span>
@@ -265,6 +391,10 @@ const AttendanceModule = {
         `;
       }
 
+      const pctColor = metric.status === 'safe'
+        ? 'var(--safe-emerald)'
+        : (metric.status === 'warning' ? 'var(--warning-amber)' : (metric.status === 'neutral' ? 'var(--text-primary)' : 'var(--danger-rose)'));
+
       return `
         <div class="subject-card is-${metric.status}" data-id="${sub.id}">
           <div class="subject-head">
@@ -278,8 +408,8 @@ const AttendanceModule = {
 
           <div class="subject-stats-bar">
             <div>
-              <span class="subject-pct" style="color: ${metric.status === 'safe' ? 'var(--safe-emerald)' : (metric.status === 'warning' ? 'var(--warning-amber)' : 'var(--danger-rose)')};">
-                ${metric.currentPct}%
+              <span class="subject-pct" style="color: ${pctColor};">
+                ${sub.totalClasses === 0 ? '0%' : `${metric.currentPct}%`}
               </span>
             </div>
             <span class="subject-fraction">${sub.attendedClasses} / ${sub.totalClasses} Classes</span>

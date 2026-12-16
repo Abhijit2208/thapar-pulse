@@ -39,6 +39,9 @@ const App = {
     if (localStorage.getItem('thapar_is_authenticated') === 'true') {
       const activeEmail = (window.THAPAR_DATA.userProfile.email || '').trim().toLowerCase();
       const needsFirstSetup = activeEmail && window.THAPAR_DATA.isThaparEmail(activeEmail) && !this.getAccountOnboarding(activeEmail);
+      if (needsFirstSetup && window.AttendanceModule && typeof window.AttendanceModule.resetForFirstLogin === 'function') {
+        window.AttendanceModule.resetForFirstLogin(window.THAPAR_DATA.userProfile.group || '');
+      }
       setTimeout(() => {
         this.triggerLogoEntrance();
         this._initHeroParallax();
@@ -884,7 +887,7 @@ const App = {
     document.body.appendChild(shockwave);
     setTimeout(() => shockwave.remove(), 1000);
 
-    // Save to user profile
+    // Save to user profile silently (onboarding / welcome toast handles notification)
     this.saveProfile({
       name,
       rollNumber: roll,
@@ -893,19 +896,27 @@ const App = {
       semester,
       group,
       ...(email ? { email } : {})
-    });
+    }, true);
 
-    // Detect and switch attendance courses according to batch
+    // First login resets attendance to 0; returning users load their own saved attendance
     if (window.AttendanceModule) {
-      window.AttendanceModule.detectBatchFromRoll(roll);
-      window.AttendanceModule.switchSemester(semester);
+      if (needsOnboarding && typeof window.AttendanceModule.resetForFirstLogin === 'function') {
+        window.AttendanceModule.resetForFirstLogin(group);
+      } else {
+        window.AttendanceModule.detectBatchFromRoll(roll);
+        if (typeof window.AttendanceModule.syncBatchYearFromGroup === 'function') {
+          window.AttendanceModule.syncBatchYearFromGroup(group);
+        }
+        window.AttendanceModule.loadState();
+        window.AttendanceModule.render();
+      }
     }
 
     // Auto-select Class Group in Timetable
     if (window.TimetableModule && group) {
       setTimeout(() => {
         window.TimetableModule.selectGroup(group);
-      }, 500);
+      }, 250);
     }
 
     localStorage.setItem('thapar_is_authenticated', 'true');
@@ -918,8 +929,13 @@ const App = {
       dashboard.classList.add('active');
     }
 
-    // Animate overall attendance percentage counter
-    this.animateNumberCounter('metric-overall-pct', 0, 82.4, '%', 1200);
+    // Animate overall attendance metric strictly from current user's real aggregate (0% on first login)
+    if (window.AttendanceModule) {
+      const metrics = window.AttendanceModule.getOverallMetrics();
+      if (metrics.totalClasses > 0) {
+        this.animateNumberCounter('metric-overall-pct', 0, metrics.overallPct, '%', 900);
+      }
+    }
 
     this._pendingUnlock = null;
 
@@ -934,7 +950,7 @@ const App = {
         this.openOnboardingModal(email, name, group);
       }, 350);
     } else {
-      this.showToast(`Welcome, ${name}! ThaparPulse is unlocked for Semester ${semester} ⚡`, 'success');
+      this.showToast(`Welcome, ${name}! ThaparPulse is unlocked ⚡`, 'success');
       this.initFloatingPopups();
     }
   },
@@ -1418,6 +1434,32 @@ const App = {
         : `Campus ID: ${hasNumericRoll ? p.rollNumber : (p.email || '@thapar.edu')}`;
     }
 
+    const heroTtBtn = document.getElementById('hero-timetable-btn');
+    if (heroTtBtn) {
+      heroTtBtn.innerHTML = p.group
+        ? `<span>📅</span> Group ${p.group} Timetable`
+        : `<span>📅</span> Live Timetable`;
+    }
+
+    const heroAllotBtn = document.getElementById('hero-allotment-btn');
+    if (heroAllotBtn) {
+      heroAllotBtn.innerHTML = p.group
+        ? `<span>🏛️</span> Allotment Status (${p.group})`
+        : `<span>🏛️</span> Allotment Status`;
+    }
+
+    const mobileSheetBadge = document.getElementById('mobile-sheet-badge');
+    if (mobileSheetBadge) {
+      mobileSheetBadge.textContent = p.group ? `${p.group} · TIET` : 'TIET · CAMPUS';
+    }
+
+    const counsLink = document.getElementById('couns-card-group-link');
+    if (counsLink) {
+      counsLink.textContent = p.group
+        ? `📅 View Timetable UG & PG (2026-27 Odd) for Group ${p.group} ➔`
+        : '📅 View Timetable UG & PG (2026-27 Odd) ➔';
+    }
+
     // Sync profile form values if modal open
     this.populateBatchDatalist();
     const nameInput = document.getElementById('profile-name-input');
@@ -1456,7 +1498,7 @@ const App = {
     setEl('couns-card-seatcat', isCounsStudent ? cs.seatAllottedCategory : '@THAPAR.EDU AUTHENTICATED');
   },
 
-  saveProfile(updated) {
+  saveProfile(updated, silent = false) {
     const decoded = window.THAPAR_DATA.decodeRollNumber(updated.rollNumber || window.THAPAR_DATA.userProfile.rollNumber);
     
     window.THAPAR_DATA.userProfile = {
@@ -1479,7 +1521,9 @@ const App = {
       window.AttendanceModule.setTarget(parseInt(updated.targetAttendance, 10));
     }
 
-    this.showToast('Profile updated successfully!', 'success');
+    if (!silent) {
+      this.showToast('Profile updated successfully!', 'success');
+    }
   },
 
   initNavigation() {
@@ -2022,23 +2066,33 @@ const App = {
       onboardForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const nameVal = (document.getElementById('onboard-name-input')?.value || '').trim();
-        const batchVal = (document.getElementById('onboard-batch-input')?.value || '').trim().toUpperCase();
-        if (!nameVal || !batchVal) {
+        const rawBatch = (document.getElementById('onboard-batch-input')?.value || '').trim().toUpperCase();
+        if (!nameVal || !rawBatch) {
           this.showToast('Please enter both your username and batch number.', 'error');
           return;
         }
+        const batchVal = (window.TimetableModule && typeof window.TimetableModule.resolveGroup === 'function'
+          ? window.TimetableModule.resolveGroup(rawBatch)
+          : '') || rawBatch;
         const activeEmail = this._onboardingEmail || window.THAPAR_DATA.userProfile.email || '';
         this.saveAccountOnboarding(activeEmail, nameVal, batchVal);
+
+        if (window.TimetableModule && batchVal) {
+          window.TimetableModule.selectGroup(batchVal);
+        }
+
+        if (window.AttendanceModule && typeof window.AttendanceModule.resetForFirstLogin === 'function') {
+          window.AttendanceModule.resetForFirstLogin(batchVal);
+        }
+
         this.saveProfile({
           name: nameVal,
           group: batchVal,
           ...(activeEmail ? { email: activeEmail } : {})
-        });
-        if (window.TimetableModule && batchVal) {
-          window.TimetableModule.selectGroup(batchVal);
-        }
+        }, true);
+
         this.closeModal('modal-onboarding');
-        this.showToast(`Welcome, ${nameVal} (Batch ${batchVal})! ⚡`, 'success');
+        this.showToast(`Welcome, ${nameVal} (Batch ${batchVal})! Attendance set to 0% & timetable synced ⚡`, 'success');
         this.initFloatingPopups();
       });
     }
@@ -2050,10 +2104,16 @@ const App = {
         e.preventDefault();
         const semEl = document.getElementById('profile-sem-input');
         const nameVal = document.getElementById('profile-name-input').value.trim();
-        const groupVal = (document.getElementById('profile-group-input')?.value || '').trim().toUpperCase();
+        const rawGroup = (document.getElementById('profile-group-input')?.value || '').trim().toUpperCase();
+        const groupVal = (window.TimetableModule && typeof window.TimetableModule.resolveGroup === 'function' && rawGroup
+          ? window.TimetableModule.resolveGroup(rawGroup)
+          : '') || rawGroup;
         const activeEmail = window.THAPAR_DATA.userProfile.email || '';
         if (activeEmail && nameVal && groupVal) {
           this.saveAccountOnboarding(activeEmail, nameVal, groupVal);
+        }
+        if (window.TimetableModule && groupVal) {
+          window.TimetableModule.selectGroup(groupVal);
         }
         this.saveProfile({
           name: nameVal,
@@ -2064,9 +2124,6 @@ const App = {
           semester: semEl ? parseInt(semEl.value, 10) : 4,
           targetAttendance: parseInt(document.getElementById('profile-target-input').value, 10) || 75
         });
-        if (window.TimetableModule && groupVal) {
-          window.TimetableModule.selectGroup(groupVal);
-        }
         this.closeModal('modal-user-profile');
       });
     }

@@ -10,22 +10,29 @@ const TimetableModule = {
     this.bindEvents();
     try {
       await this.fetchData();
-      document.getElementById('tt-loading-state').style.display = 'none';
-      
+      const loadEl = document.getElementById('tt-loading-state');
+      if (loadEl) loadEl.style.display = 'none';
+
+      if (window.App && typeof window.App.populateBatchDatalist === 'function') {
+        window.App.populateBatchDatalist();
+      }
+
       const p = window.THAPAR_DATA?.userProfile;
       const cs = window.THAPAR_DATA?.counsellingStatus;
-      const defaultGroup = (p && p.group) || (cs && cs.classGroup) || '1B44';
+      const targetGroup = this._pendingGroup || (p && p.group) || (cs && cs.classGroup) || '1B44';
 
-      if (this.allGroups.includes(defaultGroup)) {
-        this.selectGroup(defaultGroup);
-      } else if (this.allGroups.length > 0) {
-        const found = this.allGroups.find(g => g.toUpperCase() === defaultGroup.toUpperCase()) || this.allGroups[0];
-        this.selectGroup(found);
+      this.selectGroup(targetGroup);
+
+      // Sync zeroed attendance courses from the batch timetable if fresh first-time session has none
+      if (window.AttendanceModule && typeof window.AttendanceModule.syncFromTimetableIfFresh === 'function') {
+        window.AttendanceModule.syncFromTimetableIfFresh(targetGroup);
       }
     } catch (err) {
       console.error(err);
-      document.getElementById('tt-loading-state').style.display = 'none';
-      document.getElementById('tt-error-state').style.display = 'block';
+      const loadEl = document.getElementById('tt-loading-state');
+      const errEl = document.getElementById('tt-error-state');
+      if (loadEl) loadEl.style.display = 'none';
+      if (errEl) errEl.style.display = 'block';
     }
   },
 
@@ -38,9 +45,19 @@ const TimetableModule = {
   },
 
   bindEvents() {
+    const form = document.getElementById('timetable-search-form');
     const input = document.getElementById('tt-group-search');
     const resultsBox = document.getElementById('tt-search-results');
-    
+
+    if (form && input) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (input.value.trim()) {
+          this.selectGroup(input.value.trim());
+        }
+      });
+    }
+
     if (input) {
       input.addEventListener('input', () => {
         this.renderResults(input.value);
@@ -52,6 +69,51 @@ const TimetableModule = {
         resultsBox.style.display = 'none';
       }
     });
+  },
+
+  resolveGroup(query) {
+    if (!query || !this.allGroups || !this.allGroups.length) return '';
+    const raw = String(query).trim();
+    const compact = raw.replace(/\s+/g, '').toUpperCase();
+    const alnum = raw.replace(/[^a-z0-9]/gi, '').toUpperCase();
+
+    return (
+      this.allGroups.find(g => g.toUpperCase() === raw.toUpperCase()) ||
+      this.allGroups.find(g => g.replace(/\s+/g, '').toUpperCase() === compact) ||
+      this.allGroups.find(g => g.replace(/[^a-z0-9]/gi, '').toUpperCase() === alnum) ||
+      ''
+    );
+  },
+
+  getSubjectsForGroup(groupName) {
+    const resolved = this.resolveGroup(groupName);
+    const batchData = resolved && this.data ? this.data[resolved] : null;
+    if (!batchData) return [];
+
+    const byCode = new Map();
+    this.DAYS.forEach(day => {
+      const daySlots = batchData[day];
+      if (!daySlots) return;
+      this.TIME_SLOTS.forEach(time => {
+        const slot = daySlots[time];
+        if (!slot) return;
+        const [code, , name, type] = slot;
+        if (type === 'Elective' || !code) return;
+        const cleanCode = String(code).trim().toUpperCase();
+        if (!cleanCode || byCode.has(cleanCode)) return;
+        byCode.set(cleanCode, {
+          id: 'sub-tt-' + cleanCode.toLowerCase().replace(/[^a-z0-9]/g, ''),
+          code: cleanCode,
+          name: (name && String(name).trim()) || cleanCode,
+          faculty: 'TIET Faculty',
+          totalClasses: 0,
+          attendedClasses: 0,
+          credits: 3.5
+        });
+      });
+    });
+
+    return Array.from(byCode.values());
   },
 
   yearLabel(code) {
@@ -95,27 +157,68 @@ const TimetableModule = {
   },
 
   selectGroup(groupName) {
-    this.selectedGroup = groupName;
+    const cleanInput = (groupName || '').trim().toUpperCase();
+    if (!cleanInput) return;
+
+    this._pendingGroup = cleanInput;
     const input = document.getElementById('tt-group-search');
     const resultsBox = document.getElementById('tt-search-results');
-    if (input) input.value = groupName;
-    if (resultsBox) resultsBox.style.display = 'none';
-    
     const display = document.getElementById('tt-selected-display');
+    const titleEl = document.getElementById('tt-allotted-title');
+    const subEl = document.getElementById('tt-allotted-sub');
+    const errEl = document.getElementById('tt-error-state');
+    const containerEl = document.getElementById('tt-grid-container');
+    const tableEl = document.getElementById('tt-native-table');
+
+    // Data still loading — headers reflect the requested batch while spinner finishes
+    if (!this.data || !this.allGroups.length) {
+      if (input) input.value = cleanInput;
+      if (titleEl) titleEl.innerText = `Live Schedule — Class Group ${cleanInput}`;
+      if (subEl) subEl.innerText = `Loading schedule for batch ${cleanInput}...`;
+      return;
+    }
+
+    const resolved = this.resolveGroup(cleanInput);
+    if (!resolved) {
+      this.selectedGroup = cleanInput;
+      if (input) input.value = cleanInput;
+      if (resultsBox) resultsBox.style.display = 'none';
+      if (display) {
+        display.innerHTML = `
+          <span class="selected-badge" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.35); border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 600; color: #fda4af;">
+            ⚠ Group "${cleanInput}" not found in timetable list — select a batch above
+          </span>
+        `;
+      }
+      if (titleEl) titleEl.innerText = `Live Schedule — Batch ${cleanInput}`;
+      if (subEl) subEl.innerText = `No matching schedule found for "${cleanInput}". Search your exact TIET group code above.`;
+      if (tableEl) tableEl.innerHTML = '';
+      if (containerEl) containerEl.style.display = 'none';
+      if (errEl) {
+        errEl.textContent = `No timetable schedule found for batch "${cleanInput}". Search or pick your exact TIET group code above.`;
+        errEl.style.display = 'block';
+      }
+      return;
+    }
+
+    if (errEl) errEl.style.display = 'none';
+    this.selectedGroup = resolved;
+    this._pendingGroup = resolved;
+    if (input) input.value = resolved;
+    if (resultsBox) resultsBox.style.display = 'none';
+
     if (display) {
       display.innerHTML = `
         <span class="selected-badge" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 600; color: var(--safe-emerald);">
-          ✓ Allotted Group: ${groupName} • ${this.yearLabel(groupName)} (UG 2026-27 Odd)
+          ✓ Allotted Group: ${resolved} • ${this.yearLabel(resolved)} (UG 2026-27 Odd)
         </span>
       `;
     }
 
-    const titleEl = document.getElementById('tt-allotted-title');
-    const subEl = document.getElementById('tt-allotted-sub');
-    if (titleEl) titleEl.innerText = `Live Schedule — Class Group ${groupName}`;
-    if (subEl) subEl.innerText = `Allotted Weekly Schedule (${this.yearLabel(groupName)}) • Session 2026-27 Odd`;
+    if (titleEl) titleEl.innerText = `Live Schedule — Class Group ${resolved}`;
+    if (subEl) subEl.innerText = `Allotted Weekly Schedule (${this.yearLabel(resolved)}) • Session 2026-27 Odd`;
 
-    this.renderTable(groupName);
+    this.renderTable(resolved);
   },
 
   formatTime(t) {
@@ -308,6 +411,8 @@ const TimetableModule = {
     }
   }
 };
+
+window.TimetableModule = TimetableModule;
 
 document.addEventListener('DOMContentLoaded', () => {
   if (document.getElementById('tab-timetable')) {

@@ -492,8 +492,8 @@
           <button class="header-action-btn primary" onclick="App.scrollToSection('tab-dashboard')">
             <span>📊</span> Attendance Forecaster
           </button>
-          <button class="header-action-btn hero-btn-emerald" onclick="App.scrollToSection('tab-timetable')">
-            <span>📅</span> Group 1B44 Timetable
+          <button class="header-action-btn hero-btn-emerald" id="hero-timetable-btn" onclick="App.scrollToSection('tab-timetable')">
+            <span>📅</span> Live Timetable
           </button>
           <button class="header-action-btn" onclick="App.scrollToSection('tab-mess')">
             <span>🍛</span> Mess Menu
@@ -507,9 +507,9 @@
           <button class="header-action-btn" onclick="App.scrollToSection('tab-cgpa')">
             <span>🎯</span> CGPA Calc
           </button>
-          <button class="header-action-btn" onclick="App.openModal('modal-counselling-status')"
+          <button class="header-action-btn" id="hero-allotment-btn" onclick="App.openModal('modal-counselling-status')"
             style="background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.4); color: var(--tiet-gold);">
-            <span>🏛️</span> Allotment Status (1B44)
+            <span>🏛️</span> Allotment Status
           </button>
           <button class="header-action-btn hero-btn-crimson" id="hero-install-btn" data-install-trigger
             onclick="App.triggerInstall()">
@@ -560,19 +560,19 @@
               <div class="stat-metrics-grid">
                 <div class="metric-box">
                   <span class="metric-label">Overall Attendance</span>
-                  <span class="metric-value safe" id="metric-overall-pct">82.4%</span>
+                  <span class="metric-value neutral" id="metric-overall-pct">0%</span>
                 </div>
                 <div class="metric-box">
                   <span class="metric-label">Attended / Total</span>
-                  <span class="metric-value" id="metric-attended-fraction" style="font-size: 1.25rem;">136 / 176</span>
+                  <span class="metric-value" id="metric-attended-fraction" style="font-size: 1.25rem;">0 / 0</span>
                 </div>
                 <div class="metric-box">
                   <span class="metric-label">Safe Subjects</span>
-                  <span class="metric-value safe" id="metric-safe-count">5</span>
+                  <span class="metric-value safe" id="metric-safe-count">0</span>
                 </div>
                 <div class="metric-box">
-                  <span class="metric-label">Critical (<75%)< /span>
-                      <span class="metric-value danger" id="metric-critical-count">1</span>
+                  <span class="metric-label">Critical (<75%)</span>
+                      <span class="metric-value safe" id="metric-critical-count">0</span>
                 </div>
               </div>
             </div>
@@ -586,7 +586,7 @@
                   <circle class="progress-bar" id="attendance-ring-progress" cx="60" cy="60" r="50"></circle>
                 </svg>
                 <div class="progress-text">
-                  <div class="progress-percentage" id="attendance-ring-text">82.4%</div>
+                  <div class="progress-percentage" id="attendance-ring-text">0%</div>
                   <div class="progress-caption">Aggregate</div>
                 </div>
               </div>
@@ -594,12 +594,12 @@
               <div style="margin-top: 1rem; width: 100%;">
                 <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 0.35rem;">
                   <span style="color: var(--text-muted);">Cutoff: <strong>75%</strong></span>
-                  <span style="color: var(--safe-emerald); font-weight: 700;">Safe Zone (+7.4%)</span>
+                  <span id="attendance-zone-label" style="color: var(--text-muted); font-weight: 700;">Start tracking (0%)</span>
                 </div>
                 <div
                   style="background: var(--border-subtle); height: 6px; border-radius: var(--radius-full); overflow: hidden;">
-                  <div
-                    style="background: linear-gradient(90deg, var(--danger-rose), var(--warning-amber), var(--safe-emerald)); width: 100%; height: 100%;">
+                  <div id="attendance-zone-bar"
+                    style="background: linear-gradient(90deg, var(--danger-rose), var(--warning-amber), var(--safe-emerald)); width: 0%; height: 100%; transition: width 0.45s ease;">
                   </div>
                 </div>
               </div>
@@ -1007,9 +1007,8 @@
               <div class="card-title-group">
                 <div class="card-icon-badge gold">📅</div>
                 <div>
-                  <h3 class="card-title" id="tt-allotted-title">Live Schedule — Class Group 1B44</h3>
-                  <p class="card-subtitle" id="tt-allotted-sub">Civil Engineering (IEP) • Semester 1 • 2026-27 Odd
-                    Schedule</p>
+                  <h3 class="card-title" id="tt-allotted-title">Live Schedule</h3>
+                  <p class="card-subtitle" id="tt-allotted-sub">Enter or switch your TIET batch / class group below</p>
                 </div>
               </div>
 
@@ -1034,7 +1033,7 @@
                 <div style="position: relative;">
                   <span
                     style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 0.95rem; color: var(--text-muted);">🔍</span>
-                  <input type="text" id="tt-group-search" placeholder="Type group code to switch..." value="1B44"
+                  <input type="text" id="tt-group-search" placeholder="Type batch / group code to switch (e.g. 1B44, 2CO11)..."
                     class="form-control" style="padding-left: 2.5rem;" autocomplete="off" spellcheck="false">
                   <div id="tt-search-results" class="tt-search-dropdown"></div>
                 </div>
@@ -1687,9 +1686,9 @@
         <div class="tiet-couns-callout">
           <strong>Please begin attending lectures, labs, and tutorials according to the schedule for your new Class
             Group</strong><br>
-          <a href="#timetable" onclick="App.closeAllModals(); App.switchTab('timetable');"
+          <a href="#timetable" id="couns-card-group-link" onclick="App.closeAllModals(); App.scrollToSection('tab-timetable');"
             style="color: #0b5ed7; font-weight: 700; text-decoration: underline; display: inline-block; margin-top: 0.35rem;">
-            📅 View Timetable UG &amp; PG (2026-27 Odd) for Group 1B44 ➔
+            📅 View Timetable UG &amp; PG (2026-27 Odd) ➔
           </a>
         </div>
 
@@ -1928,7 +1927,7 @@
     <div class="mobile-sheet-handle" aria-hidden="true"></div>
     <div class="mobile-sheet-header">
       <div class="mobile-sheet-title-group">
-        <span class="mobile-sheet-badge">1B44 · TIET</span>
+        <span class="mobile-sheet-badge" id="mobile-sheet-badge">TIET · CAMPUS</span>
         <h3>Explore Campus</h3>
       </div>
       <button type="button" class="mobile-sheet-close" onclick="App.toggleMobileMoreSheet(true)"
