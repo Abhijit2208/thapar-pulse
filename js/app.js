@@ -2446,27 +2446,27 @@ const App = {
     this._clearPopupTimers();
     if (localStorage.getItem('thapar_is_authenticated') !== 'true') return;
 
-    const isMobile = window.matchMedia('(max-width: 900px)').matches;
-    const installDismissed = localStorage.getItem('tp_install_popup_dismissed') === '1' || this.isAppInstalled();
-    const growDismissed = localStorage.getItem('tp_grow_popup_dismissed') === '1';
+    // Clear any previously stored dismissals so popups reappear on every app open/reload
+    try {
+      localStorage.removeItem('tp_install_popup_dismissed');
+      localStorage.removeItem('tp_grow_popup_dismissed');
+    } catch (e) {}
 
-    if (!installDismissed) {
+    if (!this.isAppInstalled()) {
       const t1 = setTimeout(() => {
         if (localStorage.getItem('thapar_is_authenticated') === 'true' && !this.isAppInstalled()) {
           this.showInstallPopup();
         }
-      }, 2000);
+      }, 1500);
       this._popupTimers.push(t1);
     }
 
-    if (!growDismissed && (!isMobile || installDismissed)) {
-      const t2 = setTimeout(() => {
-        if (localStorage.getItem('thapar_is_authenticated') === 'true') {
-          this.showGrowPopup();
-        }
-      }, isMobile ? 3500 : 3800);
-      this._popupTimers.push(t2);
-    }
+    const t2 = setTimeout(() => {
+      if (localStorage.getItem('thapar_is_authenticated') === 'true') {
+        this.showGrowPopup();
+      }
+    }, 2600);
+    this._popupTimers.push(t2);
   },
 
   showInstallPopup() {
@@ -2476,22 +2476,11 @@ const App = {
     el.setAttribute('aria-hidden', 'false');
   },
 
-  dismissInstallPopup(persist = true) {
+  dismissInstallPopup() {
     const el = document.getElementById('tp-install-popup');
     if (el) {
       el.classList.remove('visible');
       el.setAttribute('aria-hidden', 'true');
-    }
-    if (persist) {
-      localStorage.setItem('tp_install_popup_dismissed', '1');
-      const isMobile = window.matchMedia('(max-width: 900px)').matches;
-      const growDismissed = localStorage.getItem('tp_grow_popup_dismissed') === '1';
-      if (isMobile && !growDismissed && localStorage.getItem('thapar_is_authenticated') === 'true') {
-        const t = setTimeout(() => {
-          if (localStorage.getItem('thapar_is_authenticated') === 'true') this.showGrowPopup();
-        }, 1100);
-        this._popupTimers.push(t);
-      }
     }
   },
 
@@ -2502,37 +2491,34 @@ const App = {
     el.setAttribute('aria-hidden', 'false');
   },
 
-  dismissGrowPopup(persist = true) {
+  dismissGrowPopup() {
     const el = document.getElementById('tp-grow-popup');
     if (el) {
       el.classList.remove('visible');
       el.setAttribute('aria-hidden', 'true');
     }
-    if (persist) {
-      localStorage.setItem('tp_grow_popup_dismissed', '1');
-    }
   },
 
   hideAllFloatingPopups() {
     this._clearPopupTimers();
-    this.dismissInstallPopup(false);
-    this.dismissGrowPopup(false);
+    this.dismissInstallPopup();
+    this.dismissGrowPopup();
   },
 
   async triggerInstallFromPopup() {
     await this.triggerInstall();
     if (this.isAppInstalled()) {
-      this.dismissInstallPopup(true);
+      this.dismissInstallPopup();
     }
   },
 
   openContributeFromPopup() {
-    this.dismissGrowPopup(true);
+    this.dismissGrowPopup();
     this.openModal('modal-contrib-pyq');
   },
 
   openAboutFromPopup() {
-    this.dismissGrowPopup(true);
+    this.dismissGrowPopup();
     this.openModal('modal-about-tp');
   },
 

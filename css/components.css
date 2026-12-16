@@ -4090,7 +4090,7 @@
   background: rgba(15, 23, 42, 0.08);
 }
 
-/* Mobile Layout (Float cleanly above .mobile-bottom-bar) */
+/* Mobile Layout (Both popups non-overlapping on every open/reload) */
 @media (max-width: 900px) {
   .tp-grow-popup,
   .tp-install-popup {
@@ -4099,6 +4099,13 @@
     width: auto;
     max-width: 480px;
     margin: 0 auto;
+  }
+  .tp-install-popup {
+    top: 64px;
+    bottom: auto;
+    transform: translate3d(0, -18px, 0) scale(0.96);
+  }
+  .tp-grow-popup {
     bottom: calc(max(0.7rem, env(safe-area-inset-bottom)) + 74px);
   }
 }
