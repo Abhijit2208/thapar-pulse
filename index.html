@@ -1662,7 +1662,7 @@
         style="background: #e8d0a0; padding: 0.6rem 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #c9a765;">
         <span style="font-size: 0.85rem; font-weight: 700; color: #4a2810;">🏛️ Thapar University Admission &amp;
           Counselling Portal</span>
-        <button class="modal-close-btn" style="position: static; color: #4a2810;">✕</button>
+        <button class="modal-close-btn" style="position: static; background: rgba(74, 40, 16, 0.14); color: #4a2810;">✕</button>
       </div>
 
       <div class="tiet-couns-card" id="tiet-couns-live-container">
@@ -1697,27 +1697,27 @@
           <tbody>
             <tr>
               <td class="td-label">Applicant Name :</td>
-              <td class="td-val" id="couns-card-name">TIET STUDENT</td>
-              <td class="td-label" id="couns-card-father-label">Father's Name :</td>
-              <td class="td-val" id="couns-card-father">—</td>
+              <td class="td-val" id="couns-card-name" colspan="3">TIET STUDENT</td>
+              <td class="td-label" id="couns-card-father-label" style="display: none;">Father's Name :</td>
+              <td class="td-val" id="couns-card-father" style="display: none;"></td>
             </tr>
-            <tr>
+            <tr id="couns-row-pcm" style="display: none;">
               <td class="td-label">PCM (%) :</td>
-              <td class="td-val" id="couns-card-pcm">—</td>
+              <td class="td-val" id="couns-card-pcm"></td>
               <td class="td-label">TIET No. :</td>
-              <td class="td-val" id="couns-card-tietno">—</td>
+              <td class="td-val" id="couns-card-tietno"></td>
             </tr>
-            <tr>
+            <tr id="couns-row-jee" style="display: none;">
               <td class="td-label">JEE Percentile (BEST) :</td>
-              <td class="td-val" id="couns-card-jee">—</td>
+              <td class="td-val" id="couns-card-jee"></td>
               <td class="td-label">JEE All India Rank :</td>
-              <td class="td-val" id="couns-card-rank">—</td>
+              <td class="td-val" id="couns-card-rank"></td>
             </tr>
-            <tr>
-              <td class="td-label">Application No. :</td>
-              <td class="td-val" id="couns-card-appno">—</td>
+            <tr id="couns-row-appno">
+              <td class="td-label" id="couns-card-appno-label">Campus Email :</td>
+              <td class="td-val" id="couns-card-appno"></td>
               <td class="td-label">Category Description:</td>
-              <td class="td-val" id="couns-card-cat">—</td>
+              <td class="td-val" id="couns-card-cat">THAPAR CAMPUS ID</td>
             </tr>
             <tr>
               <td class="td-label">Allotted Program :</td>

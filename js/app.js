@@ -260,7 +260,7 @@ const App = {
           if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
             DeviceOrientationEvent.requestPermission()
               .then(res => { if (res === 'granted') window.addEventListener('deviceorientation', onOrientation, { passive: true }); })
-              .catch(() => {});
+              .catch(() => { });
           } else {
             window.addEventListener('deviceorientation', onOrientation, { passive: true });
           }
@@ -369,7 +369,7 @@ const App = {
         if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
           DeviceOrientationEvent.requestPermission()
             .then(res => { if (res === 'granted') window.addEventListener('deviceorientation', onHeroOrientation, { passive: true }); })
-            .catch(() => {});
+            .catch(() => { });
         } else {
           window.addEventListener('deviceorientation', onHeroOrientation, { passive: true });
         }
@@ -584,9 +584,9 @@ const App = {
             if (!email || !window.THAPAR_DATA.isThaparEmail(email)) {
               try {
                 if (window.google?.accounts?.oauth2?.revoke) {
-                  window.google.accounts.oauth2.revoke(tokenResponse.access_token, () => {});
+                  window.google.accounts.oauth2.revoke(tokenResponse.access_token, () => { });
                 }
-              } catch (e) {}
+              } catch (e) { }
               const errMsg = `Access Denied: '${email || 'selected account'}' does not end with @thapar.edu. Only @thapar.edu accounts are permitted.`;
               this.showLockAlert(errMsg);
               this.showToast('❌ Only @thapar.edu Google accounts are permitted.', 'error');
@@ -683,7 +683,7 @@ const App = {
           }
           window.THAPAR_DATA.userProfile = { ...window.THAPAR_DATA.userProfile, ...parsed };
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // Populate lock screen inputs only if a verified @thapar.edu session already exists
@@ -1396,7 +1396,7 @@ const App = {
         if (parsed.email && window.THAPAR_DATA.isThaparEmail(parsed.email)) {
           window.THAPAR_DATA.userProfile = { ...window.THAPAR_DATA.userProfile, ...parsed };
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     this.updateProfileUI();
@@ -1478,35 +1478,53 @@ const App = {
     if (semInput) semInput.value = p.semester || 1;
     if (targetInput) targetInput.value = p.targetAttendance || 75;
 
-    // Sync Counselling Status modal strictly to the active signed-in student
+    // Sync Counselling Status modal strictly to filled fields of the active signed-in student
     const cs = window.THAPAR_DATA.counsellingStatus || {};
     const isCounsStudent = hasNumericRoll && String(p.rollNumber) === String(cs.enrollmentNumber);
     const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+    const setShow = (id, show, displayType = '') => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = show ? displayType : 'none';
+    };
 
     setEl('couns-card-roll', p.rollNumber || p.email || 'CAMPUS ID');
     setEl('couns-card-name', cleanName.toUpperCase());
     setEl('couns-card-group', p.group || 'VERIFIED');
     setEl('couns-card-branch', p.branch || 'BE / B.Tech (TIET Patiala)');
     setEl('couns-card-sem', p.semester || 1);
-    setEl('couns-card-father', isCounsStudent ? cs.fatherName : '—');
-    setEl('couns-card-pcm', isCounsStudent ? cs.pcmPercent : '—');
-    setEl('couns-card-tietno', isCounsStudent ? cs.tietNo : '—');
-    setEl('couns-card-jee', isCounsStudent ? cs.jeePercentile : '—');
-    setEl('couns-card-rank', isCounsStudent ? cs.jeeRank : '—');
-    setEl('couns-card-appno', isCounsStudent ? cs.applicationNo : (p.email || '—'));
+
+    const nameCell = document.getElementById('couns-card-name');
+    if (nameCell) nameCell.colSpan = isCounsStudent ? 1 : 3;
+    setShow('couns-card-father-label', isCounsStudent);
+    setShow('couns-card-father', isCounsStudent);
+    setShow('couns-row-pcm', isCounsStudent);
+    setShow('couns-row-jee', isCounsStudent);
+
+    if (isCounsStudent) {
+      setEl('couns-card-father', cs.fatherName);
+      setEl('couns-card-pcm', cs.pcmPercent);
+      setEl('couns-card-tietno', cs.tietNo);
+      setEl('couns-card-jee', cs.jeePercentile);
+      setEl('couns-card-rank', cs.jeeRank);
+    }
+
+    const appnoVal = isCounsStudent ? cs.applicationNo : (p.email || '');
+    setEl('couns-card-appno-label', isCounsStudent ? 'Application No. :' : 'Campus Email :');
+    setEl('couns-card-appno', appnoVal || 'VERIFIED');
     setEl('couns-card-cat', isCounsStudent ? cs.categoryDescription : 'THAPAR CAMPUS ID');
     setEl('couns-card-seatcat', isCounsStudent ? cs.seatAllottedCategory : '@THAPAR.EDU AUTHENTICATED');
+    setShow('couns-row-appno', true);
   },
 
   saveProfile(updated, silent = false) {
     const decoded = window.THAPAR_DATA.decodeRollNumber(updated.rollNumber || window.THAPAR_DATA.userProfile.rollNumber);
-    
+
     window.THAPAR_DATA.userProfile = {
       ...window.THAPAR_DATA.userProfile,
       ...updated,
       branch: (decoded && (!updated.branch || updated.branch.includes('COE (Computer Engg)'))) ? decoded.branchName : (updated.branch || window.THAPAR_DATA.userProfile.branch)
     };
-    
+
     localStorage.setItem('thapar_user_profile', JSON.stringify(window.THAPAR_DATA.userProfile));
     this.updateProfileUI();
 
@@ -2145,7 +2163,7 @@ const App = {
 
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
-    
+
     let icon = 'ℹ️';
     if (type === 'success') icon = '✅';
     if (type === 'error') icon = '🚨';
