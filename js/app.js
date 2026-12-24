@@ -1332,6 +1332,14 @@ const App = {
     const COLOR_RGB = COLORS.map(hexToRgb);
     const WAVE_RGB = WAVE_COLORS.map(hexToRgb);
     const ICON_TINT_RGB = ['#4285F4', '#34A853', '#EA4335', '#FBBC04', '#4285F4'].map(hexToRgb);
+    // Layered crimson/ruby palette matching assets/tp-mark.png 3D folded ribbon mark
+    const TP_LOGO_RGB = [
+      [255, 72, 68],
+      [234, 42, 42],
+      [212, 22, 26],
+      [182, 14, 18],
+      [148, 10, 14]
+    ];
 
     // Pre-rendered radial glow sprites matching GDG IIITA soft bokeh shader (pow(smoothstep(0.5,0,d),1.7))
     const makeGlowSprite = (r, g, b) => {
@@ -1352,32 +1360,55 @@ const App = {
     };
 
     const CAPSULE_SPRITES = COLOR_RGB.map(([r, g, b]) => makeGlowSprite(r, g, b));
+    const TP_SPRITES = TP_LOGO_RGB.map(([r, g, b]) => makeGlowSprite(r, g, b));
     const WAVE_SPRITES = WAVE_RGB.map(([r, g, b]) => makeGlowSprite(r, g, b));
     const ICON_SPRITES = ICON_TINT_RGB.map(([r, g, b]) => makeGlowSprite(r, g, b));
     const DUST_SPRITE_DARK = makeGlowSprite(210, 222, 245);
     const DUST_SPRITE_LIGHT = makeGlowSprite(82, 87, 102);
 
+    // Fallback bold lowercase 'tp' cloud rendered synchronously on frame 0 until tp-mark.png decodes
+    const sampleFallbackTp = () => {
+      const w = 360, h = 320;
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const octx = off.getContext('2d', { willReadFrequently: true });
+      octx.fillStyle = '#d4161a';
+      octx.font = `800 260px ${getComputedStyle(document.body).fontFamily || 'sans-serif'}`;
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillText('tp', w / 2, h / 2 + 10);
+      const data = octx.getImageData(0, 0, w, h).data;
+      const pts = [];
+      let minX = w, maxX = 0, minY = h, maxY = 0;
+      for (let y = 0; y < h; y += 3) {
+        for (let x = 0; x < w; x += 3) {
+          if (data[(y * w + x) * 4 + 3] > 90) {
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+            pts.push([x, y, (x % 9 < 4 ? 1 : 2)]);
+          }
+        }
+      }
+      const midX = (minX + maxX) * 0.5;
+      const midY = (minY + maxY) * 0.5;
+      const scale = 3.1 / Math.max(1, maxX - minX, maxY - minY);
+      return pts.map(([x, y, sIdx]) => [(x - midX) * scale, (y - midY) * scale, sIdx]);
+    };
+
+    const tpFallbackPts = sampleFallbackTp();
     const particles = [];
     for (let i = 0; i < TOTAL; i++) {
       const isDust = rand() < DUST_RATIO;
-      const cap = CAPSULES[i % 4];
       const capIdx = i % 4;
-      const t = rand();
-      const angle = rand() * Math.PI * 2;
-      const rad = Math.sqrt(rand()) * 0.42;
-      const segDx = cap.x2 - cap.x1;
-      const segDy = cap.y2 - cap.y1;
-      const len = Math.hypot(segDx, segDy);
-      const nx = -segDy / len;
-      const ny = segDx / len;
-      const tangentJitter = (rand() - 0.5) * 0.12;
+      const fb = tpFallbackPts.length ? tpFallbackPts[Math.floor(rand() * tpFallbackPts.length)] : [0, 0, 1];
       const lx = isDust
         ? (rand() - 0.5) * 9.5
-        : cap.x1 + segDx * t + nx * Math.cos(angle) * rad + (segDx / len) * tangentJitter;
+        : fb[0] + (rand() - 0.5) * 0.035;
       const ly = isDust
         ? (rand() - 0.5) * 6.5
-        : -(cap.y1 + segDy * t + ny * Math.sin(angle) * rad + (segDy / len) * tangentJitter);
-      const lz = (rand() - 0.5) * (isDust ? 1.8 : 0.45);
+        : fb[1] + (rand() - 0.5) * 0.035;
+      const lz = (rand() - 0.5) * (isDust ? 1.8 : 0.48) + Math.sin(lx * 2.2) * 0.14;
 
       const icons = iconClouds.map((pts) => {
         const pick = pts[Math.floor(rand() * pts.length)] || [200, 200];
@@ -1397,6 +1428,7 @@ const App = {
       particles.push({
         isDust,
         capIdx,
+        tpSpriteIdx: fb[2] ?? (i % TP_SPRITES.length),
         wIdx,
         colorRgb: COLOR_RGB[capIdx],
         waveRgb: WAVE_RGB[wIdx],
@@ -1413,11 +1445,59 @@ const App = {
         wz: (rand() - 0.5) * 0.6,
         randVal: rand(),
         phase: rand() * Math.PI * 2,
-        size: isDust ? (1.9 + rand() * 1.6) : (2.6 + rand() * 2.4),
+        size: isDust ? (1.9 + rand() * 1.6) : (2.35 + rand() * 2.15),
         ox: 0,
         oy: 0
       });
     }
+
+    // Load exact transparent crimson tp ribbon image (assets/tp-mark.png) and map particles + luminance folds
+    const tpImg = new Image();
+    tpImg.onload = () => {
+      try {
+        const w = 360, h = 320;
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const octx = off.getContext('2d', { willReadFrequently: true });
+        const pad = 20;
+        const ratio = Math.min((w - pad * 2) / tpImg.naturalWidth, (h - pad * 2) / tpImg.naturalHeight);
+        const dw = tpImg.naturalWidth * ratio;
+        const dh = tpImg.naturalHeight * ratio;
+        octx.drawImage(tpImg, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+        const data = octx.getImageData(0, 0, w, h).data;
+        const pts = [];
+        let minX = w, maxX = 0, minY = h, maxY = 0;
+        for (let y = 0; y < h; y += 2) {
+          for (let x = 0; x < w; x += 2) {
+            const idx = (y * w + x) * 4;
+            const a = data[idx + 3];
+            if (a > 95) {
+              const r = data[idx];
+              if (x < minX) minX = x; if (x > maxX) maxX = x;
+              if (y < minY) minY = y; if (y > maxY) maxY = y;
+              // Map red channel brightness (from 3D ribbon highlights to deep folds) to TP_SPRITES[0..4]
+              const shadeIdx = r > 228 ? 0 : r > 205 ? 1 : r > 180 ? 2 : r > 145 ? 3 : 4;
+              pts.push([x, y, shadeIdx]);
+            }
+          }
+        }
+        if (pts.length > 100) {
+          const midX = (minX + maxX) * 0.5;
+          const midY = (minY + maxY) * 0.5;
+          const normScale = 3.25 / Math.max(1, maxX - minX, maxY - minY);
+          particles.forEach((p, idx) => {
+            if (p.isDust) return;
+            const pick = pts[Math.floor((idx / TOTAL) * pts.length * 0.999) % pts.length] || pts[0];
+            p.lx = (pick[0] - midX) * normScale + (p.randVal - 0.5) * 0.028;
+            p.ly = (pick[1] - midY) * normScale + (Math.cos(p.phase) - 0.5) * 0.028;
+            p.tpSpriteIdx = pick[2];
+          });
+          if (typeof kickLoop === 'function') kickLoop();
+        }
+      } catch (e) { }
+    };
+    tpImg.src = 'assets/tp-mark.png';
 
     const state = {
       mode: 'logo',
@@ -1672,7 +1752,7 @@ const App = {
           }
         }
 
-        let sprite = CAPSULE_SPRITES[p.capIdx];
+        let sprite = TP_SPRITES[p.tpSpriteIdx] || CAPSULE_SPRITES[p.capIdx];
         if (p.isDust) {
           sprite = isLight ? DUST_SPRITE_LIGHT : DUST_SPRITE_DARK;
         } else if (pM2 > 0.45) {
@@ -2437,13 +2517,12 @@ const App = {
   },
 
   goHome(scrollToTop = true) {
-    const wasWorkspace = document.body.dataset.view === 'workspace';
     delete document.body.dataset.view;
     delete document.body.dataset.workspaceGroup;
     document.querySelectorAll('.workspace-tab-view').forEach(v => v.classList.remove('is-active-view'));
     this.setActiveNavTab('home');
     if (scrollToTop) {
-      window.scrollTo({ top: 0, behavior: wasWorkspace ? 'instant' : 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     if (this._kickParticleLoop) {
       setTimeout(() => this._kickParticleLoop(), 60);
@@ -2486,12 +2565,9 @@ const App = {
     const isResourceView = clean === 'resources' || RESOURCE_SUBS.includes(clean);
     const activeTabId = clean === 'resources' ? (subResource || 'resources') : clean;
 
-    if (isResourceView) {
-      document.body.dataset.workspaceGroup = 'resources';
+    if (RESOURCE_SUBS.includes(activeTabId)) {
+      document.body.dataset.workspaceGroup = 'resource-sub';
       this.activeResourceTab = activeTabId;
-      document.querySelectorAll('.resources-subnav-pill').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.resourceTarget === activeTabId);
-      });
     } else {
       delete document.body.dataset.workspaceGroup;
     }
@@ -2531,11 +2607,7 @@ const App = {
     if (activeTabId === 'vault' && window.AcademicModule) window.AcademicModule.render();
 
     this.setActiveNavTab(isResourceView ? 'resources' : activeTabId);
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    const bar = document.getElementById('unified-top-bar');
-    if (bar) {
-      bar.classList.remove('is-nav-hidden', 'is-scrolled');
-    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   },
 
   scrollToSection(targetId) {
@@ -3215,7 +3287,7 @@ const App = {
             { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`] },
             { duration: 750, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', pseudoElement: '::view-transition-new(root)' }
           );
-        }).catch(() => {});
+        }).catch(() => { });
       }
     }
 

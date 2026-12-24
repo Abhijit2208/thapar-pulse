@@ -3786,26 +3786,12 @@ body[data-view="workspace"] .workspace-breadcrumb-bar {
   display: flex;
 }
 
-.resources-subnav-bar {
-  display: none;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
-  padding: 0.65rem;
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-radius: 18px;
+.workspace-resources-back-btn {
+  display: none !important;
 }
 
-body[data-view="workspace"][data-workspace-group="resources"] .resources-subnav-bar {
-  display: flex;
-}
-
-.resources-subnav-pill.active {
-  background: var(--fg) !important;
-  color: var(--bg) !important;
-  border-color: var(--fg) !important;
+body[data-view="workspace"][data-workspace-group="resource-sub"] .workspace-resources-back-btn {
+  display: inline-flex !important;
 }
 
 /* =========================================================================

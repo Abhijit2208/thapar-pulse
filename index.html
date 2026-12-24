@@ -222,14 +222,8 @@
       <!-- Right Column: Google @thapar.edu Sign-In & Campus Auth -->
       <div class="lock-form-side">
         <div class="lock-brand-mini">
-          <svg viewBox="0 0 120 64" class="brand-chevron-svg" aria-hidden="true" fill="none">
-            <g stroke-width="17" stroke-linecap="round">
-              <line x1="12" y1="32" x2="38" y2="9" stroke="#EA4335"></line>
-              <line x1="12" y1="32" x2="38" y2="55" stroke="#4285F4"></line>
-              <line x1="82" y1="9" x2="108" y2="32" stroke="#34A853"></line>
-              <line x1="108" y1="32" x2="82" y2="55" stroke="#FBBC04"></line>
-            </g>
-          </svg>
+          <img src="assets/tp-mark.png" alt="ThaparPulse Logo" class="brand-chevron-svg brand-tp-img"
+            style="height: 26px;">
           <span>Thapar <span style="color: var(--muted);">Pulse</span></span>
         </div>
 
@@ -345,17 +339,10 @@
          FLOATING PILL HEADER (GDG IIITA NAVBAR ARCHITECTURE)
          ==================================================================== -->
     <header class="unified-top-bar" id="unified-top-bar">
-      <!-- Brand Chevron + Wordmark -->
+      <!-- Brand Logo + Wordmark -->
       <div class="bar-brand" onclick="App.goHome()" title="ThaparPulse Home"
         data-cursor="link">
-        <svg viewBox="0 0 120 64" class="brand-chevron-svg" aria-hidden="true" fill="none">
-          <g stroke-width="17" stroke-linecap="round">
-            <line x1="12" y1="32" x2="38" y2="9" stroke="#EA4335"></line>
-            <line x1="12" y1="32" x2="38" y2="55" stroke="#4285F4"></line>
-            <line x1="82" y1="9" x2="108" y2="32" stroke="#34A853"></line>
-            <line x1="108" y1="32" x2="82" y2="55" stroke="#FBBC04"></line>
-          </g>
-        </svg>
+        <img src="assets/tp-mark.png" alt="ThaparPulse Logo" class="brand-chevron-svg brand-tp-img">
         <div class="brand-text">
           <h1>Thapar <span class="brand-sub">Pulse</span></h1>
         </div>
@@ -560,7 +547,7 @@
               Scroll to explore
             </span>
             <span class="hide-mobile">Attendance · Cabs · Mess · Vault · Timetable · Map · CGPA</span>
-            <span class="hide-mobile">Hover the &lt;&gt; particle mark to scatter ↗</span>
+            <span class="hide-mobile">Hover the tp particle mark to scatter ↗</span>
           </div>
         </div>
       </section>
@@ -1214,22 +1201,15 @@
 
         <!-- Workspace Back-to-Home Navigation Bar -->
         <div class="workspace-breadcrumb-bar" id="workspace-breadcrumb-bar">
-          <button type="button" class="gdg-cta-secondary workspace-home-btn" onclick="App.goHome()" data-cursor="link">
-            <span>← Back to Home</span>
-          </button>
+          <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+            <button type="button" class="gdg-cta-secondary workspace-home-btn" onclick="App.goHome()" data-cursor="link">
+              <span>← Back to Home</span>
+            </button>
+            <button type="button" class="gdg-cta-secondary workspace-resources-back-btn" onclick="App.openView('resources')" data-cursor="link">
+              <span>← All Resources</span>
+            </button>
+          </div>
           <span class="font-mono-label" id="workspace-active-label">CAMPUS WORKSPACE</span>
-        </div>
-
-        <!-- Unified Resources Hub Switcher Bar -->
-        <div class="resources-subnav-bar" id="resources-subnav-bar" role="navigation" aria-label="Resources Suite">
-          <button type="button" class="filter-pill resources-subnav-pill active" data-resource-target="resources" onclick="App.openView('resources', 'resources')">✨ All Resources</button>
-          <button type="button" class="filter-pill resources-subnav-pill" data-resource-target="dashboard" onclick="App.openView('resources', 'dashboard')">📊 Attendance</button>
-          <button type="button" class="filter-pill resources-subnav-pill" data-resource-target="rideshare" onclick="App.openView('resources', 'rideshare')">🚗 Split Cab &amp; Save</button>
-          <button type="button" class="filter-pill resources-subnav-pill" data-resource-target="mess" onclick="App.openView('resources', 'mess')">🍛 Hostel Mess (Mon–Sun)</button>
-          <button type="button" class="filter-pill resources-subnav-pill" data-resource-target="vault" onclick="App.openView('resources', 'vault')">📁 Pool A/B Folder Archive</button>
-          <button type="button" class="filter-pill resources-subnav-pill" data-resource-target="bazaar" onclick="App.openView('resources', 'bazaar')">🛍️ Bazaar &amp; Lost/Found</button>
-          <button type="button" class="filter-pill resources-subnav-pill" data-resource-target="societies" onclick="App.openView('resources', 'societies')">⚡ Societies &amp; Fest Core</button>
-          <button type="button" class="filter-pill resources-subnav-pill" data-resource-target="feed" onclick="App.openView('resources', 'feed')">🗳️ Senior Feed &amp; Polls</button>
         </div>
 
         <!-- ================================================================
@@ -2599,14 +2579,8 @@
         <div class="container-x gdg-footer-grid">
           <div>
             <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <svg viewBox="0 0 120 64" class="brand-chevron-svg" style="height: 28px;" aria-hidden="true" fill="none">
-                <g stroke-width="17" stroke-linecap="round">
-                  <line x1="12" y1="32" x2="38" y2="9" stroke="#EA4335"></line>
-                  <line x1="12" y1="32" x2="38" y2="55" stroke="#4285F4"></line>
-                  <line x1="82" y1="9" x2="108" y2="32" stroke="#34A853"></line>
-                  <line x1="108" y1="32" x2="82" y2="55" stroke="#FBBC04"></line>
-                </g>
-              </svg>
+              <img src="assets/tp-mark.png" alt="ThaparPulse Logo" class="brand-chevron-svg brand-tp-img"
+                style="height: 30px;">
               <div style="line-height: 1.2;">
                 <div style="font-weight: 600; font-size: 1rem;">ThaparPulse</div>
                 <div style="font-size: 0.85rem; color: var(--muted);">TIET Patiala Campus OS</div>
