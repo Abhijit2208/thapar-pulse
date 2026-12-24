@@ -5,13 +5,111 @@
 
 const FeedModule = {
   posts: [],
+  polls: [],
+  votedPolls: {},
   currentTag: 'all',
   upvotedSet: new Set(),
 
   init() {
     this.loadState();
+    this.loadPolls();
+    this.renderPolls();
     this.render();
     this.bindEvents();
+  },
+
+  loadPolls() {
+    const saved = localStorage.getItem('thapar_campus_polls');
+    if (saved) {
+      try { this.polls = JSON.parse(saved); } catch (e) { this.polls = [...(window.THAPAR_DATA.campusPolls || [])]; }
+    } else {
+      this.polls = [...(window.THAPAR_DATA.campusPolls || [])];
+    }
+    const savedVotes = localStorage.getItem('thapar_poll_votes');
+    if (savedVotes) {
+      try { this.votedPolls = JSON.parse(savedVotes); } catch (e) { this.votedPolls = {}; }
+    }
+  },
+
+  savePolls() {
+    localStorage.setItem('thapar_campus_polls', JSON.stringify(this.polls));
+    localStorage.setItem('thapar_poll_votes', JSON.stringify(this.votedPolls));
+  },
+
+  votePoll(pollId, optId) {
+    const poll = this.polls.find(p => p.id === pollId);
+    if (!poll) return;
+    const prevOptId = this.votedPolls[pollId];
+    if (prevOptId === optId) return;
+
+    if (prevOptId) {
+      const oldOpt = poll.options.find(o => o.id === prevOptId);
+      if (oldOpt && oldOpt.votes > 0) {
+        oldOpt.votes -= 1;
+        poll.totalVotes = Math.max(0, poll.totalVotes - 1);
+      }
+    }
+
+    const newOpt = poll.options.find(o => o.id === optId);
+    if (newOpt) {
+      newOpt.votes += 1;
+      poll.totalVotes += 1;
+      this.votedPolls[pollId] = optId;
+      this.savePolls();
+      this.renderPolls();
+      window.App.showToast('Vote recorded on Campus Poll!', 'success');
+    }
+  },
+
+  addCustomPoll(question, optionsList) {
+    if (!question.trim() || optionsList.length < 2) return;
+    this.polls.unshift({
+      id: `poll-${Date.now()}`,
+      question: question.trim(),
+      category: 'Student Poll',
+      totalVotes: 1,
+      options: optionsList.map((lbl, idx) => ({
+        id: `opt-${Date.now()}-${idx}`,
+        label: lbl.trim(),
+        votes: idx === 0 ? 1 : 0
+      }))
+    });
+    this.savePolls();
+    this.renderPolls();
+    window.App.showToast('Campus poll published!', 'success');
+  },
+
+  renderPolls() {
+    const container = document.getElementById('campus-polls-grid');
+    if (!container) return;
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    container.innerHTML = this.polls.map(poll => {
+      const picked = this.votedPolls[poll.id];
+      return `
+        <div class="card tp-poll-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+            <span class="font-mono-label" style="color: var(--g-blue); font-size: 0.68rem;">🗳️ ${esc(poll.category)}</span>
+            <span class="font-mono-label" style="color: var(--muted); font-size: 0.68rem;">${poll.totalVotes} votes</span>
+          </div>
+          <h4 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.9rem;">${esc(poll.question)}</h4>
+          <div class="tp-poll-options">
+            ${poll.options.map(opt => {
+              const pct = poll.totalVotes > 0 ? Math.round((opt.votes / poll.totalVotes) * 100) : 0;
+              const isSelected = picked === opt.id;
+              return `
+                <button type="button" class="tp-poll-opt ${isSelected ? 'selected' : ''}"
+                  onclick="FeedModule.votePoll('${poll.id}', '${opt.id}')">
+                  <span class="tp-poll-bar" style="width: ${picked ? pct : 0}%;"></span>
+                  <span class="tp-poll-opt-text">${esc(opt.label)}</span>
+                  <span class="tp-poll-opt-pct font-mono-label">${picked ? `${pct}%` : 'Vote'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
   },
 
   loadState() {
@@ -179,6 +277,24 @@ const FeedModule = {
 
         document.getElementById('post-content-input').value = '';
         window.App.closeModal('modal-create-post');
+      });
+    }
+
+    const pollForm = document.getElementById('create-poll-form');
+    if (pollForm) {
+      pollForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = document.getElementById('poll-question-input')?.value || '';
+        const o1 = document.getElementById('poll-opt1-input')?.value || '';
+        const o2 = document.getElementById('poll-opt2-input')?.value || '';
+        const o3 = document.getElementById('poll-opt3-input')?.value || '';
+        const opts = [o1, o2, o3].filter(v => v.trim().length > 0);
+        if (!q.trim() || opts.length < 2) {
+          window.App.showToast('Enter a question and at least 2 options.', 'error');
+          return;
+        }
+        this.addCustomPoll(q, opts);
+        pollForm.reset();
       });
     }
   }

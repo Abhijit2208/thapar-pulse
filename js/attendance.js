@@ -12,8 +12,6 @@ const AttendanceModule = {
   yearString: "2nd Year",
 
   init() {
-    this.detectBatchFromRoll(window.THAPAR_DATA.userProfile.rollNumber);
-    this.syncBatchYearFromGroup(window.THAPAR_DATA.userProfile.group);
     this.loadState();
     this.render();
     this.bindEvents();
@@ -24,7 +22,24 @@ const AttendanceModule = {
     return email ? '_' + email.replace(/[^a-z0-9]/g, '_') : '';
   },
 
-  syncBatchYearFromGroup(group) {
+  hasSavedAttendanceState() {
+    const suffix = this.getAccountKeySuffix();
+    if (!suffix) return false;
+    if (localStorage.getItem(`thapar_attendance_subjects${suffix}_sem_${this.currentSemester}`) !== null) {
+      return true;
+    }
+    const savedSem = localStorage.getItem(`thapar_current_semester${suffix}`);
+    if (savedSem && localStorage.getItem(`thapar_attendance_subjects${suffix}_sem_${savedSem}`) !== null) {
+      return true;
+    }
+    return false;
+  },
+
+  hasRecordedClasses() {
+    return Array.isArray(this.subjects) && this.subjects.some(s => (s.totalClasses || 0) > 0 || (s.attendedClasses || 0) > 0);
+  },
+
+  syncBatchYearFromGroup(group, preserveSemester = false) {
     const clean = (group || '').trim().toUpperCase();
     if (!clean) return;
     const digit = clean.charAt(0);
@@ -38,7 +53,7 @@ const AttendanceModule = {
       this.batchYear = map[digit].adm;
       this.batchGradYear = map[digit].adm + 4;
       this.yearString = map[digit].year;
-      if (!window.THAPAR_DATA?.userProfile?.rollNumber || !/^\d{6,}$/.test(window.THAPAR_DATA.userProfile.rollNumber)) {
+      if (!preserveSemester && (!window.THAPAR_DATA?.userProfile?.rollNumber || !/^\d{6,}$/.test(window.THAPAR_DATA.userProfile.rollNumber))) {
         this.currentSemester = map[digit].sem;
         if (window.THAPAR_DATA?.userProfile) {
           window.THAPAR_DATA.userProfile.semester = this.currentSemester;
@@ -47,19 +62,26 @@ const AttendanceModule = {
     }
   },
 
-  detectBatchFromRoll(rollNumber) {
+  detectBatchFromRoll(rollNumber, preserveSemester = false) {
     if (!rollNumber) return;
     const decoded = window.THAPAR_DATA.decodeRollNumber(rollNumber);
     if (!decoded) return;
 
     this.batchYear = decoded.admissionYear;
     this.batchGradYear = decoded.graduationYear;
-    this.currentSemester = decoded.semester;
     this.yearString = decoded.yearName;
 
+    if (!preserveSemester) {
+      this.currentSemester = decoded.semester;
+    }
+
     if (window.THAPAR_DATA && window.THAPAR_DATA.userProfile) {
-      window.THAPAR_DATA.userProfile.semester = this.currentSemester;
-      window.THAPAR_DATA.userProfile.branch = decoded.branchName;
+      if (!preserveSemester) {
+        window.THAPAR_DATA.userProfile.semester = this.currentSemester;
+      }
+      if (!window.THAPAR_DATA.userProfile.branch || window.THAPAR_DATA.userProfile.branch.includes('TIET Patiala')) {
+        window.THAPAR_DATA.userProfile.branch = decoded.branchName;
+      }
     }
   },
 
@@ -67,8 +89,16 @@ const AttendanceModule = {
     const suffix = this.getAccountKeySuffix();
     const semKey = `thapar_current_semester${suffix}`;
     const savedSem = localStorage.getItem(semKey);
-    if (savedSem) {
+    const hasSavedSem = savedSem !== null && savedSem !== '';
+
+    this.detectBatchFromRoll(window.THAPAR_DATA.userProfile.rollNumber, hasSavedSem);
+    this.syncBatchYearFromGroup(window.THAPAR_DATA.userProfile.group, hasSavedSem);
+
+    if (hasSavedSem) {
       this.currentSemester = parseInt(savedSem, 10) || this.currentSemester;
+      if (window.THAPAR_DATA?.userProfile) {
+        window.THAPAR_DATA.userProfile.semester = this.currentSemester;
+      }
     }
 
     const subjKey = `thapar_attendance_subjects${suffix}_sem_${this.currentSemester}`;
@@ -116,20 +146,45 @@ const AttendanceModule = {
   },
 
   resetForFirstLogin(group = '') {
-    this.syncBatchYearFromGroup(group);
+    const suffix = this.getAccountKeySuffix();
+    this.syncBatchYearFromGroup(group, false);
     this.loadZeroPresets(this.currentSemester, group);
+    if (suffix) {
+      localStorage.removeItem(`thapar_attendance_customized${suffix}`);
+      if (group && window.TimetableModule && typeof window.TimetableModule.resolveGroup === 'function') {
+        const resolved = window.TimetableModule.resolveGroup(group);
+        if (resolved) {
+          localStorage.setItem(`thapar_attendance_tt_synced_group${suffix}`, resolved);
+        } else {
+          localStorage.removeItem(`thapar_attendance_tt_synced_group${suffix}`);
+        }
+      }
+    }
     this.saveState();
     this.render();
   },
 
   syncFromTimetableIfFresh(group = '') {
     if (!group) return;
-    const totalMarked = this.subjects.reduce((sum, s) => sum + (s.totalClasses || 0), 0);
-    if (totalMarked > 0) return;
-    const ttSubjects = window.TimetableModule?.getSubjectsForGroup(group) || [];
+    const suffix = this.getAccountKeySuffix();
+    const resolved = (window.TimetableModule && typeof window.TimetableModule.resolveGroup === 'function')
+      ? window.TimetableModule.resolveGroup(group)
+      : group.trim().toUpperCase();
+    if (!resolved) return;
+
+    // Never overwrite if the user already has recorded classes or customized their subjects
+    if (this.hasRecordedClasses()) return;
+    if (suffix && localStorage.getItem(`thapar_attendance_customized${suffix}`) === '1') return;
+    if (suffix && localStorage.getItem(`thapar_attendance_tt_synced_group${suffix}`) === resolved) return;
+
+    const ttSubjects = window.TimetableModule?.getSubjectsForGroup(resolved) || [];
     if (ttSubjects.length > 0) {
-      this.syncBatchYearFromGroup(group);
+      const hasSavedSem = suffix && localStorage.getItem(`thapar_current_semester${suffix}`) !== null;
+      this.syncBatchYearFromGroup(resolved, hasSavedSem);
       this.subjects = ttSubjects;
+      if (suffix) {
+        localStorage.setItem(`thapar_attendance_tt_synced_group${suffix}`, resolved);
+      }
       this.saveState();
       this.render();
     }
@@ -143,6 +198,9 @@ const AttendanceModule = {
     // Update user profile semester
     if (window.THAPAR_DATA.userProfile) {
       window.THAPAR_DATA.userProfile.semester = this.currentSemester;
+      try {
+        localStorage.setItem('thapar_user_profile', JSON.stringify(window.THAPAR_DATA.userProfile));
+      } catch (e) { }
     }
 
     // Check if customized subjects exist for this account & sem, else start cleanly at 0
@@ -281,9 +339,12 @@ const AttendanceModule = {
       bunkHeadingEl.innerText = `Course Bunk Forecast — Semester ${this.currentSemester}`;
     }
 
-    // Update active state of semester pills
+    // Update active state of semester and target pills
     document.querySelectorAll('.sem-pill-btn').forEach(pill => {
       pill.classList.toggle('active', parseInt(pill.dataset.sem, 10) === this.currentSemester);
+    });
+    document.querySelectorAll('.att-target-pill').forEach(pill => {
+      pill.classList.toggle('active', parseInt(pill.dataset.target, 10) === this.targetPercentage);
     });
 
     if (overallPctEl) {
@@ -434,6 +495,9 @@ const AttendanceModule = {
     const sub = this.subjects.find(s => s.id === subjectId);
     if (!sub) return;
 
+    const suffix = this.getAccountKeySuffix();
+    if (suffix) localStorage.setItem(`thapar_attendance_customized${suffix}`, '1');
+
     sub.totalClasses += 1;
     if (attended) {
       sub.attendedClasses += 1;
@@ -447,6 +511,9 @@ const AttendanceModule = {
   },
 
   addSubject(code, name, faculty, attended, total, credits = 3.5) {
+    const suffix = this.getAccountKeySuffix();
+    if (suffix) localStorage.setItem(`thapar_attendance_customized${suffix}`, '1');
+
     const newSubject = {
       id: 'sub-' + Date.now(),
       code: code.toUpperCase().trim(),
@@ -464,6 +531,9 @@ const AttendanceModule = {
   },
 
   deleteSubject(id) {
+    const suffix = this.getAccountKeySuffix();
+    if (suffix) localStorage.setItem(`thapar_attendance_customized${suffix}`, '1');
+
     this.subjects = this.subjects.filter(s => s.id !== id);
     this.saveState();
     this.render();
@@ -478,10 +548,8 @@ const AttendanceModule = {
   },
 
   resetDefaults() {
-    this.subjects = [...window.THAPAR_DATA.attendanceSubjects];
-    this.saveState();
-    this.render();
-    window.App.showToast('Reset attendance to TIET 4th Sem default subjects', 'info');
+    this.resetForFirstLogin(window.THAPAR_DATA?.userProfile?.group || '');
+    window.App.showToast(`Attendance reset to 0% for Semester ${this.currentSemester}`, 'info');
   },
 
   bindEvents() {

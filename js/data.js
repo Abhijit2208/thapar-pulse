@@ -534,6 +534,36 @@ const THAPAR_DATA = {
         lunch: ["Rajma Masala", "Steamed Rice", "Aloo Jeera", "Roti", "Curd"],
         snacks: ["Samosa with Mint Chutney", "Chai"],
         dinner: ["Paneer Bhurji", "Dal Tadka", "Jeera Rice", "Tawa Roti", "Custard"]
+      },
+      "Wednesday": {
+        breakfast: ["Aloo Pyaz Paratha", "Butter & Curd", "Cornflakes", "Tea"],
+        lunch: ["Kadhi Pakoda", "Steamed Rice", "Bhindi Fry", "Roti", "Salad"],
+        snacks: ["Macaroni Pasta", "Masala Chai"],
+        dinner: ["Kadai Paneer", "Black Dal", "Steamed Rice", "Tandoori Roti", "Ice Cream"]
+      },
+      "Thursday": {
+        breakfast: ["Idli Sambar & Chutney", "Boiled Eggs / Sprouts", "Coffee"],
+        lunch: ["Amritsari Chole", "Jeera Rice", "Aloo Gobi", "Phulka", "Raita"],
+        snacks: ["Bread Pakoda", "Tamarind Chutney", "Ginger Tea"],
+        dinner: ["Shahi Paneer", "Moong Dal Tadka", "Peas Pulao", "Roti", "Rasgulla"]
+      },
+      "Friday": {
+        breakfast: ["Gobi Paratha", "Fresh Curd & Pickle", "Bread Jam", "Tea"],
+        lunch: ["Dal Makhani", "Chana Masala", "Rice", "Butter Naan / Phulka", "Raita"],
+        snacks: ["Maggi Masala", "Tea / Coffee"],
+        dinner: ["Paneer Tikka Gravy", "Arhar Dal", "Veg Biryani", "Roti", "Moong Dal Halwa"]
+      },
+      "Saturday": {
+        breakfast: ["Besan Chilla & Mint Chutney", "Fruits", "Milk / Chai"],
+        lunch: ["Mix Chana Dal", "Aloo Baingan", "Steamed Rice", "Phulka", "Salad"],
+        snacks: ["Aloo Patties", "Ketchup & Chai"],
+        dinner: ["Malai Kofta", "Yellow Dal", "Jeera Rice", "Roti", "Rice Kheer"]
+      },
+      "Sunday": {
+        breakfast: ["Special Chole Bhature", "Sweet Lassi", "Banana"],
+        lunch: ["Soya Chaap Gravy", "Veg Pulao", "Boondi Raita", "Roti", "Papad"],
+        snacks: ["Cream Roll / Cookies", "Coffee"],
+        dinner: ["Sunday Feast: Paneer Lababdar", "Dal Bukhara", "Butter Naan", "Jalebi"]
       }
     },
     "Hostel H": {
@@ -542,6 +572,42 @@ const THAPAR_DATA = {
         lunch: ["Amritsari Chole", "Jeera Rice", "Aloo Shimlamirch", "Roti", "Raita"],
         snacks: ["French Fries & Tea", "Ketchup"],
         dinner: ["Kadai Paneer", "Dal Makhani", "Pulao", "Naan / Roti", "Moong Dal Halwa"]
+      },
+      "Tuesday": {
+        breakfast: ["Masala Dosa / Uttapam", "Coconut Chutney & Sambar", "Tea"],
+        lunch: ["Rajma Kashmiri", "Basmati Rice", "Gajar Matar", "Roti", "Boondi Raita"],
+        snacks: ["Samosa Chaat", "Cardamom Tea"],
+        dinner: ["Palak Paneer", "Dal Tadka", "Steamed Rice", "Phulka", "Fruit Custard"]
+      },
+      "Wednesday": {
+        breakfast: ["Methi Paratha & Curd", "Toast & Jam", "Milk / Coffee"],
+        lunch: ["Punjabi Kadhi", "Jeera Rice", "Aloo Methi", "Roti", "Onion Salad"],
+        snacks: ["Paneer Bread Roll", "Mint Chutney", "Adrak Chai"],
+        dinner: ["Paneer Do Pyaza", "Black Masoor", "Rice", "Butter Roti", "Ice Cream Brick"]
+      },
+      "Thursday": {
+        breakfast: ["Poha & Roasted Peanuts", "Sprouted Chana", "Cutting Chai"],
+        lunch: ["Black Chana Curry", "Steamed Rice", "Tawa Mix Veg", "Roti", "Curd"],
+        snacks: ["Veg Spring Roll", "Schezwan Dip", "Tea"],
+        dinner: ["Shahi Paneer", "Arhar Dal Fry", "Peas Pulao", "Roti", "Hot Gulab Jamun"]
+      },
+      "Friday": {
+        breakfast: ["Paneer Paratha (2 pcs)", "White Butter & Pickle", "Tea / Coffee"],
+        lunch: ["Special Dal Makhani", "Aloo Dum", "Jeera Rice", "Naan", "Mix Raita"],
+        snacks: ["Hot Maggi & Bun Maska", "Filter Coffee"],
+        dinner: ["Mutton/Soya Rogan Gravy", "Paneer Butter Masala", "Biryani", "Phulka", "Sooji Halwa"]
+      },
+      "Saturday": {
+        breakfast: ["Puri Bhaji", "Pickle", "Sweet Lassi / Chai"],
+        lunch: ["Yellow Moong Dal", "Cabbage Peas", "Rice", "Phulka", "Cucumber Raita"],
+        snacks: ["Dahi Bhalla / Aloo Tikki", "Masala Chai"],
+        dinner: ["Chilli Paneer Gravy", "Dal Tadka", "Veg Fried Rice", "Roti", "Milk Cake"]
+      },
+      "Sunday": {
+        breakfast: ["Chole Bhature (Unlimited)", "Masala Chai", "Seasonal Fruit"],
+        lunch: ["Dal Handi", "Kashmiri Pulao", "Aloo Gobi", "Roti", "Papad & Raita"],
+        snacks: ["Savoury Namkeen & Cake", "Coffee"],
+        dinner: ["Sunday Royal Dinner: Paneer Makhani", "Dal Tadka", "Butter Naan", "Hot Jalebi"]
       }
     },
     "Hostel E (Girls)": {
@@ -550,6 +616,42 @@ const THAPAR_DATA = {
         lunch: ["Dal Makhani", "Steamed Basmati Rice", "Bhindi Masala", "Phulka", "Cucumber Raita"],
         snacks: ["Red Sauce Pasta", "Hot Masala Chai"],
         dinner: ["Shahi Paneer", "Arhar Dal Tadka", "Jeera Rice", "Butter Roti", "Hot Brownie with Fudge"]
+      },
+      "Tuesday": {
+        breakfast: ["Oats & Cornflakes Bowl", "Idli Sambar", "Filter Coffee"],
+        lunch: ["Rajma Masala", "Jeera Rice", "Aloo Matar", "Phulka", "Boondi Raita"],
+        snacks: ["Cheese Grilled Sandwich", "Lemon Iced Tea / Chai"],
+        dinner: ["Matar Paneer", "Yellow Moong Dal", "Steamed Rice", "Roti", "Rice Kheer"]
+      },
+      "Wednesday": {
+        breakfast: ["Gobi Paratha with Butter", "Curd", "Papaya / Banana", "Tea"],
+        lunch: ["Kadhi Pakoda", "Basmati Rice", "Mix Veg Dry", "Phulka", "Papad"],
+        snacks: ["Crispy Vada Pav", "Mint Chutney", "Ginger Tea"],
+        dinner: ["Kadai Paneer", "Black Urad Dal", "Peas Pulao", "Butter Roti", "Vanilla Chocobar"]
+      },
+      "Thursday": {
+        breakfast: ["Poha with Pomegranate", "Bread Butter Jam", "Milk / Coffee"],
+        lunch: ["Amritsari Chole", "Jeera Rice", "Jeera Aloo", "Phulka", "Pineapple Raita"],
+        snacks: ["Veg Momos with Red Chutney", "Masala Chai"],
+        dinner: ["Paneer Lababdar", "Dal Tadka", "Steamed Rice", "Tandoori Roti", "Warm Gulab Jamun"]
+      },
+      "Friday": {
+        breakfast: ["Mix Veg Uttapam", "Sambar & Peanut Chutney", "Fresh Fruits", "Tea"],
+        lunch: ["Slow-Cooked Dal Makhani", "Soya Chaap Curry", "Rice", "Garlic Naan", "Raita"],
+        snacks: ["Chilli Garlic Noodles", "Cardamom Tea"],
+        dinner: ["Paneer Butter Masala", "Hydrabadi Veg Biryani", "Mirchi Salan", "Roti", "Walnut Brownie"]
+      },
+      "Saturday": {
+        breakfast: ["Aloo Pyaz Paratha", "Dahi & Mango Pickle", "Green Tea / Coffee"],
+        lunch: ["Yellow Toor Dal", "Lauki Chana", "Steamed Rice", "Phulka", "Salad"],
+        snacks: ["Papdi Chaat", "Sweet Tamarind & Mint Dip", "Chai"],
+        dinner: ["Malai Kofta", "Moong Dal Fry", "Jeera Rice", "Roti", "Fruit Custard"]
+      },
+      "Sunday": {
+        breakfast: ["Special Chole Bhature", "Rose Lassi", "Watermelon Cubes"],
+        lunch: ["Palak Corn", "Veg Pulao", "Boondi Raita", "Phulka", "Roasted Papad"],
+        snacks: ["Chocolate Muffin / Cookie", "Cold Coffee / Tea"],
+        dinner: ["Sunday Gala: Shahi Paneer", "Dal Bukhara", "Butter Naan", "Gajar Halwa / Rabri Jalebi"]
       }
     }
   },
@@ -1002,6 +1104,301 @@ const THAPAR_DATA = {
       timestamp: "2 days ago",
       upvotes: 56,
       comments: []
+    }
+  ],
+
+  // Interactive Campus Poll System Data
+  campusPolls: [
+    {
+      id: "poll-1",
+      question: "Best late-night hangout spot after 10 PM exams?",
+      category: "Campus Life",
+      totalVotes: 312,
+      options: [
+        { id: "opt-a", label: "COS Nescafe & Rolls Nation", votes: 142 },
+        { id: "opt-b", label: "Nirvana Food Court (Gate 2)", votes: 108 },
+        { id: "opt-c", label: "Central Library 1st Floor", votes: 44 },
+        { id: "opt-d", label: "Hostel Mess Midnight Chai", votes: 18 }
+      ]
+    },
+    {
+      id: "poll-2",
+      question: "Which feature helped you most during MST week?",
+      category: "Feedback",
+      totalVotes: 248,
+      options: [
+        { id: "opt-a", label: "Pool A & Pool B Folder PYQs", votes: 129 },
+        { id: "opt-b", label: "75% Attendance Safe Bunk Guard", votes: 67 },
+        { id: "opt-c", label: "Batch-Synced Live Timetable", votes: 34 },
+        { id: "opt-d", label: "Rajpura Cab Fare Splitter", votes: 18 }
+      ]
+    }
+  ],
+
+  // Thapar University Patiala Digital Map Coordinates & Buildings
+  campusMapNodes: [
+    {
+      id: "map-gate1",
+      name: "Main Gate 1 (Bhadson Road)",
+      short: "Gate 1",
+      category: "Food & Gate",
+      x: 15, y: 78,
+      color: "#EA4335",
+      walkFromGate1: "0 min",
+      walkFromCos: "6 min walk",
+      timings: "Open 24×7 (ID Entry after 10 PM)",
+      desc: "Primary TIET entrance on Bhadson Road. Direct access to auto stand, Jaggi Sweet Shop, and SBI/ATM."
+    },
+    {
+      id: "map-jaggi",
+      name: "Jaggi Sweet Shop & Fast Food",
+      short: "Jaggi",
+      category: "Food & Gate",
+      x: 8, y: 86,
+      color: "#FBBC04",
+      walkFromGate1: "1 min",
+      walkFromCos: "7 min walk",
+      timings: "8:00 AM – 11:00 PM",
+      desc: "Famous right outside Gate 1 for Patiala Lassi, Chole Kulche, and quick station cab pickups."
+    },
+    {
+      id: "map-library",
+      name: "Nava Nalanda Central Library",
+      short: "Library",
+      category: "Academics",
+      x: 42, y: 55,
+      color: "#4285F4",
+      walkFromGate1: "5 min",
+      walkFromCos: "2 min walk",
+      timings: "8:00 AM – 2:00 AM (Exam weeks 24×7)",
+      desc: "Glass-facade 4-floor academic library with silent reading pods, AC study halls, and research databases."
+    },
+    {
+      id: "map-lp",
+      name: "Lecture Complex (LP-101 to LP-108)",
+      short: "LP Hall",
+      category: "Academics",
+      x: 56, y: 63,
+      color: "#4285F4",
+      walkFromGate1: "6 min",
+      walkFromCos: "3 min walk",
+      timings: "8:00 AM – 6:30 PM",
+      desc: "High-capacity amphitheater lecture halls hosting 1st & 2nd year core Pool A/B lectures and MSTs."
+    },
+    {
+      id: "map-tan",
+      name: "TAN / B-Block (CSE & ECE Wing)",
+      short: "TAN / B-Block",
+      category: "Academics",
+      x: 62, y: 47,
+      color: "#4285F4",
+      walkFromGate1: "7 min",
+      walkFromCos: "4 min walk",
+      timings: "8:00 AM – 7:00 PM",
+      desc: "Houses CSED & ECED faculty cabins, high-spec computing labs, tutorial rooms, and seminar halls."
+    },
+    {
+      id: "map-cblock",
+      name: "C-Block & Engineering Drawing (ED) Halls",
+      short: "C-Block",
+      category: "Academics",
+      x: 49, y: 74,
+      color: "#34A853",
+      walkFromGate1: "4 min",
+      walkFromCos: "4 min walk",
+      timings: "8:00 AM – 6:00 PM",
+      desc: "Mechanical, Civil, and first-year Engineering Drawing studios, CAD labs, and workshops."
+    },
+    {
+      id: "map-gblock",
+      name: "G-Block Complex & Canteen",
+      short: "G-Block",
+      category: "Academics",
+      x: 34, y: 67,
+      color: "#34A853",
+      walkFromGate1: "4 min",
+      walkFromCos: "3 min walk",
+      timings: "8:00 AM – 6:30 PM",
+      desc: "Physics/Chemistry labs, tutorial classrooms, and the popular G-Block Fresh Juice & Sandwich Bar."
+    },
+    {
+      id: "map-auditorium",
+      name: "Main Auditorium & TSLAS",
+      short: "Auditorium",
+      category: "Academics",
+      x: 27, y: 51,
+      color: "#EA4335",
+      walkFromGate1: "4 min",
+      walkFromCos: "3 min walk",
+      timings: "Events 9:00 AM – 9:00 PM",
+      desc: "Venue for Frosh orientations, Saturnalia pro-shows, society recruitments, and TSLAS humanities block."
+    },
+    {
+      id: "map-cos",
+      name: "COS Complex (Center of Studies & Cafes)",
+      short: "COS Complex",
+      category: "Food & Gate",
+      x: 52, y: 39,
+      color: "#FBBC04",
+      walkFromGate1: "7 min",
+      walkFromCos: "0 min",
+      timings: "9:00 AM – 1:00 AM",
+      desc: "The beating heart of TIET evenings — Nescafe, Rolls Nation, Waffles, bookstore, stationary & lawns."
+    },
+    {
+      id: "map-hostel-j",
+      name: "Hostel J (Freshers Wing)",
+      short: "Hostel J",
+      category: "Hostels",
+      x: 73, y: 32,
+      color: "#34A853",
+      walkFromGate1: "10 min",
+      walkFromCos: "3 min walk",
+      timings: "Mess + Night Canteen until 1:30 AM",
+      desc: "Large freshman boys hostel with 4-courtyard layout, badminton courts, and night canteen."
+    },
+    {
+      id: "map-hostel-m",
+      name: "Hostel M & Hostel O (Sophomore Wing)",
+      short: "Hostel M",
+      category: "Hostels",
+      x: 84, y: 26,
+      color: "#34A853",
+      walkFromGate1: "12 min",
+      walkFromCos: "5 min walk",
+      timings: "24×7 Resident Access",
+      desc: "High-rise twin blocks with elevator access, AC rooms, gym room, and quick cycle path to TAN."
+    },
+    {
+      id: "map-hostel-h",
+      name: "Hostel H (Senior Wing)",
+      short: "Hostel H",
+      category: "Hostels",
+      x: 68, y: 21,
+      color: "#4285F4",
+      walkFromGate1: "11 min",
+      walkFromCos: "4 min walk",
+      timings: "24×7 Resident Access",
+      desc: "Classic red-brick quadrangle close to COS and Nirvana exit for upper-year engineering students."
+    },
+    {
+      id: "map-hostel-e",
+      name: "Hostel E, G & FRF (Girls Complex)",
+      short: "Hostel E / FRF",
+      category: "Hostels",
+      x: 24, y: 28,
+      color: "#EA4335",
+      walkFromGate1: "8 min",
+      walkFromCos: "4 min walk",
+      timings: "Secure Entry · Shuttle Loop",
+      desc: "Gated girls residential zone with private gym, mess hall, evening shuttle service, and close access to Library."
+    },
+    {
+      id: "map-nirvana",
+      name: "Nirvana Food Court & Gate 2",
+      short: "Nirvana / Gate 2",
+      category: "Food & Gate",
+      x: 88, y: 52,
+      color: "#FBBC04",
+      walkFromGate1: "13 min",
+      walkFromCos: "5 min walk",
+      timings: "11:00 AM – 2:30 AM",
+      desc: "TIET's late-night food alley & PG Hostel exit. Hotspots for rolls, shawarma, chai, and Elante cabs."
+    }
+  ],
+
+  // Builders & Resource Curators (Code Developers + Resource Contributors)
+  teamMembers: [
+    {
+      id: "tm-abhijit",
+      name: "Abhijit Kashyap",
+      role: "Creator · Systems & Particle Architecture",
+      track: "code",
+      wing: "Core Engineering",
+      badge: "CODE LEAD",
+      color: "#4285F4",
+      rollHint: "TIET CSE · Batch '28",
+      contrib: "Architected the single-page campus OS, particle canvas morph engine, timetable parser, and @thapar.edu portal."
+    },
+    {
+      id: "tm-aniket",
+      name: "Aniket Sharma",
+      role: "Pool A & B Vault Maintainer",
+      track: "resources",
+      wing: "PYQ & Notes Archive",
+      badge: "RESOURCE LEAD",
+      color: "#34A853",
+      rollHint: "COE '24 Topper",
+      contrib: "Organized 50+ solved MST/EST papers, Pool A/B lecture PPTs, tutorial solutions, and formula sheets."
+    },
+    {
+      id: "tm-simran",
+      name: "Simran Kaur",
+      role: "Hostel Mess & Cab Safety Coordinator",
+      track: "resources",
+      wing: "Campus Logistics",
+      badge: "RESOURCES",
+      color: "#EA4335",
+      rollHint: "Hostel E · ECE '27",
+      contrib: "Verified weekly Mon–Sun menus across Hostels J/M/H/E, Female-Only Cab Pool workflow, and COS/Nirvana directory."
+    },
+    {
+      id: "tm-rohan",
+      name: "Rohan Singla",
+      role: "Timetable JSON & Batch Allocator",
+      track: "code",
+      wing: "Schedule Engine",
+      badge: "CODE & DATA",
+      color: "#FBBC04",
+      rollHint: "COPC '27",
+      contrib: "Built 100+ batch timetable cross-matching across LP, TAN, C-Block & G-Block slots with zero-refresh filtering."
+    },
+    {
+      id: "tm-kabir",
+      name: "Kabir Malhotra",
+      role: "UX Motion, Dark Theme & Map Vectorizer",
+      track: "code",
+      wing: "Frontend Craft",
+      badge: "UI & MOTION",
+      color: "#4285F4",
+      rollHint: "ENC '28",
+      contrib: "Crafted interactive vector campus coordinates, sticky horizontal cards, CGPA simulator, and mobile bottom dock."
+    },
+    {
+      id: "tm-ananya",
+      name: "Ananya Gupta",
+      role: "Placements, Societies & Poll Moderator",
+      track: "resources",
+      wing: "Community & Fests",
+      badge: "CURATOR",
+      color: "#34A853",
+      rollHint: "COPC '26",
+      contrib: "Curated senior placement threads, CCS/OWASP/MLSC/Frosh timelines, and Saturnalia/Urja recruitment trackers."
+    }
+  ],
+
+  // Roadmaps & Future Decisions
+  roadmapItems: [
+    {
+      phase: "PHASE 01 · LIVE EXTENSION",
+      title: "Webkiosk One-Click Auto-Sync",
+      tag: "Planned Q2 2026",
+      color: "#4285F4",
+      desc: "Browser helper extension that reads your live TIET Webkiosk attendance ledger & exam grades locally without storing passwords."
+    },
+    {
+      phase: "PHASE 02 · SMART VAULT",
+      title: "AI PYQ Step Solver & Quiz Prep",
+      tag: "In Research",
+      color: "#EA4335",
+      desc: "Interactive formula sheets inside Pool A & B folders that walk through Uma010 tutorials and MST derivations step by step."
+    },
+    {
+      phase: "PHASE 03 · CAMPUS GRID",
+      title: "Live Room Vacancy & Indoor Walking Paths",
+      tag: "Roadmap 2027",
+      color: "#34A853",
+      desc: "Real-time empty room finder between lectures across LP, TAN, and C-Block paired with GPS campus navigation."
     }
   ]
 };

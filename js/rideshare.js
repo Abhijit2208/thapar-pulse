@@ -33,6 +33,9 @@ const RideshareModule = {
 
   setFilter(filter) {
     this.currentFilter = filter;
+    document.querySelectorAll('.ride-filter-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === filter);
+    });
     this.render();
   },
 
@@ -87,7 +90,7 @@ const RideshareModule = {
               <div class="route-dest">
                 <span>📍 ${ride.fromLocation}</span>
                 <span class="arrow">➔</span>
-                <span style="color: #fff;">${ride.toLocation}</span>
+                <span style="color: var(--text-primary);">${ride.toLocation}</span>
               </div>
               ${ride.femaleOnly ? '<span class="ride-tag-female">👩 Female Co-passengers Only</span>' : ''}
             </div>

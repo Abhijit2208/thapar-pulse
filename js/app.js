@@ -20,7 +20,21 @@ const App = {
     this.initPWA();
 
     this.initHeroTextPressure();
-    this.initHeroDust();
+    this.initHeroWordRotator();
+    this.initParticleMarkStage();
+    this.initManifestoScene();
+    this.initHorizontalShowcase();
+    this.initStackingCards();
+    this.initStatsCounters();
+    this.initCardSpotlightAndTilt();
+    this.initMarqueeSkew();
+    this.initMagneticButtons();
+    this.initSplitReveal();
+    this.initFooterWordmarkReveal();
+    this.initCampusMap();
+    this.initTeamSections();
+    this.initCourseSGPACalculator();
+    this.initTpEasterEgg();
     this.initGhostCursor();
 
     // Initialize all sub-modules
@@ -39,10 +53,11 @@ const App = {
     if (localStorage.getItem('thapar_is_authenticated') === 'true') {
       const activeEmail = (window.THAPAR_DATA.userProfile.email || '').trim().toLowerCase();
       const needsFirstSetup = activeEmail && window.THAPAR_DATA.isThaparEmail(activeEmail) && !this.getAccountOnboarding(activeEmail);
-      if (needsFirstSetup && window.AttendanceModule && typeof window.AttendanceModule.resetForFirstLogin === 'function') {
+      if (needsFirstSetup && window.AttendanceModule && typeof window.AttendanceModule.resetForFirstLogin === 'function' && !window.AttendanceModule.hasRecordedClasses()) {
         window.AttendanceModule.resetForFirstLogin(window.THAPAR_DATA.userProfile.group || '');
       }
       setTimeout(() => {
+        this.playHeroEntrance();
         this.triggerLogoEntrance();
         this._initHeroParallax();
         if (needsFirstSetup) {
@@ -78,7 +93,8 @@ const App = {
     resize();
     window.addEventListener('resize', resize);
 
-    // Create particles
+    // Create particles using the 4-color editorial palette
+    const editorialPalette = ['66,133,244', '234,67,53', '251,188,4', '52,168,83'];
     for (let i = 0; i < PARTICLE_COUNT; i++) {
       particles.push({
         x: Math.random() * canvas.width,
@@ -87,11 +103,16 @@ const App = {
         vx: (Math.random() - 0.5) * (isMobile ? 0.25 : 0.4),
         vy: (Math.random() - 0.5) * (isMobile ? 0.2 : 0.3),
         alpha: Math.random() * 0.5 + 0.15,
-        color: Math.random() > 0.6 ? '225,29,72' : Math.random() > 0.3 ? '245,158,11' : '139,92,246'
+        color: editorialPalette[i % editorialPalette.length]
       });
     }
 
     const drawParticles = () => {
+      const ls = document.getElementById('lock-screen');
+      if (ls && ls.classList.contains('unlocked')) {
+        animId = null;
+        return;
+      }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
@@ -105,9 +126,9 @@ const App = {
         if (p.y > canvas.height) p.y = 0;
 
         const dotColor = isLight
-          ? (i % 5 === 0 ? '225,29,72' : i % 4 === 0 ? '13,148,136' : '100,116,139')
+          ? (i % 3 === 0 ? p.color : '93,98,114')
           : p.color;
-        const dotAlpha = isLight ? Math.min(0.55, p.alpha + 0.1) : p.alpha;
+        const dotAlpha = isLight ? Math.min(0.48, p.alpha + 0.08) : p.alpha;
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
@@ -126,8 +147,8 @@ const App = {
               ctx.moveTo(p.x, p.y);
               ctx.lineTo(p2.x, p2.y);
               ctx.strokeStyle = isLight
-                ? `rgba(15,23,42,${0.05 * (1 - dist / 120)})`
-                : `rgba(255,255,255,${0.04 * (1 - dist / 120)})`;
+                ? `rgba(12,14,19,${0.06 * (1 - dist / 120)})`
+                : `rgba(238,240,245,${0.045 * (1 - dist / 120)})`;
               ctx.lineWidth = 0.5;
               ctx.stroke();
             }
@@ -160,14 +181,14 @@ const App = {
         const nx = (clientX / W) - 0.5;
         const ny = (clientY / H) - 0.5;
 
-        // Card tilt (uses card-relative coords) — gentler on mobile
+        // Card tilt (uses card-relative coords) — refined subtlety on wide split card
         const rect = lockCard.getBoundingClientRect();
         const cardNx = (clientX - rect.left) / rect.width - 0.5;
         const cardNy = (clientY - rect.top) / rect.height - 0.5;
-        const tiltStrength = isMobile ? 6 : 14;
+        const tiltStrength = isMobile ? 2 : 3.5;
         const tiltX = cardNy * -tiltStrength;
         const tiltY = cardNx * tiltStrength;
-        lockCard.style.transform = `perspective(900px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(1.015, 1.015, 1.015)`;
+        lockCard.style.transform = `perspective(1200px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(1.005, 1.005, 1.005)`;
         lockCard.style.setProperty('--mouse-x', ((cardNx + 0.5) * 100) + '%');
         lockCard.style.setProperty('--mouse-y', ((cardNy + 0.5) * 100) + '%');
 
@@ -270,13 +291,18 @@ const App = {
       }
     }
 
-    // Stop background animation when lock screen is hidden
+    // Pause lock particles when hidden, restart if locked again
     const observer = new MutationObserver(() => {
       const ls = document.getElementById('lock-screen');
-      if (ls && ls.classList.contains('unlocked')) {
-        if (animId) cancelAnimationFrame(animId);
-        // Also kick off hero home parallax once visible
+      if (!ls) return;
+      if (ls.classList.contains('unlocked')) {
+        if (animId) {
+          cancelAnimationFrame(animId);
+          animId = null;
+        }
         this._initHeroParallax();
+      } else if (!animId) {
+        drawParticles();
       }
     });
     const lockScreenEl = document.getElementById('lock-screen');
@@ -287,15 +313,28 @@ const App = {
 
   // Hero background parallax — aura + dust shift with mouse AND touch
   _initHeroParallax() {
+    if (this._heroParallaxBound) return;
     const hero = document.getElementById('hero-showcase-container');
     const aura = hero ? hero.querySelector('.hero-radial-aura') : null;
     const dust = hero ? hero.querySelector('.hero-dust-field') : null;
     if (!hero || !aura) return;
+    this._heroParallaxBound = true;
 
     const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     let heroRafId = null;
     let hTargetX = 0, hTargetY = 0;
     let hCurrentX = 0, hCurrentY = 0;
+
+    const stepAura = () => {
+      hCurrentX += (hTargetX - hCurrentX) * 0.06;
+      hCurrentY += (hTargetY - hCurrentY) * 0.06;
+      aura.style.transform = `translate(${hCurrentX.toFixed(2)}px, calc(-50% + ${hCurrentY.toFixed(2)}px))`;
+      if (Math.abs(hTargetX - hCurrentX) < 0.05 && Math.abs(hTargetY - hCurrentY) < 0.05) {
+        heroRafId = null;
+        return;
+      }
+      heroRafId = requestAnimationFrame(stepAura);
+    };
 
     const handleHeroPointerMove = (clientX, clientY) => {
       const heroRect = hero.getBoundingClientRect();
@@ -314,13 +353,7 @@ const App = {
       }
 
       if (!heroRafId) {
-        const smoothHero = () => {
-          hCurrentX += (hTargetX - hCurrentX) * 0.06;
-          hCurrentY += (hTargetY - hCurrentY) * 0.06;
-          aura.style.transform = `translate(calc(-50% + ${hCurrentX}px), calc(-50% + ${hCurrentY}px))`;
-          heroRafId = requestAnimationFrame(smoothHero);
-        };
-        heroRafId = requestAnimationFrame(smoothHero);
+        heroRafId = requestAnimationFrame(stepAura);
       }
     };
 
@@ -356,13 +389,7 @@ const App = {
             dust.style.transform = `translate(${nx * -10}px, ${ny * -8}px)`;
           }
           if (!heroRafId) {
-            const smoothHero = () => {
-              hCurrentX += (hTargetX - hCurrentX) * 0.05;
-              hCurrentY += (hTargetY - hCurrentY) * 0.05;
-              aura.style.transform = `translate(calc(-50% + ${hCurrentX}px), calc(-50% + ${hCurrentY}px))`;
-              heroRafId = requestAnimationFrame(smoothHero);
-            };
-            heroRafId = requestAnimationFrame(smoothHero);
+            heroRafId = requestAnimationFrame(stepAura);
           }
         };
 
@@ -392,11 +419,11 @@ const App = {
 
     if (titleEl && subtitleEl) {
       if (view === 'picker') {
-        titleEl.innerText = 'Campus Google ID';
+        titleEl.innerHTML = 'Campus <span class="font-serif-italic">Google ID.</span>';
         subtitleEl.innerText = 'Sign in only with an email ending with @thapar.edu';
       } else {
-        titleEl.innerText = 'Welcome Back';
-        subtitleEl.innerText = 'Sign in with your campus Google ID to continue';
+        titleEl.innerHTML = 'Welcome <span class="font-serif-italic">back.</span>';
+        subtitleEl.innerText = 'Sign in with your TIET Google ID to enter your campus workspace.';
       }
     }
 
@@ -433,11 +460,18 @@ const App = {
     return map[clean] || null;
   },
 
-  saveAccountOnboarding(email, name, group) {
+  saveAccountOnboarding(email, name, group, extra = {}) {
     const clean = (email || '').trim().toLowerCase();
     if (!clean) return;
     const map = this.getOnboardedAccounts();
-    map[clean] = { name, group, updatedAt: Date.now() };
+    const existing = map[clean] || {};
+    map[clean] = {
+      ...existing,
+      ...(name !== undefined ? { name } : {}),
+      ...(group !== undefined ? { group } : {}),
+      ...extra,
+      updatedAt: Date.now()
+    };
     localStorage.setItem('thapar_onboarded_accounts', JSON.stringify(map));
   },
 
@@ -500,14 +534,29 @@ const App = {
       group = cs.classGroup;
     }
 
+    let hostel = 'TIET Hostel';
+    let targetAttendance = 75;
+
     const savedOnboard = this.getAccountOnboarding(check.email);
     const needsOnboarding = !savedOnboard;
     if (savedOnboard) {
       if (savedOnboard.name) name = savedOnboard.name;
       if (savedOnboard.group) group = savedOnboard.group;
+      if (savedOnboard.rollNumber) check.roll = savedOnboard.rollNumber;
+      if (savedOnboard.branch) branch = savedOnboard.branch;
+      if (savedOnboard.hostel) hostel = savedOnboard.hostel;
+      if (savedOnboard.semester) sem = savedOnboard.semester;
+      if (savedOnboard.targetAttendance) targetAttendance = savedOnboard.targetAttendance;
     }
 
-    this.unlockPortal(name, check.roll || '', branch, 'TIET Hostel', sem, group, check.email, needsOnboarding);
+    // Preserve any semester already saved in AttendanceModule storage for returning accounts
+    const suffix = '_' + check.email.replace(/[^a-z0-9]/g, '_');
+    const savedSemRaw = localStorage.getItem(`thapar_current_semester${suffix}`);
+    if (!needsOnboarding && savedSemRaw) {
+      sem = parseInt(savedSemRaw, 10) || sem;
+    }
+
+    this.unlockPortal(name, check.roll || '', branch, hostel, sem, group, check.email, needsOnboarding, targetAttendance);
     return true;
   },
 
@@ -666,7 +715,8 @@ const App = {
           const cleanEmail = parsed.email.trim().toLowerCase();
           const counsEmails = window.THAPAR_DATA.studentRegistry['1026020074']?.emails || [];
           const isCounsEmail = counsEmails.some(e => e.toLowerCase() === cleanEmail);
-          if (!isCounsEmail && (parsed.rollNumber === '1026020074' || parsed.name === 'Abhijit Tathgir')) {
+          const hasOnboarded = !!this.getAccountOnboarding(cleanEmail);
+          if (!hasOnboarded && !isCounsEmail && parsed.rollNumber === '1026020074') {
             const healed = window.THAPAR_DATA.verifyThaparCampusLogin(cleanEmail);
             if (healed.valid) {
               parsed = {
@@ -762,12 +812,12 @@ const App = {
     this.setLockView('google');
   },
 
-  unlockPortal(name, roll, branch, hostel, semester = 1, group = '', email = '', needsOnboarding = false) {
+  unlockPortal(name, roll, branch, hostel, semester = 1, group = '', email = '', needsOnboarding = false, targetAttendance = 75) {
     const lockScreen = document.getElementById('lock-screen');
     const countdownOverlay = document.getElementById('countdown-overlay');
 
     // Store pending data and immediately update visible profile UI for the signed-in account
-    this._pendingUnlock = { name, roll, branch, hostel, semester, group, email, needsOnboarding };
+    this._pendingUnlock = { name, roll, branch, hostel, semester, group, email, needsOnboarding, targetAttendance };
     window.THAPAR_DATA.userProfile = {
       ...window.THAPAR_DATA.userProfile,
       name,
@@ -776,6 +826,7 @@ const App = {
       hostel,
       semester,
       group,
+      targetAttendance,
       ...(email ? { email } : {})
     };
     this.updateProfileUI();
@@ -879,7 +930,7 @@ const App = {
     const data = this._pendingUnlock;
     if (!data) return;
 
-    const { name, roll, branch, hostel, semester, group, email, needsOnboarding } = data;
+    const { name, roll, branch, hostel, semester, group, email, needsOnboarding, targetAttendance } = data;
 
     // Create and attach dynamic shockwave ripple for cinematic unlock
     const shockwave = document.createElement('div');
@@ -887,7 +938,7 @@ const App = {
     document.body.appendChild(shockwave);
     setTimeout(() => shockwave.remove(), 1000);
 
-    // Save to user profile silently (onboarding / welcome toast handles notification)
+    // Save to user profile without resetting/switching attendance before loadState runs
     this.saveProfile({
       name,
       rollNumber: roll,
@@ -895,18 +946,15 @@ const App = {
       hostel,
       semester,
       group,
+      targetAttendance,
       ...(email ? { email } : {})
-    }, true);
+    }, true, true);
 
-    // First login resets attendance to 0; returning users load their own saved attendance
+    // First login sets attendance to 0; returning users restore their exact saved attendance record
     if (window.AttendanceModule) {
-      if (needsOnboarding && typeof window.AttendanceModule.resetForFirstLogin === 'function') {
+      if (needsOnboarding && typeof window.AttendanceModule.resetForFirstLogin === 'function' && !window.AttendanceModule.hasRecordedClasses()) {
         window.AttendanceModule.resetForFirstLogin(group);
       } else {
-        window.AttendanceModule.detectBatchFromRoll(roll);
-        if (typeof window.AttendanceModule.syncBatchYearFromGroup === 'function') {
-          window.AttendanceModule.syncBatchYearFromGroup(group);
-        }
         window.AttendanceModule.loadState();
         window.AttendanceModule.render();
       }
@@ -939,7 +987,8 @@ const App = {
 
     this._pendingUnlock = null;
 
-    // Trigger elastic wave entrance across the Text Pressure hero logo
+    // Trigger elastic wave entrance across the Text Pressure hero logo + particle assembly
+    this.playHeroEntrance(true);
     setTimeout(() => {
       this.triggerLogoEntrance();
     }, 250);
@@ -988,174 +1037,1014 @@ const App = {
     const field = document.getElementById('hero-dust-field');
     if (!field) return;
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    field.querySelectorAll('.hero-dust').forEach((p) => {
-      const tone = p.dataset.tone;
-      if (isLight) {
-        p.style.background = tone === 'crimson'
-          ? 'rgba(225, 29, 72, 0.55)'
-          : tone === 'teal'
-            ? 'rgba(13, 148, 136, 0.55)'
-            : 'rgba(100, 116, 139, 0.45)';
-      } else {
-        p.style.background = tone === 'crimson'
-          ? 'rgba(225, 29, 72, 0.7)'
-          : 'rgba(255, 255, 255, 0.35)';
-      }
+    const lightColors = [
+      'rgba(66, 133, 244, 0.55)',
+      'rgba(234, 67, 53, 0.52)',
+      'rgba(52, 168, 83, 0.52)'
+    ];
+    const darkColors = [
+      'rgba(66, 133, 244, 0.55)',
+      'rgba(234, 67, 53, 0.55)',
+      'rgba(238, 240, 245, 0.35)'
+    ];
+    field.querySelectorAll('.hero-dust').forEach((p, idx) => {
+      const palette = isLight ? lightColors : darkColors;
+      p.style.background = palette[idx % palette.length];
     });
   },
 
   // ============================================================
-  // GHOST CURSOR SYSTEM — glowing dot + lagging ring + canvas trail
-  // Active on BOTH lock screen and home page
+  // 4-COLOR CONIC SPINNING CURSOR (GDG IIITA STYLE)
   // ============================================================
   initGhostCursor() {
-    // Only on non-touch devices
     if (window.matchMedia('(hover: none)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const container = document.getElementById('custom-cursor-container');
-    const canvas = document.getElementById('cursor-ghost-canvas');
     const ring = document.getElementById('custom-cursor-ring');
-    const dot = document.getElementById('custom-cursor-dot');
-    if (!container || !canvas || !ring || !dot) return;
+    const labelEl = document.getElementById('gdg-cursor-label');
+    if (!container || !ring) return;
 
     document.body.classList.add('custom-cursor-enabled');
 
-    const ctx = canvas.getContext('2d');
-    let W = window.innerWidth, H = window.innerHeight;
-
-    const resize = () => {
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = W;
-      canvas.height = H;
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    // ---- Trail particles ----
-    const MAX_TRAIL = 30;
-    const trail = [];
-
-    // ---- Cursor state ----
-    let mouseX = W / 2, mouseY = H / 2;
-    let ringX = mouseX, ringY = mouseY;
-    let isHovering = false;
-    let isTextHovering = false;
-    let isClicking = false;
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let curX = mouseX;
+    let curY = mouseY;
     let cursorVisible = false;
 
-    // Show cursor once mouse moves
+    const HOVER_SELECTORS = 'a, button, [role="button"], [data-cursor], .nav-item, .header-action-btn, .bar-icon-btn, .gdg-wing-card, .hero-scroll-trigger, .mobile-nav-btn, label[for], select';
+    const TEXT_SELECTORS = 'input:not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable]';
+
+    const updateCursorTarget = (el) => {
+      if (!el || typeof el.closest !== 'function') return;
+      const textTarget = el.closest(TEXT_SELECTORS);
+      if (textTarget) {
+        ring.classList.add('cursor-text-hover');
+        ring.classList.remove('cursor-hover', 'cursor-label');
+        if (labelEl) labelEl.textContent = '';
+        return;
+      }
+      const interactive = el.closest(HOVER_SELECTORS);
+      if (interactive) {
+        const customLabel = interactive.dataset?.cursorLabel || '';
+        if (customLabel && labelEl) {
+          labelEl.textContent = customLabel;
+          ring.classList.add('cursor-label');
+          ring.classList.remove('cursor-hover', 'cursor-text-hover');
+        } else {
+          if (labelEl) labelEl.textContent = '';
+          ring.classList.add('cursor-hover');
+          ring.classList.remove('cursor-label', 'cursor-text-hover');
+        }
+      } else {
+        if (labelEl) labelEl.textContent = '';
+        ring.classList.remove('cursor-hover', 'cursor-label', 'cursor-text-hover');
+      }
+    };
+
     window.addEventListener('mousemove', (e) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
-
       if (!cursorVisible) {
         cursorVisible = true;
+        curX = mouseX;
+        curY = mouseY;
         container.classList.add('cursor-active');
       }
-
-      // Spawn trail particle
-      trail.push({
-        x: mouseX,
-        y: mouseY,
-        alpha: 0.75,
-        radius: Math.random() * 2.8 + 1.2,
-        color: Math.random() > 0.55 ? '225,29,72' : '245,158,11'
-      });
-      if (trail.length > MAX_TRAIL) trail.shift();
-
-      // Position dot instantly
-      dot.style.left = mouseX + 'px';
-      dot.style.top = mouseY + 'px';
+      updateCursorTarget(e.target);
     }, { passive: true });
 
-    // Hover detection
-    const HOVER_SELECTORS = 'a, button, [role="button"], .nav-item, .header-action-btn, .bar-icon-btn, .hero-scroll-indicator, .hero-actions-row button, .lock-card .btn-unlock-portal, .lock-card .btn-quick-demo, .tab-view, .mobile-nav-btn, label[for]';
-    const TEXT_SELECTORS = 'input, textarea, [contenteditable]';
-
-    document.addEventListener('mouseover', (e) => {
-      const target = e.target.closest(HOVER_SELECTORS);
-      const textTarget = e.target.closest(TEXT_SELECTORS);
-      if (textTarget) {
-        isTextHovering = true;
-        isHovering = false;
-        ring.classList.add('cursor-text-hover');
-        ring.classList.remove('cursor-hover');
-        dot.classList.remove('cursor-hover');
-      } else if (target) {
-        isHovering = true;
-        isTextHovering = false;
-        ring.classList.add('cursor-hover');
-        ring.classList.remove('cursor-text-hover');
-        dot.classList.add('cursor-hover');
-      }
-    });
-
-    document.addEventListener('mouseout', (e) => {
-      const target = e.target.closest(HOVER_SELECTORS + ', ' + TEXT_SELECTORS);
-      if (!e.relatedTarget || !e.relatedTarget.closest(HOVER_SELECTORS + ', ' + TEXT_SELECTORS)) {
-        isHovering = false;
-        isTextHovering = false;
-        ring.classList.remove('cursor-hover', 'cursor-text-hover');
-        dot.classList.remove('cursor-hover');
-      }
-    });
-
-    // Click pulse
     document.addEventListener('mousedown', () => {
-      isClicking = true;
       ring.classList.add('cursor-click');
     });
     document.addEventListener('mouseup', () => {
-      isClicking = false;
       ring.classList.remove('cursor-click');
     });
-
-    // Hide cursor when leaving window
     document.addEventListener('mouseleave', () => {
       container.classList.remove('cursor-active');
       cursorVisible = false;
     });
-    document.addEventListener('mouseenter', () => {
-      if (mouseX !== W / 2 || mouseY !== H / 2) {
-        container.classList.add('cursor-active');
-        cursorVisible = true;
+
+    const loop = () => {
+      curX += (mouseX - curX) * 0.32;
+      curY += (mouseY - curY) * 0.32;
+      ring.style.left = `${curX}px`;
+      ring.style.top = `${curY}px`;
+      if (labelEl) {
+        labelEl.style.left = `${curX}px`;
+        labelEl.style.top = `${curY}px`;
       }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  },
+
+  initHeroWordRotator() {
+    const el = document.getElementById('hero-rotating-word');
+    if (!el) return;
+    const phrases = [
+      { word: 'attendance', color: 'var(--g-blue)' },
+      { word: 'cab pools', color: 'var(--g-green)' },
+      { word: 'mess menus', color: 'var(--g-red)' },
+      { word: 'past papers', color: 'var(--g-yellow-ink)' },
+      { word: 'timetables', color: 'var(--g-green)' },
+      { word: 'campus life', color: 'var(--g-red)' }
+    ];
+    let idx = 0;
+    if (this._wordRotateTimer) clearInterval(this._wordRotateTimer);
+    this._wordRotateTimer = setInterval(() => {
+      const parent = el.parentElement;
+      if (parent) {
+        const ghost = el.cloneNode(true);
+        ghost.removeAttribute('id');
+        ghost.setAttribute('aria-hidden', 'true');
+        parent.appendChild(ghost);
+        void ghost.offsetWidth;
+        ghost.classList.add('is-exiting');
+        setTimeout(() => ghost.remove(), 580);
+      }
+      idx = (idx + 1) % phrases.length;
+      const next = phrases[idx];
+      el.textContent = next.word;
+      el.style.color = next.color;
+      el.classList.remove('is-exiting');
+      el.classList.add('is-entering');
+      void el.offsetWidth;
+      el.classList.remove('is-entering');
+    }, 2800);
+  },
+
+  initParticleMarkStage() {
+    const canvas = document.getElementById('gdg-particle-canvas');
+    if (!canvas) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = canvas.getContext('2d');
+    const COLORS = ['#EA4335', '#4285F4', '#34A853', '#FBBC04'];
+    const WAVE_COLORS = ['#4285F4', '#EA4335', '#FBBC04', '#34A853'];
+
+    // Exact GDG IIITA 4-capsule <> geometry coordinates
+    const CAPSULES = [
+      { x1: -2.2, y1: 0, x2: -1.02, y2: 1.18, color: COLORS[0] },   // Red top-left
+      { x1: -2.2, y1: 0, x2: -1.02, y2: -1.18, color: COLORS[1] },  // Blue bottom-left
+      { x1: 1.02, y1: 1.18, x2: 2.2, y2: 0, color: COLORS[2] },     // Green top-right
+      { x1: 2.2, y1: 0, x2: 1.02, y2: -1.18, color: COLORS[3] }     // Yellow bottom-right
+    ];
+
+    // Deterministic PRNG for consistent crisp particle layouts
+    let seed = 42854;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    const sampleIconPixels = (drawFn) => {
+      const size = 400;
+      const off = document.createElement('canvas');
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext('2d', { willReadFrequently: true });
+      octx.fillStyle = '#fff';
+      octx.strokeStyle = '#fff';
+      octx.lineCap = 'round';
+      octx.lineJoin = 'round';
+      drawFn(octx);
+      const data = octx.getImageData(0, 0, size, size).data;
+      const pts = [];
+      for (let y = 0; y < size; y += 3) {
+        for (let x = 0; x < size; x += 3) {
+          if (data[(y * size + x) * 4 + 3] > 128) pts.push([x, y]);
+        }
+      }
+      return pts;
+    };
+
+    const iconDrawers = [
+      // 0: Open Book
+      (c) => {
+        c.lineWidth = 14;
+        for (const s of [-1, 1]) {
+          c.beginPath();
+          c.moveTo(200, 120);
+          c.lineTo(200 + s * 124, 108);
+          c.lineTo(200 + s * 124, 306);
+          c.lineTo(200, 318);
+          c.stroke();
+          for (let r = 0; r < 3; r++) {
+            const yy = 162 + r * 42;
+            c.beginPath();
+            c.moveTo(200 + s * 32, yy);
+            c.lineTo(200 + s * (r === 2 ? 78 : 98), yy - 4);
+            c.stroke();
+          }
+        }
+        c.beginPath(); c.moveTo(200, 120); c.lineTo(200, 318); c.stroke();
+      },
+      // 1: Git Branch
+      (c) => {
+        c.lineWidth = 18;
+        c.beginPath(); c.moveTo(140, 95); c.lineTo(140, 305); c.stroke();
+        c.beginPath(); c.moveTo(140, 255); c.bezierCurveTo(140, 175, 270, 215, 270, 130); c.stroke();
+        c.lineWidth = 20;
+        for (const [cx, cy] of [[140, 90], [140, 315], [270, 112]]) {
+          c.beginPath(); c.arc(cx, cy, 32, 0, Math.PI * 2); c.stroke();
+        }
+      },
+      // 2: Trophy
+      (c) => {
+        c.beginPath();
+        c.moveTo(118, 80); c.lineTo(282, 80); c.lineTo(274, 175);
+        c.quadraticCurveTo(262, 245, 200, 250);
+        c.quadraticCurveTo(138, 245, 126, 175);
+        c.closePath(); c.fill();
+        c.lineWidth = 18;
+        for (const s of [-1, 1]) {
+          c.beginPath();
+          c.arc(200 + 92 * s, 135, 38, s < 0 ? 0.5 * Math.PI : -0.5 * Math.PI, s < 0 ? 1.5 * Math.PI : 0.5 * Math.PI);
+          c.stroke();
+        }
+        c.fillRect(186, 248, 28, 48);
+        c.beginPath(); c.roundRect(128, 292, 144, 36, 10); c.fill();
+      },
+      // 3: Bezier Pen & Control Handles
+      (c) => {
+        c.lineWidth = 22;
+        c.beginPath(); c.moveTo(60, 310); c.bezierCurveTo(90, 120, 220, 330, 340, 90); c.stroke();
+        c.lineWidth = 8;
+        c.beginPath(); c.moveTo(60, 310); c.lineTo(110, 150); c.moveTo(340, 90); c.lineTo(250, 250); c.stroke();
+        for (const [cx, cy] of [[60, 310], [340, 90]]) c.fillRect(cx - 20, cy - 20, 40, 40);
+        for (const [cx, cy] of [[110, 150], [250, 250]]) {
+          c.beginPath(); c.arc(cx, cy, 18, 0, Math.PI * 2); c.fill();
+        }
+      },
+      // 4: Rocket
+      (c) => {
+        c.beginPath();
+        c.moveTo(200, 40);
+        c.bezierCurveTo(265, 95, 268, 215, 248, 285);
+        c.lineTo(152, 285);
+        c.bezierCurveTo(132, 215, 135, 95, 200, 40);
+        c.closePath(); c.fill();
+        for (const s of [-1, 1]) {
+          c.beginPath(); c.moveTo(200 + 52 * s, 215); c.lineTo(200 + 105 * s, 300); c.lineTo(200 + 45 * s, 285); c.closePath(); c.fill();
+        }
+        c.globalCompositeOperation = 'destination-out';
+        c.beginPath(); c.arc(200, 150, 26, 0, Math.PI * 2); c.fill();
+        c.globalCompositeOperation = 'source-over';
+        c.beginPath(); c.moveTo(170, 300); c.quadraticCurveTo(200, 400, 230, 300); c.closePath(); c.fill();
+      }
+    ];
+
+    const sampleTextPixels = (text1, text2) => {
+      const w = 720, h = 260;
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const octx = off.getContext('2d', { willReadFrequently: true });
+      octx.fillStyle = '#fff';
+      octx.font = `700 108px ${getComputedStyle(document.body).fontFamily || 'sans-serif'}`;
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillText(text1, w / 2, 74);
+      octx.fillText(text2, w / 2, 184);
+      const data = octx.getImageData(0, 0, w, h).data;
+      const pts = [];
+      for (let y = 0; y < h; y += 3) {
+        for (let x = 0; x < w; x += 3) {
+          if (data[(y * w + x) * 4 + 3] > 128) {
+            pts.push([(x - w / 2) / 145, (y - h / 2) / 145]);
+          }
+        }
+      }
+      return pts;
+    };
+
+    const iconClouds = iconDrawers.map(sampleIconPixels);
+    const helloCloud = sampleTextPixels('hello,', 'pulse');
+    const TOTAL = window.innerWidth >= 1024 ? 2600 : 1050;
+    const DUST_RATIO = 0.17;
+
+    const hexToRgb = (hex) => {
+      const v = parseInt(hex.slice(1), 16);
+      return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+    };
+    const COLOR_RGB = COLORS.map(hexToRgb);
+    const WAVE_RGB = WAVE_COLORS.map(hexToRgb);
+    const ICON_TINT_RGB = ['#4285F4', '#34A853', '#EA4335', '#FBBC04', '#4285F4'].map(hexToRgb);
+
+    // Pre-rendered radial glow sprites matching GDG IIITA soft bokeh shader (pow(smoothstep(0.5,0,d),1.7))
+    const makeGlowSprite = (r, g, b) => {
+      const s = 32;
+      const off = document.createElement('canvas');
+      off.width = s;
+      off.height = s;
+      const octx = off.getContext('2d');
+      const half = s / 2;
+      const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0, `rgba(${r},${g},${b},1)`);
+      grad.addColorStop(0.26, `rgba(${r},${g},${b},0.72)`);
+      grad.addColorStop(0.55, `rgba(${r},${g},${b},0.22)`);
+      grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      octx.fillStyle = grad;
+      octx.fillRect(0, 0, s, s);
+      return off;
+    };
+
+    const CAPSULE_SPRITES = COLOR_RGB.map(([r, g, b]) => makeGlowSprite(r, g, b));
+    const WAVE_SPRITES = WAVE_RGB.map(([r, g, b]) => makeGlowSprite(r, g, b));
+    const ICON_SPRITES = ICON_TINT_RGB.map(([r, g, b]) => makeGlowSprite(r, g, b));
+    const DUST_SPRITE_DARK = makeGlowSprite(210, 222, 245);
+    const DUST_SPRITE_LIGHT = makeGlowSprite(82, 87, 102);
+
+    const particles = [];
+    for (let i = 0; i < TOTAL; i++) {
+      const isDust = rand() < DUST_RATIO;
+      const cap = CAPSULES[i % 4];
+      const capIdx = i % 4;
+      const t = rand();
+      const angle = rand() * Math.PI * 2;
+      const rad = Math.sqrt(rand()) * 0.42;
+      const segDx = cap.x2 - cap.x1;
+      const segDy = cap.y2 - cap.y1;
+      const len = Math.hypot(segDx, segDy);
+      const nx = -segDy / len;
+      const ny = segDx / len;
+      const tangentJitter = (rand() - 0.5) * 0.12;
+      const lx = isDust
+        ? (rand() - 0.5) * 9.5
+        : cap.x1 + segDx * t + nx * Math.cos(angle) * rad + (segDx / len) * tangentJitter;
+      const ly = isDust
+        ? (rand() - 0.5) * 6.5
+        : -(cap.y1 + segDy * t + ny * Math.sin(angle) * rad + (segDy / len) * tangentJitter);
+      const lz = (rand() - 0.5) * (isDust ? 1.8 : 0.45);
+
+      const icons = iconClouds.map((pts) => {
+        const pick = pts[Math.floor(rand() * pts.length)] || [200, 200];
+        return {
+          x: ((pick[0] - 200) / 130) + (rand() - 0.5) * 0.04,
+          y: ((pick[1] - 200) / 130) + (rand() - 0.5) * 0.04
+        };
+      });
+
+      const hPick = helloCloud.length ? helloCloud[Math.floor(rand() * helloCloud.length)] : [0, 0];
+      const sTheta = rand() * Math.PI * 2;
+      const sPhi = Math.acos(2 * rand() - 1);
+      const sRad = 6 + rand() * 5;
+
+      const wFrac = i / TOTAL;
+      const wIdx = Math.min(3, Math.floor(wFrac * 4));
+      particles.push({
+        isDust,
+        capIdx,
+        wIdx,
+        colorRgb: COLOR_RGB[capIdx],
+        waveRgb: WAVE_RGB[wIdx],
+        lx,
+        ly,
+        lz,
+        sx0: Math.sin(sPhi) * Math.cos(sTheta) * sRad,
+        sy0: Math.sin(sPhi) * Math.sin(sTheta) * sRad,
+        icons,
+        hx: hPick[0],
+        hy: hPick[1],
+        wx: (wFrac - 0.5) * 2.2,
+        wy: (rand() - 0.5) * 0.36,
+        wz: (rand() - 0.5) * 0.6,
+        randVal: rand(),
+        phase: rand() * Math.PI * 2,
+        size: isDust ? (1.9 + rand() * 1.6) : (2.6 + rand() * 2.4),
+        ox: 0,
+        oy: 0
+      });
+    }
+
+    const state = {
+      mode: 'logo',
+      morph: 0,
+      targetMorph: 0,
+      opacity: 1,
+      targetOpacity: 1,
+      icon: 0,
+      targetIcon: 0,
+      launch: 0,
+      targetLaunch: 0,
+      intro: localStorage.getItem('thapar_is_authenticated') === 'true' ? 0.15 : 1,
+      eggTimer: -1,
+      eggForm: 0,
+      eggBurst: 0,
+      pointerX: 0,
+      pointerY: 0,
+      mouseScreenX: -9999,
+      mouseScreenY: -9999,
+      pointerActive: false,
+      mouseStrength: 0
+    };
+    this._gdgSceneState = state;
+
+    let W = 0, H = 0, dpr = 1;
+    const resize = () => {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    window.addEventListener('pointermove', (e) => {
+      state.mouseScreenX = e.clientX;
+      state.mouseScreenY = e.clientY;
+      state.pointerX = (e.clientX / Math.max(1, W)) * 2 - 1;
+      state.pointerY = -(e.clientY / Math.max(1, H)) * 2 + 1;
+      state.pointerActive = e.pointerType !== 'touch';
+    }, { passive: true });
+
+    document.addEventListener('pointerleave', () => {
+      state.pointerActive = false;
+      state.mouseScreenX = -9999;
+      state.mouseScreenY = -9999;
     });
 
-    // ---- RAF loop: ring lerp + canvas trail ----
-    const LERP = 0.115;
-    const animate = () => {
-      // Lerp ring position (magnetic lag)
-      ringX += (mouseX - ringX) * LERP;
-      ringY += (mouseY - ringY) * LERP;
-      ring.style.left = ringX + 'px';
-      ring.style.top = ringY + 'px';
-
-      // Draw trail on canvas
-      ctx.clearRect(0, 0, W, H);
-      for (let i = 0; i < trail.length; i++) {
-        const p = trail[i];
-        p.alpha -= 0.03;
-        p.radius *= 0.96;
-        if (p.alpha <= 0) continue;
-
-        ctx.beginPath();
-        const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 3);
-        grd.addColorStop(0, `rgba(${p.color}, ${p.alpha})`);
-        grd.addColorStop(1, `rgba(${p.color}, 0)`);
-        ctx.arc(p.x, p.y, p.radius * 3, 0, Math.PI * 2);
-        ctx.fillStyle = grd;
-        ctx.fill();
+    const scanSceneMode = () => {
+      const midY = (window.innerHeight || 900) * 0.5;
+      let matched = 'off';
+      document.querySelectorAll('[data-scene]').forEach((sec) => {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= midY && rect.bottom >= midY) {
+          matched = sec.dataset.scene || 'off';
+        }
+      });
+      state.mode = matched;
+      if (matched === 'logo') {
+        state.targetMorph = 0;
+        state.targetOpacity = 1;
+      } else if (matched === 'icons') {
+        state.targetMorph = 1;
+        state.targetOpacity = W >= 1024 ? 0.94 : 0.42;
+      } else if (matched === 'wave') {
+        state.targetMorph = 2;
+        state.targetOpacity = W >= 1024 ? 0.85 : 0.45;
+      } else {
+        state.targetOpacity = 0;
       }
-      // Remove fully faded particles
-      for (let i = trail.length - 1; i >= 0; i--) {
-        if (trail[i].alpha <= 0) trail.splice(i, 1);
+      if (state.targetOpacity > 0.01 && !rafRunning) {
+        rafRunning = true;
+        lastTime = performance.now();
+        requestAnimationFrame(loop);
       }
-
-      requestAnimationFrame(animate);
     };
-    animate();
+
+    let rafRunning = true;
+    let lastTime = performance.now();
+    const kickLoop = () => {
+      if (!rafRunning) {
+        rafRunning = true;
+        lastTime = performance.now();
+        requestAnimationFrame(loop);
+      }
+    };
+    this._kickParticleLoop = kickLoop;
+    window.addEventListener('scroll', scanSceneMode, { passive: true });
+    scanSceneMode();
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp01((x - e0) / (e1 - e0));
+      return t * t * (3 - 2 * t);
+    };
+
+    const loop = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
+      lastTime = now;
+      const t = now * 0.001;
+
+      const kMorph = 1 - Math.exp(-3.2 * dt);
+      const kFade = 1 - Math.exp(-5.0 * dt);
+      state.morph += (state.targetMorph - state.morph) * kMorph;
+      state.opacity += (state.targetOpacity - state.opacity) * kFade;
+      state.icon += (state.targetIcon - state.icon) * (1 - Math.exp(-3.4 * dt));
+      state.launch += (state.targetLaunch - state.launch) * (1 - Math.exp(-5.0 * dt));
+      if (state.intro < 1) {
+        state.intro = Math.min(1, state.intro + dt / 2.0);
+      }
+
+      if (state.eggTimer >= 0) {
+        state.eggTimer += dt;
+        const et = state.eggTimer;
+        state.eggForm = smoothstep(0.35, 1.3, et) * (1 - smoothstep(4.4, 5.6, et));
+        state.eggBurst = Math.sin(Math.min(1, et / 0.75) * Math.PI) * (1 - state.eggForm);
+        state.opacity = Math.max(state.opacity, Math.min(1, et * 3) * (1 - smoothstep(5.0, 5.9, et)));
+        if (et > 5.9) {
+          state.eggTimer = -1;
+          state.eggForm = 0;
+          state.eggBurst = 0;
+        }
+      }
+
+      const targetMouse = state.pointerActive ? 1 : 0;
+      state.mouseStrength += (targetMouse - state.mouseStrength) * (1 - Math.exp(-7 * dt));
+
+      ctx.clearRect(0, 0, W, H);
+
+      if (state.opacity <= 0.01 && state.targetOpacity <= 0.01 && state.eggTimer < 0) {
+        rafRunning = false;
+        return;
+      }
+
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const desktop = W >= 1024;
+
+      const m1 = clamp01(state.morph);
+      const m2 = clamp01(state.morph - 1);
+
+      const logoX = (desktop ? W * 0.74 : W * 0.5) + state.pointerX * (desktop ? 22 : 8) * (1 - m1);
+      const logoY = (desktop ? H * 0.40 : Math.min(H * 0.25, 195)) - state.pointerY * (desktop ? 14 : 6) * (1 - m1);
+      const logoScale = desktop ? Math.min(W * 0.088, H * 0.145) : Math.min(W * 0.105, 52);
+
+      const iconX = desktop ? W * 0.75 : W * 0.5;
+      const iconY = desktop ? H * 0.50 : H * 0.34;
+      const iconScale = desktop ? Math.min(W * 0.125, H * 0.175) : Math.min(W * 0.19, 95);
+
+      const waveX = W * 0.5;
+      const waveY = H * 0.58;
+      const waveScaleX = W * 0.52;
+      const waveScaleY = Math.min(H * 0.25, 165);
+
+      let cx = (logoX * (1 - m1) + iconX * m1) * (1 - m2) + waveX * m2;
+      let cy = (logoY * (1 - m1) + iconY * m1) * (1 - m2) + waveY * m2;
+      if (state.eggTimer >= 0) {
+        cx = cx * (1 - state.eggForm) + (W * 0.5) * state.eggForm;
+        cy = cy * (1 - state.eggForm) + (H * 0.48) * state.eggForm;
+      }
+
+      const yaw = state.pointerX * 0.36 * (1 - 0.5 * m2) + (m1 * (1 - m2) * Math.sin(t * 0.55) * 0.25);
+      const pitch = -state.pointerY * 0.22 * (1 - 0.5 * m2);
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
+
+      // Compute active Manifesto icon color tint
+      const iFloor = Math.min(3, Math.floor(state.icon));
+      const tintSprite = ICON_SPRITES[iFloor];
+      const tintAmt = m1 * (1 - m2) * (1 - smoothstep(3.0, 4.0, state.icon)) * (1 - state.eggForm);
+
+      ctx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const stagger = p.randVal * 0.32;
+        const pM1 = smoothstep(0, 1, (state.morph - stagger) / 0.68);
+        const pM2 = smoothstep(0, 1, (state.morph - 1 - stagger) / 0.68);
+
+        // Logo world pos
+        const lx = p.lx * logoScale;
+        const ly = p.ly * logoScale;
+
+        // Icons morph (0 -> 4) + Rocket launch lift-off
+        const s2 = p.randVal * 0.35;
+        const it1 = smoothstep(0, 1, (state.icon - 0 - s2) / 0.65);
+        const it2 = smoothstep(0, 1, (state.icon - 1 - s2) / 0.65);
+        const it3 = smoothstep(0, 1, (state.icon - 2 - s2) / 0.65);
+        const it4 = smoothstep(0, 1, (state.icon - 3 - s2) / 0.65);
+        const i0 = p.icons[0], i1 = p.icons[1], i2 = p.icons[2], i3 = p.icons[3], i4 = p.icons[4];
+        const ixNorm = (((i0.x * (1 - it1) + i1.x * it1) * (1 - it2) + i2.x * it2) * (1 - it3) + i3.x * it3) * (1 - it4) + i4.x * it4;
+        const iyNorm = (((i0.y * (1 - it1) + i1.y * it1) * (1 - it2) + i2.y * it2) * (1 - it3) + i3.y * it3) * (1 - it4) + i4.y * it4;
+        const lift = p.isDust ? 0 : (state.launch * state.launch * 420 * it4);
+        const ix = p.isDust ? (p.lx * logoScale * 0.9) : (ixNorm * iconScale + lift * (p.randVal - 0.5) * 0.16);
+        const iy = p.isDust ? (p.ly * logoScale * 0.9) : (iyNorm * iconScale - lift * (1 + p.randVal * 0.25));
+
+        // Wave pos
+        const wx = p.isDust ? (p.lx * logoScale * 1.1) : (p.wx * waveScaleX);
+        const wy = p.isDust
+          ? (p.ly * logoScale * 0.7)
+          : ((Math.sin(p.wx * 3.1 + t * 0.9) * 0.38 + Math.cos(p.wz * 2.2 + t * 0.75) * 0.25 + p.wy) * waveScaleY);
+
+        let rx = (lx * (1 - pM1) + ix * pM1) * (1 - pM2) + wx * pM2;
+        let ry = (ly * (1 - pM1) + iy * pM1) * (1 - pM2) + wy * pM2;
+        const rz = p.lz * 48;
+
+        // Easter egg target text morph
+        if (state.eggForm > 0.01 && !p.isDust) {
+          const ef = smoothstep(0, 1, clamp01(state.eggForm * 1.4 - p.randVal * 0.4));
+          const eggScale = desktop ? Math.min(W * 0.16, 175) : Math.min(W * 0.22, 95);
+          rx = rx * (1 - ef) + (p.hx * eggScale) * ef;
+          ry = ry * (1 - ef) + (p.hy * eggScale) * ef;
+        }
+
+        // Intro sphere-to-logo ease out
+        const itIntro = clamp01(state.intro * 1.7 - p.randVal * 0.7);
+        const easeIntro = 1 - Math.pow(1 - itIntro, 4);
+        if (easeIntro < 0.999) {
+          const sxStart = p.sx0 * logoScale * 0.95;
+          const syStart = p.sy0 * logoScale * 0.95;
+          rx = sxStart + (rx - sxStart) * easeIntro;
+          ry = syStart + (ry - syStart) * easeIntro;
+        }
+
+        const rx1 = rx * cosY - rz * sinY;
+        const rz1 = rx * sinY + rz * cosY;
+        const ry1 = ry * cosX - rz1 * sinX;
+
+        const driftAmp = p.isDust ? 12 : 2.8;
+        let sx = cx + rx1 + Math.sin(t * 0.85 + p.phase) * driftAmp;
+        let sy = cy + ry1 + Math.cos(t * 0.72 + p.phase) * driftAmp;
+
+        if (state.eggBurst > 0.01 && !p.isDust) {
+          const bDist = state.eggBurst * (140 + p.randVal * 260);
+          sx += Math.cos(p.phase) * bDist;
+          sy += Math.sin(p.phase) * bDist;
+        }
+
+        let glowBoost = 0;
+        if (state.mouseStrength > 0.01) {
+          const dx = sx - state.mouseScreenX;
+          const dy = sy - state.mouseScreenY;
+          const dist = Math.hypot(dx, dy);
+          const repR = 132;
+          if (dist < repR && dist > 0.5) {
+            const f = smoothstep(repR, 0, dist) * state.mouseStrength * (p.isDust ? 0.45 : 1.0);
+            const push = f * (54 + p.randVal * 24);
+            sx += (dx / dist) * push + (-dy / dist) * f * 14 * (p.randVal - 0.5);
+            sy += (dy / dist) * push + (dx / dist) * f * 14 * (p.randVal - 0.5);
+            glowBoost = f * 0.55;
+          }
+        }
+
+        let sprite = CAPSULE_SPRITES[p.capIdx];
+        if (p.isDust) {
+          sprite = isLight ? DUST_SPRITE_LIGHT : DUST_SPRITE_DARK;
+        } else if (pM2 > 0.45) {
+          sprite = WAVE_SPRITES[p.wIdx];
+        } else if (tintAmt > 0.45) {
+          sprite = tintSprite;
+        }
+
+        const twinkle = p.isDust ? (0.65 + 0.35 * Math.sin(t * 2.0 + p.randVal * 40.0)) : 1;
+        const baseAlpha = p.isDust ? (isLight ? 0.34 : 0.38) * twinkle : (isLight ? 0.85 : 0.72);
+        const waveFade = pM2 > 0.25 && !p.isDust
+          ? 0.44 + 0.56 * smoothstep(W * 0.08, W * 0.34, Math.abs(sx - cx))
+          : 1;
+        const alpha = clamp01((baseAlpha * waveFade + glowBoost) * state.opacity * smoothstep(0, 0.25, itIntro));
+        if (alpha <= 0.015) continue;
+        const drawSize = (p.size + glowBoost * 3.8) * 2;
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(sprite, sx - drawSize * 0.5, sy - drawSize * 0.5, drawSize, drawSize);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    };
+
+    requestAnimationFrame(loop);
+  },
+
+  triggerParticleIntro() {
+    if (this._gdgSceneState) {
+      this._gdgSceneState.intro = 0;
+      if (this._kickParticleLoop) this._kickParticleLoop();
+    }
+  },
+
+  playHeroEntrance(replayParticles = false) {
+    const hero = document.getElementById('hero-showcase-container');
+    if (!hero) return;
+    if (replayParticles) this.triggerParticleIntro();
+    hero.classList.add('hero-anim-init');
+    hero.classList.remove('hero-entered');
+    void hero.offsetWidth;
+    requestAnimationFrame(() => {
+      hero.classList.add('hero-entered');
+    });
+  },
+
+  initWaveParticles() {
+    // Unified into global #gdg-particle-canvas scene engine
+  },
+
+  initManifestoScene() {
+    const section = document.getElementById('campus-manifesto');
+    const textEl = document.getElementById('gdg-manifesto-text');
+    if (!section || !textEl) return;
+
+    const words = Array.from(textEl.querySelectorAll('.m-word'));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      words.forEach(w => w.classList.add('is-lit'));
+      return;
+    }
+
+    const updateWords = () => {
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 860;
+      const isSticky = window.innerWidth >= 1024;
+      let progress = 0;
+      let launch = 0;
+      if (isSticky && rect.height > vh * 1.2) {
+        const travel = Math.max(1, rect.height - vh);
+        const raw = -rect.top / travel;
+        // Start with opening sentence softly lit on entry, reveal full manifesto by 72% travel, rocket launch 75%..100%
+        progress = Math.max(0.26, Math.min(1, 0.26 + Math.max(0, raw) * 1.02));
+        launch = Math.max(0, Math.min(1, (raw - 0.72) / 0.28));
+      } else {
+        progress = Math.max(0.28, Math.min(1, (vh * 0.9 - rect.top) / (vh * 0.45 + rect.height * 0.22)));
+      }
+      const litCount = Math.round(progress * words.length);
+      let activeIcon = 0;
+      words.forEach((w, idx) => {
+        const lit = idx < litCount;
+        w.classList.toggle('is-lit', lit);
+        if (lit && w.dataset.icon !== undefined) {
+          activeIcon = parseInt(w.dataset.icon, 10) || 0;
+        }
+      });
+      if (this._gdgSceneState && this._gdgSceneState.mode === 'icons') {
+        this._gdgSceneState.targetIcon = activeIcon;
+        this._gdgSceneState.targetLaunch = launch;
+      }
+    };
+
+    updateWords();
+    window.addEventListener('scroll', updateWords, { passive: true });
+
+    words.forEach((w) => {
+      if (w.dataset.icon === undefined) return;
+      w.addEventListener('mouseenter', () => {
+        if (this._gdgSceneState) {
+          this._gdgSceneState.targetIcon = parseInt(w.dataset.icon, 10) || 0;
+        }
+      });
+    });
+
+    let autoIcon = 0;
+    setInterval(() => {
+      if (!this._gdgSceneState || this._gdgSceneState.mode !== 'icons') return;
+      if (window.scrollY > (section.offsetTop + 60)) return;
+      autoIcon = (autoIcon + 1) % 5;
+      this._gdgSceneState.targetIcon = autoIcon;
+    }, 3200);
+  },
+
+  initMagneticButtons() {
+    if (window.matchMedia('(hover: none)').matches) return;
+    document.querySelectorAll('.gdg-cta-primary, #hero-allotment-btn').forEach((btn) => {
+      if (btn.dataset.magBound) return;
+      btn.dataset.magBound = '1';
+      btn.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = btn.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) * 0.3;
+        const dy = (e.clientY - (r.top + r.height / 2)) * 0.3;
+        btn.style.transition = 'transform 0.14s cubic-bezier(0.22, 1, 0.36, 1)';
+        btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1.02)`;
+      });
+      btn.addEventListener('pointerleave', () => {
+        btn.style.transition = 'transform 0.45s cubic-bezier(0.22, 1.3, 0.36, 1)';
+        btn.style.transform = '';
+      });
+    });
+  },
+
+  initSplitReveal() {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const titles = document.querySelectorAll('.gdg-section-title, .gdg-wave-title');
+    if (!titles.length) return;
+
+    const wrapTextNodes = (node, stateObj, inGrad = false) => {
+      const hasGrad = inGrad || (node.classList && node.classList.contains('text-gradient-google'));
+      if (node.classList && node.classList.contains('text-gradient-google')) {
+        node.classList.remove('text-gradient-google');
+      }
+      const children = Array.from(node.childNodes);
+      children.forEach((child) => {
+        if (child.nodeType === Node.TEXT_NODE) {
+          const text = child.textContent;
+          if (!text || !text.trim()) return;
+          const frag = document.createDocumentFragment();
+          const parts = text.split(/(\s+)/);
+          parts.forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              frag.appendChild(document.createTextNode(part));
+            } else {
+              const mask = document.createElement('span');
+              mask.className = 'tp-split-mask';
+              const inner = document.createElement('span');
+              inner.className = (reduced ? 'tp-split-inner is-revealed' : 'tp-split-inner') + (hasGrad ? ' text-gradient-google' : '');
+              inner.style.transitionDelay = `${(stateObj.idx++ * 0.055).toFixed(3)}s`;
+              if (hasGrad) inner.style.paddingRight = '0.06em';
+              inner.textContent = part;
+              mask.appendChild(inner);
+              frag.appendChild(mask);
+            }
+          });
+          node.replaceChild(frag, child);
+        } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== 'BR') {
+          wrapTextNodes(child, stateObj, hasGrad);
+        }
+      });
+    };
+
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.tp-split-inner').forEach((s) => s.classList.add('is-revealed'));
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    titles.forEach((t) => {
+      if (t.dataset.splitDone) return;
+      t.dataset.splitDone = '1';
+      wrapTextNodes(t, { idx: 0 });
+      if (!reduced) obs.observe(t);
+    });
+  },
+
+  initFooterWordmarkReveal() {
+    const wordmark = document.getElementById('gdg-footer-wordmark');
+    if (!wordmark || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const footer = wordmark.closest('.gdg-footer');
+    const chars = Array.from(wordmark.querySelectorAll('.tp-wm-ch'));
+    if (!footer || !chars.length) return;
+
+    const update = () => {
+      const rect = footer.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const p = Math.max(0, Math.min(1, (vh - rect.top) / Math.max(260, rect.height * 0.72)));
+      wordmark.style.transform = `translate3d(0, ${((1 - p) * 32).toFixed(1)}%, 0)`;
+      chars.forEach((ch, idx) => {
+        const start = idx * 0.08;
+        const cp = Math.max(0, Math.min(1, (p - start) / 0.42));
+        const topInset = ((1 - cp) * 100).toFixed(1);
+        const yOff = ((1 - cp) * 12).toFixed(1);
+        ch.style.clipPath = `inset(${topInset}% 0% 0% 0%)`;
+        ch.style.transform = `translate3d(0, ${yOff}%, 0)`;
+      });
+    };
+
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  },
+
+  initStatsCounters() {
+    const strip = document.querySelector('.gdg-stats-strip');
+    const targets = document.querySelectorAll('.gdg-stat-num[data-count-target]');
+    if (!strip || !targets.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let animated = false;
+    const animateAll = () => {
+      if (animated) return;
+      animated = true;
+      targets.forEach((el) => {
+        const end = parseInt(el.dataset.countTarget, 10);
+        if (isNaN(end)) return;
+        const suffix = el.textContent.trim().endsWith('+') ? '+' : '';
+        const start = performance.now();
+        const dur = 850;
+        const step = (now) => {
+          const p = Math.min(1, (now - start) / dur);
+          const ease = 1 - Math.pow(1 - p, 3);
+          el.textContent = `${Math.round(end * ease)}${suffix}`;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    };
+
+    if (typeof IntersectionObserver === 'undefined') {
+      animateAll();
+      return;
+    }
+
+    const obs = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting) {
+        animateAll();
+        obs.disconnect();
+      }
+    }, { threshold: 0.2 });
+    obs.observe(strip);
+  },
+
+  initCardSpotlightAndTilt() {
+    if (window.matchMedia('(hover: none)').matches) return;
+    document.querySelectorAll('.gdg-wing-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mx', `${x}px`);
+        card.style.setProperty('--my', `${y}px`);
+        const nx = (x / rect.width - 0.5) * 6;
+        const ny = (y / rect.height - 0.5) * -6;
+        card.style.transform = `perspective(900px) rotateX(${ny}deg) rotateY(${nx}deg) translateY(-2px)`;
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = '';
+      });
+    });
+  },
+
+  initMarqueeSkew() {
+    const mask = document.getElementById('gdg-marquee-mask');
+    if (!mask) return;
+    const tracks = Array.from(mask.querySelectorAll('.gdg-marquee-track'));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !tracks.length) return;
+
+    tracks.forEach((tr) => { tr.style.animation = 'none'; });
+
+    let lastY = window.scrollY;
+    let dir = -1; // -1 moves Right -> Left (scrolling down); +1 moves Left -> Right (scrolling up)
+    let boost = 0;
+    let skew = 0;
+    let posX = 0;
+    let lastTime = performance.now();
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      const dy = y - lastY;
+      lastY = y;
+      if (dy > 0.5) dir = -1;
+      else if (dy < -0.5) dir = 1;
+      boost = Math.min(480, boost + Math.abs(dy) * 7.5);
+      skew = Math.max(-5.5, Math.min(5.5, dy * -0.14));
+    }, { passive: true });
+
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
+      lastTime = now;
+      const baseSpeed = 58;
+      const speed = (baseSpeed + boost) * dir;
+      boost *= 0.9;
+      skew *= 0.88;
+
+      const trackWidth = tracks[0].offsetWidth || 1600;
+      posX += speed * dt;
+      while (posX <= -trackWidth) posX += trackWidth;
+      while (posX > 0) posX -= trackWidth;
+
+      mask.style.transform = `translate3d(${posX.toFixed(1)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  },
+
+  triggerTpEasterEgg() {
+    const colors = ['#4285F4', '#EA4335', '#FBBC04', '#34A853'];
+    for (let i = 0; i < 85; i++) {
+      const piece = document.createElement('span');
+      const size = 6 + Math.random() * 8;
+      piece.style.cssText = `
+        position: fixed; top: -24px; left: ${Math.random() * 100}vw;
+        width: ${size}px; height: ${i % 3 === 2 ? size * 0.42 : size}px;
+        background: ${colors[i % 4]}; border-radius: ${i % 3 === 0 ? '50%' : '2px'};
+        pointer-events: none; z-index: 99999;
+        transition: transform ${1.6 + Math.random() * 1.5}s cubic-bezier(.2,.6,.4,1), opacity 1.9s ease;
+      `;
+      document.body.appendChild(piece);
+      requestAnimationFrame(() => {
+        piece.style.transform = `translateY(110vh) rotate(${(Math.random() - 0.5) * 720}deg)`;
+        piece.style.opacity = '0.9';
+      });
+      setTimeout(() => piece.remove(), 3400);
+    }
+    if (this._gdgSceneState) {
+      this._gdgSceneState.eggTimer = 0;
+      if (this._kickParticleLoop) this._kickParticleLoop();
+    }
+    const pill = document.getElementById('tp-easter-pill');
+    if (pill) {
+      pill.classList.add('visible');
+      pill.setAttribute('aria-hidden', 'false');
+      clearTimeout(this._easterPillTimer);
+      this._easterPillTimer = setTimeout(() => {
+        pill.classList.remove('visible');
+        pill.setAttribute('aria-hidden', 'true');
+      }, 5200);
+    }
+  },
+
+  initTpEasterEgg() {
+    const triggerBtn = document.getElementById('tp-easter-trigger');
+    if (triggerBtn) {
+      triggerBtn.addEventListener('click', () => this.triggerTpEasterEgg());
+    }
+    let buffer = '';
+    window.addEventListener('keydown', (e) => {
+      const target = e.target;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
+      buffer = (buffer + e.key.toLowerCase()).slice(-3);
+      if (buffer.endsWith('tp') || buffer === 'gdg') {
+        buffer = '';
+        this.triggerTpEasterEgg();
+      }
+    });
   },
 
   initHeroTextPressure() {
@@ -1168,165 +2057,37 @@ const App = {
 
     const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     let rafId = null;
-    let breatheTimer = null;
-    let isInteracting = false;
-    let touchStartX = 0, touchStartY = 0;
-    let touchStartTime = 0;
 
-    // Direct tracking with zero transition lag during active movement
     const applyPressure = (pointerX, pointerY) => {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
         spans.forEach(span => {
-          span.style.transition = 'none'; // Ensure 0-lag tracking!
+          span.style.transition = 'none';
           const rect = span.getBoundingClientRect();
           const centerX = rect.left + rect.width / 2;
           const centerY = rect.top + rect.height / 2;
           const dist = Math.hypot(pointerX - centerX, pointerY - centerY);
-          const maxDist = isMobile ? Math.min(220, window.innerWidth * 0.45) : 280;
+          const maxDist = isMobile ? 180 : 240;
           const factor = Math.max(0, 1 - dist / maxDist);
 
-          const wght = Math.round(300 + factor * 700);
-          const wdth = Math.round(80 + factor * 71);
-          const scaleMult = isMobile ? 0.22 : 0.16;
-          const scale = (1 + factor * scaleMult).toFixed(3);
-          const liftY = isMobile ? (factor * -5).toFixed(1) : '0';
-
-          span.style.fontVariationSettings = `'wght' ${wght}, 'wdth' ${wdth}`;
-          span.style.transform = `scale(${scale}) translateY(${liftY}px)`;
+          const wght = Math.round(380 + factor * 300);
+          span.style.fontVariationSettings = `'wght' ${wght}, 'wdth' 100, 'opsz' 144`;
         });
       });
     };
 
-    // Smooth return to resting state
-    const resetPressure = (delay = 0) => {
-      setTimeout(() => {
-        if (isInteracting) return;
-        spans.forEach(span => {
-          span.style.transition = 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), font-variation-settings 0.4s ease';
-          span.style.fontVariationSettings = "'wght' 800, 'wdth' 115";
-          span.style.transform = 'scale(1) translateY(0)';
-          setTimeout(() => {
-            if (!isInteracting) span.style.transition = '';
-          }, 450);
-        });
-        scheduleBreathe();
-      }, delay);
-    };
-
-    // Radial ripple wave triggered when a mobile user taps a specific letter
-    const triggerTapRipple = (tapX, tapY) => {
-      let closestIdx = 0;
-      let minDist = Infinity;
-      spans.forEach((span, idx) => {
-        const rect = span.getBoundingClientRect();
-        const dist = Math.abs(tapX - (rect.left + rect.width / 2));
-        if (dist < minDist) {
-          minDist = dist;
-          closestIdx = idx;
-        }
+    const resetPressure = () => {
+      spans.forEach(span => {
+        span.style.transition = 'font-variation-settings 0.4s ease';
+        span.style.fontVariationSettings = "'wght' 380, 'wdth' 100, 'opsz' 144";
       });
-
-      spans.forEach((span, idx) => {
-        const distFromCenter = Math.abs(idx - closestIdx);
-        const delay = distFromCenter * 55;
-        setTimeout(() => {
-          span.style.transition = 'transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), font-variation-settings 0.3s ease';
-          span.style.transform = isMobile ? 'scale(1.22) translateY(-7px)' : 'scale(1.28) translateY(-12px)';
-          span.style.fontVariationSettings = "'wght' 1000, 'wdth' 151";
-
-          setTimeout(() => {
-            span.style.transform = 'scale(1) translateY(0)';
-            span.style.fontVariationSettings = "'wght' 800, 'wdth' 115";
-            setTimeout(() => { span.style.transition = ''; }, 400);
-          }, 300);
-        }, delay);
-      });
-
-      scheduleBreathe(3500);
     };
 
-    // Ambient breathing loop on mobile when idle
-    const runBreatheWave = () => {
-      if (isInteracting) return;
-      spans.forEach((span, i) => {
-        setTimeout(() => {
-          if (isInteracting) return;
-          span.style.transition = 'transform 0.48s ease-in-out, font-variation-settings 0.48s ease-in-out';
-          span.style.fontVariationSettings = "'wght' 950, 'wdth' 140";
-          span.style.transform = isMobile ? 'scale(1.08) translateY(-3px)' : 'scale(1.08)';
-          setTimeout(() => {
-            if (isInteracting) return;
-            span.style.fontVariationSettings = "'wght' 800, 'wdth' 115";
-            span.style.transform = 'scale(1) translateY(0)';
-            setTimeout(() => { span.style.transition = ''; }, 480);
-          }, 380);
-        }, i * 75);
-      });
-      scheduleBreathe(5200);
-    };
-
-    const scheduleBreathe = (delay = 4000) => {
-      if (!isMobile) return;
-      if (breatheTimer) clearTimeout(breatheTimer);
-      breatheTimer = setTimeout(runBreatheWave, delay);
-    };
-
-    // Mouse events (desktop)
-    wrap.addEventListener('mousemove', (e) => {
-      isInteracting = true;
-      applyPressure(e.clientX, e.clientY);
-    });
-    wrap.addEventListener('mouseleave', () => {
-      isInteracting = false;
-      resetPressure(0);
-    });
+    wrap.addEventListener('mousemove', (e) => applyPressure(e.clientX, e.clientY));
+    wrap.addEventListener('mouseleave', resetPressure);
     wrap.addEventListener('click', () => {
       if (!isMobile) this.triggerLogoEntrance();
     });
-
-    // Touch events for mobile
-    wrap.addEventListener('touchstart', (e) => {
-      const t = e.touches[0];
-      if (!t) return;
-      isInteracting = true;
-      if (breatheTimer) clearTimeout(breatheTimer);
-      touchStartX = t.clientX;
-      touchStartY = t.clientY;
-      touchStartTime = performance.now();
-      applyPressure(t.clientX, t.clientY);
-    }, { passive: true });
-
-    wrap.addEventListener('touchmove', (e) => {
-      const t = e.touches[0];
-      if (!t) return;
-      isInteracting = true;
-      applyPressure(t.clientX, t.clientY);
-    }, { passive: true });
-
-    wrap.addEventListener('touchend', (e) => {
-      isInteracting = false;
-      const duration = performance.now() - touchStartTime;
-      const t = e.changedTouches[0];
-      const movedDist = t ? Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY) : 999;
-
-      // If user tapped cleanly (< 280ms and moved < 15px), trigger tactile radial ripple
-      if (duration < 280 && movedDist < 15 && t) {
-        triggerTapRipple(t.clientX, t.clientY);
-      } else {
-        resetPressure(180);
-      }
-    }, { passive: true });
-
-    wrap.addEventListener('touchcancel', () => {
-      isInteracting = false;
-      resetPressure(0);
-    }, { passive: true });
-
-    // Start ambient breathing animation on mobile
-    if (isMobile) {
-      scheduleBreathe(2200);
-    }
   },
 
   triggerLogoEntrance() {
@@ -1334,23 +2095,15 @@ const App = {
     if (!title) return;
     const spans = title.querySelectorAll('span[data-char]');
     if (!spans.length) return;
-    const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
-    // Sequential ripple wave cascade across characters: T-H-A-P-A-R P-U-L-S-E
     spans.forEach((span, i) => {
       setTimeout(() => {
-        span.style.transition = 'transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), font-variation-settings 0.35s ease';
-        span.style.transform = isMobile ? 'scale(1.18) translateY(-6px)' : 'scale(1.28) translateY(-12px)';
-        span.style.fontVariationSettings = "'wght' 1000, 'wdth' 151";
-
+        span.style.transition = 'font-variation-settings 0.22s ease';
+        span.style.fontVariationSettings = "'wght' 680, 'wdth' 100, 'opsz' 144";
         setTimeout(() => {
-          span.style.transform = 'scale(1) translateY(0)';
-          span.style.fontVariationSettings = "'wght' 800, 'wdth' 115";
-          setTimeout(() => {
-            span.style.transition = '';
-          }, 450);
-        }, 360);
-      }, i * 65);
+          span.style.fontVariationSettings = "'wght' 380, 'wdth' 100, 'opsz' 144";
+        }, 180);
+      }, i * 22);
     });
   },
 
@@ -1430,16 +2183,18 @@ const App = {
 
     if (heroGroupBadge) {
       heroGroupBadge.innerText = p.group
-        ? `Allotted Group: ${p.group}`
-        : `Campus ID: ${hasNumericRoll ? p.rollNumber : (p.email || '@thapar.edu')}`;
+        ? `TIET Patiala · Group ${p.group}`
+        : `TIET Patiala · ${hasNumericRoll ? p.rollNumber : (p.email || '@thapar.edu')}`;
     }
 
     const heroTtBtn = document.getElementById('hero-timetable-btn');
     if (heroTtBtn) {
-      heroTtBtn.innerHTML = p.group
-        ? `<span>📅</span> Group ${p.group} Timetable`
-        : `<span>📅</span> Live Timetable`;
+      heroTtBtn.textContent = p.group
+        ? `Group ${p.group} Timetable`
+        : 'Live Timetable';
     }
+
+    this.initHeroSubline();
 
     const heroAllotBtn = document.getElementById('hero-allotment-btn');
     if (heroAllotBtn) {
@@ -1516,7 +2271,11 @@ const App = {
     setShow('couns-row-appno', true);
   },
 
-  saveProfile(updated, silent = false) {
+  _refreshSublineAfterUnlock() {
+    this.initHeroSubline();
+  },
+
+  saveProfile(updated, silent = false, skipAttendanceSync = false) {
     const decoded = window.THAPAR_DATA.decodeRollNumber(updated.rollNumber || window.THAPAR_DATA.userProfile.rollNumber);
 
     window.THAPAR_DATA.userProfile = {
@@ -1528,15 +2287,17 @@ const App = {
     localStorage.setItem('thapar_user_profile', JSON.stringify(window.THAPAR_DATA.userProfile));
     this.updateProfileUI();
 
-    if (updated.semester && window.AttendanceModule) {
-      window.AttendanceModule.switchSemester(parseInt(updated.semester, 10));
-    } else if (updated.rollNumber && window.AttendanceModule) {
-      window.AttendanceModule.detectBatchFromRoll(updated.rollNumber);
-      window.AttendanceModule.render();
-    }
+    if (!skipAttendanceSync) {
+      if (updated.semester && window.AttendanceModule && parseInt(updated.semester, 10) !== window.AttendanceModule.currentSemester) {
+        window.AttendanceModule.switchSemester(parseInt(updated.semester, 10));
+      } else if (updated.rollNumber && window.AttendanceModule) {
+        window.AttendanceModule.detectBatchFromRoll(updated.rollNumber, true);
+        window.AttendanceModule.render();
+      }
 
-    if (updated.targetAttendance && window.AttendanceModule) {
-      window.AttendanceModule.setTarget(parseInt(updated.targetAttendance, 10));
+      if (updated.targetAttendance && window.AttendanceModule && parseInt(updated.targetAttendance, 10) !== window.AttendanceModule.targetPercentage) {
+        window.AttendanceModule.setTarget(parseInt(updated.targetAttendance, 10));
+      }
     }
 
     if (!silent) {
@@ -1545,25 +2306,33 @@ const App = {
   },
 
   initNavigation() {
-    // Top Bar Click-to-Scroll handlers
     document.querySelectorAll('[data-tab-target]').forEach(el => {
       el.addEventListener('click', () => {
         const target = el.dataset.tabTarget;
-        const targetId = `tab-${target}`;
-        this.scrollToSection(targetId);
+        this.openView(target);
       });
     });
 
-    // Initialize ScrollSpy and floating nav pill
     this.initScrollSpy();
-    this.setActiveNavTab(this.currentTab);
+    this.goHome(false);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => this.updateNavPill());
     }
     window.addEventListener('resize', () => this.updateNavPill());
+    let lastScrollY = window.scrollY;
+    let navHidden = false;
     window.addEventListener('scroll', () => {
+      const y = window.scrollY;
       const bar = document.getElementById('unified-top-bar');
-      if (bar) bar.classList.toggle('is-scrolled', window.scrollY > 18);
+      if (!bar) return;
+      bar.classList.toggle('is-scrolled', y > 24);
+      if (y > 160 && y > lastScrollY + 6) {
+        navHidden = true;
+      } else if (y < lastScrollY - 4 || y <= 120) {
+        navHidden = false;
+      }
+      bar.classList.toggle('is-nav-hidden', navHidden);
+      lastScrollY = y;
     }, { passive: true });
   },
 
@@ -1591,20 +2360,22 @@ const App = {
 
   setActiveNavTab(tabId) {
     this.currentTab = tabId;
+    const RESOURCE_TABS = ['resources', 'dashboard', 'rideshare', 'mess', 'vault', 'bazaar', 'societies', 'feed'];
+    const navMatch = RESOURCE_TABS.includes(tabId) ? 'resources' : tabId;
     document.querySelectorAll('.nav-item').forEach(item => {
-      item.classList.toggle('active', item.dataset.tabTarget === tabId);
+      item.classList.toggle('active', item.dataset.tabTarget === navMatch);
     });
-    const moreTabs = ['timetable', 'cgpa', 'bazaar', 'societies', 'feed'];
+    const moreTabs = ['about', 'team', 'profile', 'cgpa', 'bazaar', 'societies', 'feed', 'rideshare', 'mess', 'vault'];
     const isMoreTab = moreTabs.includes(tabId);
     document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
       if (btn.id === 'mobile-more-btn') {
         btn.classList.toggle('active', isMoreTab);
       } else {
-        btn.classList.toggle('active', btn.dataset.tabTarget === tabId);
+        btn.classList.toggle('active', btn.dataset.tabTarget === navMatch || btn.dataset.tabTarget === tabId);
       }
     });
     document.querySelectorAll('.mobile-sheet-item[data-tab-target]').forEach(item => {
-      item.classList.toggle('active', item.dataset.tabTarget === tabId);
+      item.classList.toggle('active', item.dataset.tabTarget === tabId || item.dataset.tabTarget === navMatch);
     });
     this.updateNavPill();
     this.updateMobileNavPill();
@@ -1662,42 +2433,129 @@ const App = {
 
   selectMobileSheetTab(tabId) {
     this.toggleMobileMoreSheet(true);
-    const section = document.getElementById(`tab-${tabId}`);
-    if (section) {
-      const topBar = document.getElementById('unified-top-bar');
-      const offset = (topBar ? topBar.offsetHeight : 56) + 12;
-      const y = section.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-      this.setActiveNavTab(tabId);
-    } else if (typeof this.scrollToSection === 'function') {
-      this.scrollToSection(tabId);
+    this.openView(tabId);
+  },
+
+  goHome(scrollToTop = true) {
+    const wasWorkspace = document.body.dataset.view === 'workspace';
+    delete document.body.dataset.view;
+    delete document.body.dataset.workspaceGroup;
+    document.querySelectorAll('.workspace-tab-view').forEach(v => v.classList.remove('is-active-view'));
+    this.setActiveNavTab('home');
+    if (scrollToTop) {
+      window.scrollTo({ top: 0, behavior: wasWorkspace ? 'instant' : 'smooth' });
+    }
+    if (this._kickParticleLoop) {
+      setTimeout(() => this._kickParticleLoop(), 60);
+    }
+    setTimeout(() => window.dispatchEvent(new Event('scroll')), 100);
+  },
+
+  openView(targetId, subResource = null) {
+    const clean = String(targetId || 'home').replace(/^tab-/, '');
+    const RESOURCE_SUBS = ['dashboard', 'rideshare', 'mess', 'vault', 'bazaar', 'societies', 'feed'];
+    const HOME_SECTIONS = {
+      'home': 0,
+      'campus-manifesto': 'campus-manifesto',
+      'campus-suite-section': 'campus-suite-section',
+      'home-roadmap-section': 'home-roadmap-section',
+      'map': 'tab-map',
+      'cgpa': 'tab-cgpa'
+    };
+
+    if (clean === 'home') {
+      this.goHome(true);
+      return;
+    }
+
+    if (HOME_SECTIONS[clean]) {
+      this.goHome(false);
+      const secId = HOME_SECTIONS[clean];
+      requestAnimationFrame(() => {
+        const el = document.getElementById(secId);
+        if (el) {
+          const y = el.getBoundingClientRect().top + window.pageYOffset - 84;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        }
+        this.setActiveNavTab(clean);
+      });
+      return;
+    }
+
+    document.body.dataset.view = 'workspace';
+    const isResourceView = clean === 'resources' || RESOURCE_SUBS.includes(clean);
+    const activeTabId = clean === 'resources' ? (subResource || 'resources') : clean;
+
+    if (isResourceView) {
+      document.body.dataset.workspaceGroup = 'resources';
+      this.activeResourceTab = activeTabId;
+      document.querySelectorAll('.resources-subnav-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.resourceTarget === activeTabId);
+      });
+    } else {
+      delete document.body.dataset.workspaceGroup;
+    }
+
+    document.querySelectorAll('.workspace-tab-view').forEach(v => {
+      const match = v.id === `tab-${activeTabId}`;
+      v.classList.toggle('is-active-view', match);
+      if (match) {
+        v.querySelectorAll('.scroll-pop').forEach(el => {
+          el.classList.remove('pop-animating');
+          el.classList.add('in-view');
+        });
+        v.querySelectorAll('.tp-split-inner').forEach(s => s.classList.add('is-revealed'));
+      }
+    });
+
+    const labelMap = {
+      about: 'ABOUT THAPARPULSE',
+      resources: 'RESOURCES HUB',
+      dashboard: 'RESOURCES · ATTENDANCE ENGINE',
+      rideshare: 'RESOURCES · CAB POOL & SPLIT FARE',
+      mess: 'RESOURCES · HOSTEL MESS & HANGOUTS',
+      vault: 'RESOURCES · PYQS & FOLDER ARCHIVE',
+      bazaar: 'RESOURCES · BAZAAR & LOST/FOUND',
+      societies: 'RESOURCES · SOCIETIES & FEST CORE',
+      feed: 'RESOURCES · SENIOR FEED & POLLS',
+      timetable: 'LIVE BATCH TIMETABLE',
+      team: 'TEAM & CONTRIBUTORS',
+      profile: 'STUDENT PROFILE & ALLOTMENT'
+    };
+    const crumb = document.getElementById('workspace-active-label');
+    if (crumb) crumb.textContent = labelMap[activeTabId] || 'CAMPUS WORKSPACE';
+
+    if (activeTabId === 'profile') this.syncProfileView();
+    if (activeTabId === 'team') this.renderFullTeamGrid();
+    if (activeTabId === 'timetable' && window.TimetableModule) window.TimetableModule.render();
+    if (activeTabId === 'vault' && window.AcademicModule) window.AcademicModule.render();
+
+    this.setActiveNavTab(isResourceView ? 'resources' : activeTabId);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const bar = document.getElementById('unified-top-bar');
+    if (bar) {
+      bar.classList.remove('is-nav-hidden', 'is-scrolled');
     }
   },
 
   scrollToSection(targetId) {
-    const el = document.getElementById(targetId);
-    if (!el) return;
-    const yOffset = -85;
-    const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
-    window.scrollTo({ top: y, behavior: 'smooth' });
-
-    const tabId = targetId.replace('tab-', '');
-    this.setActiveNavTab(tabId);
+    this.openView(targetId);
   },
 
   initScrollSpy() {
-    const sections = document.querySelectorAll('.tab-view');
+    const sections = document.querySelectorAll('[data-home-nav]');
     if (!sections.length) return;
 
     const observer = new IntersectionObserver((entries) => {
+      if (document.body.dataset.view === 'workspace') return;
       entries.forEach(entry => {
         if (entry.isIntersecting) {
-          const tabId = entry.target.id.replace('tab-', '');
-          this.setActiveNavTab(tabId);
+          const navTarget = entry.target.dataset.homeNav;
+          if (navTarget) this.setActiveNavTab(navTarget);
         }
       });
     }, {
-      rootMargin: '-15% 0px -65% 0px',
+      rootMargin: '-25% 0px -60% 0px',
       threshold: 0.05
     });
 
@@ -1709,6 +2567,8 @@ const App = {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const POP_SELECTORS = [
+      '.gdg-wing-card',
+      '.gdg-stat-cell',
       '.content-body .tab-view > .card',
       '.content-body .tab-view > .dashboard-hero > .card',
       '.stat-overview-card',
@@ -1754,7 +2614,7 @@ const App = {
         if (el.classList.contains('pop-animating')) {
           settleElement(el);
         }
-      }, 750 + delayMs);
+      }, 450 + delayMs);
     };
 
     const observer = new IntersectionObserver((entries) => {
@@ -1762,31 +2622,47 @@ const App = {
       entries.forEach((entry) => {
         const el = entry.target;
         if (entry.isIntersecting) {
-          const delayMs = Math.min(batchIndex, 6) * 65;
+          const delayMs = Math.min(batchIndex, 4) * 35;
           el.style.setProperty('--pop-delay', `${delayMs}ms`);
           batchIndex++;
           revealElement(el, delayMs);
-        } else if (entry.boundingClientRect.top > window.innerHeight * 0.98) {
-          // Reset only when below viewport so scrolling back down replays the pop-up
-          if (el._popTimer) {
-            clearTimeout(el._popTimer);
-            el._popTimer = null;
-          }
-          el.classList.remove('in-view', 'pop-animating');
-        } else if (entry.boundingClientRect.top < 0 && !el.classList.contains('in-view')) {
-          // Ensure elements already scrolled past above never get stuck hidden
+        } else if (entry.boundingClientRect.top < window.innerHeight && !el.classList.contains('in-view')) {
+          // Ensure elements already in or above viewport never remain dimmed
           settleElement(el);
         }
       });
     }, {
-      rootMargin: '0px 0px -45px 0px',
-      threshold: 0.04
+      rootMargin: '80px 0px 160px 0px',
+      threshold: 0.01
     });
 
-    const registerTargets = () => {
+    const sweepVisibleTargets = () => {
+      const vh = window.innerHeight || 900;
+      document.querySelectorAll('.scroll-pop:not(.in-view)').forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= vh + 120 && rect.height > 0) {
+          settleElement(el);
+        }
+      });
+    };
+
+    if (!this._scrollRevealSweepBound) {
+      this._scrollRevealSweepBound = true;
+      window.addEventListener('scroll', sweepVisibleTargets, { passive: true });
+    }
+
+    const registerTargets = (isDynamicUpdate = false) => {
       document.querySelectorAll(POP_SELECTORS).forEach((el, idx) => {
         if (el.dataset.scrollPopReady) return;
         el.dataset.scrollPopReady = '1';
+        if (isDynamicUpdate) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.96 && rect.height > 0) {
+            el.classList.add('scroll-pop', 'in-view');
+            observer.observe(el);
+            return;
+          }
+        }
         const siblingIndex = el.parentElement
           ? Array.from(el.parentElement.children).indexOf(el)
           : idx;
@@ -1796,12 +2672,12 @@ const App = {
       });
     };
 
-    registerTargets();
+    registerTargets(false);
 
     const contentBody = document.querySelector('.content-body');
     if (contentBody && typeof MutationObserver !== 'undefined') {
       const mutObserver = new MutationObserver(() => {
-        registerTargets();
+        registerTargets(true);
       });
       mutObserver.observe(contentBody, { childList: true, subtree: true });
     }
@@ -2093,21 +2969,24 @@ const App = {
           ? window.TimetableModule.resolveGroup(rawBatch)
           : '') || rawBatch;
         const activeEmail = this._onboardingEmail || window.THAPAR_DATA.userProfile.email || '';
-        this.saveAccountOnboarding(activeEmail, nameVal, batchVal);
 
         if (window.TimetableModule && batchVal) {
           window.TimetableModule.selectGroup(batchVal);
         }
 
-        if (window.AttendanceModule && typeof window.AttendanceModule.resetForFirstLogin === 'function') {
+        if (window.AttendanceModule && typeof window.AttendanceModule.resetForFirstLogin === 'function' && !window.AttendanceModule.hasRecordedClasses()) {
           window.AttendanceModule.resetForFirstLogin(batchVal);
         }
+
+        this.saveAccountOnboarding(activeEmail, nameVal, batchVal, {
+          semester: window.AttendanceModule ? window.AttendanceModule.currentSemester : window.THAPAR_DATA.userProfile.semester
+        });
 
         this.saveProfile({
           name: nameVal,
           group: batchVal,
           ...(activeEmail ? { email: activeEmail } : {})
-        }, true);
+        }, true, true);
 
         this.closeModal('modal-onboarding');
         this.showToast(`Welcome, ${nameVal} (Batch ${batchVal})! Attendance set to 0% & timetable synced ⚡`, 'success');
@@ -2122,25 +3001,36 @@ const App = {
         e.preventDefault();
         const semEl = document.getElementById('profile-sem-input');
         const nameVal = document.getElementById('profile-name-input').value.trim();
+        const rollVal = document.getElementById('profile-roll-input').value.trim();
+        const branchVal = document.getElementById('profile-branch-input').value.trim();
+        const hostelVal = document.getElementById('profile-hostel-input').value.trim();
+        const semVal = semEl ? parseInt(semEl.value, 10) : 1;
+        const targetVal = parseInt(document.getElementById('profile-target-input').value, 10) || 75;
         const rawGroup = (document.getElementById('profile-group-input')?.value || '').trim().toUpperCase();
         const groupVal = (window.TimetableModule && typeof window.TimetableModule.resolveGroup === 'function' && rawGroup
           ? window.TimetableModule.resolveGroup(rawGroup)
           : '') || rawGroup;
         const activeEmail = window.THAPAR_DATA.userProfile.email || '';
-        if (activeEmail && nameVal && groupVal) {
-          this.saveAccountOnboarding(activeEmail, nameVal, groupVal);
+        if (activeEmail) {
+          this.saveAccountOnboarding(activeEmail, nameVal, groupVal || window.THAPAR_DATA.userProfile.group || '', {
+            rollNumber: rollVal,
+            branch: branchVal,
+            hostel: hostelVal,
+            semester: semVal,
+            targetAttendance: targetVal
+          });
         }
         if (window.TimetableModule && groupVal) {
           window.TimetableModule.selectGroup(groupVal);
         }
         this.saveProfile({
           name: nameVal,
-          rollNumber: document.getElementById('profile-roll-input').value,
-          branch: document.getElementById('profile-branch-input').value,
-          hostel: document.getElementById('profile-hostel-input').value,
+          rollNumber: rollVal,
+          branch: branchVal,
+          hostel: hostelVal,
           ...(groupVal ? { group: groupVal } : {}),
-          semester: semEl ? parseInt(semEl.value, 10) : 4,
-          targetAttendance: parseInt(document.getElementById('profile-target-input').value, 10) || 75
+          semester: semVal,
+          targetAttendance: targetVal
         });
         this.closeModal('modal-user-profile');
       });
@@ -2148,6 +3038,9 @@ const App = {
   },
 
   openModal(modalId) {
+    if (modalId === 'modal-user-profile') {
+      this.updateProfileUI();
+    }
     const modal = document.getElementById(modalId);
     if (modal) modal.classList.add('active');
   },
@@ -2155,6 +3048,14 @@ const App = {
   closeModal(modalId) {
     const modal = document.getElementById(modalId);
     if (modal) modal.classList.remove('active');
+  },
+
+  closeAllModals() {
+    document.querySelectorAll('.modal-backdrop.active').forEach((m) => {
+      if (m.dataset.lockedModal !== 'true') {
+        m.classList.remove('active');
+      }
+    });
   },
 
   showToast(message, type = 'info') {
@@ -2261,25 +3162,16 @@ const App = {
 
   initHeroSubline() {
     const sublineEl = document.getElementById('hero-subline-text');
-    const lines = [
-      { body: "Crafting Seamless Campus Experiences For TIET Patiala" },
-      { body: "One Stop Solution For Academic Needs" },
-      { body: "One Stop Solution For MST & EST Preparation" },
-      { body: "One Stop Solution For Real-Time Campus Info" }
-    ];
-    this._runTypewriter('heroSubline', sublineEl, lines, {
-      cursorClass: 'hero-subline-cursor',
-      typeMs: 42,
-      deleteMs: 22,
-      pauseMs: 2400,
-      gapMs: 320
-    });
+    if (!sublineEl) return;
+    const p = window.THAPAR_DATA?.userProfile;
+    const groupText = p?.group ? `synced to Group ${p.group}` : 'verified with @thapar.edu';
+    sublineEl.textContent = `We're the student workspace of TIET Patiala — tracking 75% attendance, Rajpura cab pools, hostel mess menus, and PYQs ${groupText}.`;
   },
 
   syncThemeUI(theme) {
     const isLight = theme === 'light';
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f8fafc' : '#050810');
+    if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f6f5f1' : '#06070b');
 
     const lockIcon = document.getElementById('lock-theme-icon');
     const lockLabel = document.getElementById('lock-theme-label');
@@ -2288,21 +3180,44 @@ const App = {
 
     const headerBtn = document.getElementById('theme-toggle-btn');
     if (headerBtn) {
-      const span = headerBtn.querySelector('span');
-      if (span) span.textContent = isLight ? '🌙' : '☀️';
-      headerBtn.title = isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode';
+      headerBtn.title = isLight ? 'Switch to dark theme' : 'Switch to light theme';
     }
 
     this.syncHeroDustTheme();
   },
 
-  toggleTheme() {
+  toggleTheme(ev) {
     const curr = document.documentElement.getAttribute('data-theme') || 'dark';
     const next = curr === 'light' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('thapar_theme', next);
-    this.syncThemeUI(next);
-    this.triggerLogoEntrance();
+    const apply = () => {
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('thapar_theme', next);
+      this.syncThemeUI(next);
+    };
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || reduced) {
+      apply();
+    } else {
+      const btn = document.getElementById('theme-toggle-btn');
+      const rect = btn ? btn.getBoundingClientRect() : null;
+      const x = (ev && typeof ev.clientX === 'number' && ev.clientX > 0)
+        ? ev.clientX
+        : (rect ? rect.left + rect.width / 2 : window.innerWidth - 40);
+      const y = (ev && typeof ev.clientY === 'number' && ev.clientY > 0)
+        ? ev.clientY
+        : (rect ? rect.top + rect.height / 2 : 40);
+      const maxR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      const transition = document.startViewTransition(apply);
+      if (transition && transition.ready) {
+        transition.ready.then(() => {
+          document.documentElement.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`] },
+            { duration: 750, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', pseudoElement: '::view-transition-new(root)' }
+          );
+        }).catch(() => {});
+      }
+    }
 
     const headerBtn = document.getElementById('theme-toggle-btn');
     if (headerBtn) {
@@ -2321,8 +3236,8 @@ const App = {
 
     const toggleBtn = document.getElementById('theme-toggle-btn');
     if (toggleBtn) {
-      toggleBtn.addEventListener('click', () => {
-        this.toggleTheme();
+      toggleBtn.addEventListener('click', (e) => {
+        this.toggleTheme(e);
       });
     }
   },
@@ -2440,38 +3355,22 @@ const App = {
       this._popupTimers.forEach(t => clearTimeout(t));
     }
     this._popupTimers = [];
+    if (this._popupScrollHandler) {
+      window.removeEventListener('scroll', this._popupScrollHandler);
+      this._popupScrollHandler = null;
+    }
   },
 
   initFloatingPopups() {
     this._clearPopupTimers();
-    if (localStorage.getItem('thapar_is_authenticated') !== 'true') return;
-
-    // Clear any previously stored dismissals so popups reappear on every app open/reload
-    try {
-      localStorage.removeItem('tp_install_popup_dismissed');
-      localStorage.removeItem('tp_grow_popup_dismissed');
-    } catch (e) {}
-
-    if (!this.isAppInstalled()) {
-      const t1 = setTimeout(() => {
-        if (localStorage.getItem('thapar_is_authenticated') === 'true' && !this.isAppInstalled()) {
-          this.showInstallPopup();
-        }
-      }, 1500);
-      this._popupTimers.push(t1);
-    }
-
-    const t2 = setTimeout(() => {
-      if (localStorage.getItem('thapar_is_authenticated') === 'true') {
-        this.showGrowPopup();
-      }
-    }, 2600);
-    this._popupTimers.push(t2);
+    this.dismissInstallPopup();
+    this.dismissGrowPopup();
   },
 
   showInstallPopup() {
     const el = document.getElementById('tp-install-popup');
     if (!el || this.isAppInstalled()) return;
+    if (window.innerWidth <= 900) this.dismissGrowPopup();
     el.classList.add('visible');
     el.setAttribute('aria-hidden', 'false');
   },
@@ -2487,6 +3386,7 @@ const App = {
   showGrowPopup() {
     const el = document.getElementById('tp-grow-popup');
     if (!el) return;
+    if (window.innerWidth <= 900) this.dismissInstallPopup();
     el.classList.add('visible');
     el.setAttribute('aria-hidden', 'false');
   },
@@ -2522,6 +3422,416 @@ const App = {
     this.openModal('modal-about-tp');
   },
 
+  // =========================================================================
+  // STICKY HORIZONTAL RESOURCES SHOWCASE, STACKING CARDS, MAP, TEAM & PROFILE
+  // =========================================================================
+  initHorizontalShowcase() {
+    const wrap = document.getElementById('suite-horizontal-wrap');
+    const sticky = document.getElementById('suite-horizontal-sticky');
+    const track = document.getElementById('suite-horizontal-track');
+    const progressEl = document.getElementById('suite-scroll-progress');
+    if (!wrap || !sticky || !track) return;
+
+    const recalc = () => {
+      const desktop = window.innerWidth >= 1024;
+      if (!desktop || document.body.dataset.view === 'workspace') {
+        wrap.style.height = '';
+        track.style.transform = '';
+        if (progressEl) progressEl.style.width = '100%';
+        return;
+      }
+      const overflowW = Math.max(0, track.scrollWidth - sticky.clientWidth + 64);
+      wrap.dataset.overflow = String(overflowW);
+      wrap.style.height = `${window.innerHeight + overflowW}px`;
+      update();
+    };
+
+    const update = () => {
+      if (window.innerWidth < 1024 || document.body.dataset.view === 'workspace') return;
+      const overflowW = parseFloat(wrap.dataset.overflow || '0');
+      if (overflowW <= 0) return;
+      const rect = wrap.getBoundingClientRect();
+      const travel = Math.max(1, wrap.offsetHeight - window.innerHeight);
+      const raw = -rect.top / travel;
+      const p = Math.max(0, Math.min(1, raw));
+      track.style.transform = `translate3d(${(-p * overflowW).toFixed(1)}px, 0, 0)`;
+      if (progressEl) progressEl.style.width = `${Math.round(p * 100)}%`;
+    };
+
+    recalc();
+    window.addEventListener('resize', recalc);
+    window.addEventListener('scroll', update, { passive: true });
+  },
+
+  initStackingCards() {
+    const cards = Array.from(document.querySelectorAll('.tp-stack-card-inner'));
+    if (!cards.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const update = () => {
+      if (window.innerWidth < 900 || document.body.dataset.view === 'workspace') {
+        cards.forEach((c) => {
+          c.style.transform = '';
+          const dim = c.querySelector('.tp-stack-dim');
+          if (dim) dim.style.opacity = '0';
+        });
+        return;
+      }
+      cards.forEach((card, idx) => {
+        const nextWrap = cards[idx + 1]?.closest('.tp-stack-card-wrap');
+        if (!nextWrap) return;
+        const nRect = nextWrap.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        const cover = Math.max(0, Math.min(1, (vh - nRect.top) / (vh * 0.8)));
+        const maxScaleDrop = (cards.length - 1 - idx) * 0.032;
+        const sc = 1 - cover * maxScaleDrop;
+        card.style.transform = `scale(${sc.toFixed(4)})`;
+        const dim = card.querySelector('.tp-stack-dim');
+        if (dim) dim.style.opacity = (cover * 0.32).toFixed(3);
+      });
+    };
+
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  },
+
+  mapCategory: 'all',
+  mapQuery: '',
+  selectedMapId: 'map-cos',
+
+  initCampusMap() {
+    const searchInput = document.getElementById('map-search-input');
+    if (searchInput && !searchInput.dataset.bound) {
+      searchInput.dataset.bound = '1';
+      searchInput.addEventListener('input', (e) => {
+        this.mapQuery = e.target.value.trim().toLowerCase();
+        this.renderCampusMap();
+      });
+    }
+    this.renderCampusMap();
+  },
+
+  setMapCategory(cat) {
+    this.mapCategory = cat;
+    document.querySelectorAll('.map-cat-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mapCat === cat);
+    });
+    this.renderCampusMap();
+  },
+
+  selectMapNode(nodeId) {
+    this.selectedMapId = nodeId;
+    this.renderCampusMap();
+  },
+
+  renderCampusMap() {
+    const nodes = (window.THAPAR_DATA && window.THAPAR_DATA.campusMapNodes) || [];
+    const pinsLayer = document.getElementById('map-pins-layer');
+    const quickList = document.getElementById('map-quick-list');
+    const detailCard = document.getElementById('map-inspector-card');
+    if (!pinsLayer || !detailCard || !nodes.length) return;
+
+    const filtered = nodes.filter(n => {
+      if (this.mapCategory !== 'all' && n.category !== this.mapCategory) return false;
+      if (this.mapQuery) {
+        const hay = `${n.name} ${n.short} ${n.category} ${n.desc}`.toLowerCase();
+        if (!hay.includes(this.mapQuery)) return false;
+      }
+      return true;
+    });
+
+    const activeNode = nodes.find(n => n.id === this.selectedMapId) || filtered[0] || nodes[0];
+
+    pinsLayer.innerHTML = filtered.map(n => {
+      const isSelected = n.id === activeNode.id;
+      return `
+        <button type="button" class="tp-map-pin ${isSelected ? 'is-selected' : ''}"
+          style="left: ${n.x}%; top: ${n.y}%; --pin-color: ${n.color};"
+          onclick="App.selectMapNode('${n.id}')" title="${this._escapeHtml(n.name)}">
+          <span class="tp-map-pin-dot"></span>
+          <span class="tp-map-pin-label">${this._escapeHtml(n.short)}</span>
+        </button>
+      `;
+    }).join('');
+
+    if (quickList) {
+      quickList.innerHTML = filtered.map(n => `
+        <button type="button" class="tp-map-chip ${n.id === activeNode.id ? 'active' : ''}"
+          onclick="App.selectMapNode('${n.id}')">
+          <span class="tp-map-chip-dot" style="background: ${n.color};"></span>
+          <span>${this._escapeHtml(n.short)}</span>
+        </button>
+      `).join('');
+    }
+
+    detailCard.innerHTML = `
+      <div class="tp-map-inspector-top">
+        <span class="font-mono-label" style="color: ${activeNode.color};">● ${this._escapeHtml(activeNode.category.toUpperCase())}</span>
+        <span class="font-mono-label" style="opacity: 0.7;">${activeNode.x}% E · ${activeNode.y}% S</span>
+      </div>
+      <h3 class="tp-map-inspector-title">${this._escapeHtml(activeNode.name)}</h3>
+      <p class="tp-map-inspector-desc">${this._escapeHtml(activeNode.desc)}</p>
+      <div class="tp-map-metrics">
+        <div class="tp-map-metric">
+          <span class="tp-map-m-label">FROM GATE 1</span>
+          <strong class="tp-map-m-val">${this._escapeHtml(activeNode.walkFromGate1)}</strong>
+        </div>
+        <div class="tp-map-metric">
+          <span class="tp-map-m-label">FROM COS</span>
+          <strong class="tp-map-m-val">${this._escapeHtml(activeNode.walkFromCos)}</strong>
+        </div>
+        <div class="tp-map-metric">
+          <span class="tp-map-m-label">TIMINGS</span>
+          <strong class="tp-map-m-val">${this._escapeHtml(activeNode.timings)}</strong>
+        </div>
+      </div>
+      <div class="tp-map-actions">
+        <button type="button" class="gdg-cta-secondary" onclick="App.openView('timetable')" data-cursor="link">Check Class Schedule ↗</button>
+        <button type="button" class="gdg-cta-secondary" onclick="App.openView('resources', 'mess')" data-cursor="link">Campus Food &amp; Hostels ↗</button>
+      </div>
+    `;
+  },
+
+  teamFilter: 'all',
+
+  initTeamSections() {
+    this.renderHomeTeamPreview();
+    this.renderFullTeamGrid();
+  },
+
+  setTeamFilter(track) {
+    this.teamFilter = track;
+    document.querySelectorAll('.team-filter-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.teamFilter === track);
+    });
+    this.renderFullTeamGrid();
+  },
+
+  renderHomeTeamPreview() {
+    const grid = document.getElementById('home-team-preview-grid');
+    const marquee1 = document.getElementById('home-team-marquee-1');
+    const marquee2 = document.getElementById('home-team-marquee-2');
+    const roadGrid = document.getElementById('home-roadmap-grid');
+    const members = (window.THAPAR_DATA && window.THAPAR_DATA.teamMembers) || [];
+    const roadmaps = (window.THAPAR_DATA && window.THAPAR_DATA.roadmapItems) || [];
+
+    if (grid && members.length) {
+      grid.innerHTML = members.slice(0, 4).map(m => {
+        const initials = m.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        return `
+          <div class="tp-team-card" onclick="App.openView('team')" data-cursor="link" data-cursor-label="Profile">
+            <div class="tp-team-art" style="--lead-accent: ${m.color};">
+              <div class="tp-team-monogram">${initials}</div>
+              <span class="tp-team-pill font-mono-label">${this._escapeHtml(m.badge)}</span>
+            </div>
+            <div class="tp-team-body">
+              <h4>${this._escapeHtml(m.name)}</h4>
+              <p>${this._escapeHtml(m.role)}</p>
+              <span class="font-mono-label" style="font-size: 0.68rem; color: var(--muted);">${this._escapeHtml(m.rollHint)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const buildChips = (list) => list.map(m => `
+      <span class="tp-contrib-pill" onclick="App.openView('team')">
+        <span class="tp-contrib-dot" style="background: ${m.color};"></span>
+        <strong>${this._escapeHtml(m.name)}</strong>
+        <span style="color: var(--muted);">${this._escapeHtml(m.wing)}</span>
+      </span>
+    `).join('');
+
+    if (marquee1 && members.length) {
+      const row = buildChips(members);
+      marquee1.innerHTML = row + row;
+    }
+    if (marquee2 && members.length) {
+      const rev = buildChips([...members].reverse());
+      marquee2.innerHTML = rev + rev;
+    }
+
+    if (roadGrid && roadmaps.length) {
+      roadGrid.innerHTML = roadmaps.map((r, i) => `
+        <article class="tp-roadmap-card" data-cursor="link" onclick="App.openView('about')">
+          <div class="tp-roadmap-visual" style="--rm-color: ${r.color};">
+            <span class="font-mono-label" style="font-size: 0.7rem; color: ${r.color};">${this._escapeHtml(r.phase)}</span>
+            <div class="tp-roadmap-num">0${i + 1}</div>
+          </div>
+          <div class="tp-roadmap-meta">
+            <span class="font-mono-label">${this._escapeHtml(r.tag)}</span>
+          </div>
+          <h3 class="tp-roadmap-title">${this._escapeHtml(r.title)}</h3>
+          <p class="tp-roadmap-desc">${this._escapeHtml(r.desc)}</p>
+        </article>
+      `).join('');
+    }
+  },
+
+  renderFullTeamGrid() {
+    const grid = document.getElementById('team-full-grid');
+    if (!grid) return;
+    const members = (window.THAPAR_DATA && window.THAPAR_DATA.teamMembers) || [];
+    const filtered = members.filter(m => this.teamFilter === 'all' || m.track === this.teamFilter);
+
+    grid.innerHTML = filtered.map(m => {
+      const initials = m.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      return `
+        <div class="card tp-team-full-card">
+          <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <div class="tp-team-badge-avatar" style="background: ${m.color};">${initials}</div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <h3 style="font-size: 1.15rem; font-weight: 700;">${this._escapeHtml(m.name)}</h3>
+                <span class="gdg-mono-chip" style="border-color: ${m.color}; color: ${m.color};">${this._escapeHtml(m.badge)}</span>
+              </div>
+              <p style="font-size: 0.84rem; color: var(--fg-soft); margin-top: 0.2rem;">${this._escapeHtml(m.role)}</p>
+              <span class="font-mono-label" style="font-size: 0.68rem; color: var(--muted);">${this._escapeHtml(m.rollHint)} · ${this._escapeHtml(m.wing)}</span>
+            </div>
+          </div>
+          <p style="font-size: 0.9rem; line-height: 1.65; color: var(--muted);">${this._escapeHtml(m.contrib)}</p>
+        </div>
+      `;
+    }).join('');
+  },
+
+  syncProfileView() {
+    const p = window.THAPAR_DATA.userProfile || {};
+    const initials = (p.name || 'TP').split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'TP';
+    const normalizeHostel = (h) => {
+      const s = String(h || '').trim().toUpperCase();
+      if (s === 'J' || s === 'HOSTEL J') return 'Hostel J';
+      if (s === 'M' || s === 'HOSTEL M') return 'Hostel M';
+      if (s === 'H' || s === 'HOSTEL H') return 'Hostel H';
+      if (s === 'E' || s.includes('GIRLS') || s === 'HOSTEL E') return 'Hostel E (Girls)';
+      if (s.includes('DAY')) return 'Day Scholar';
+      return 'Hostel J';
+    };
+    const hostelVal = normalizeHostel(p.hostel);
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+
+    set('pv-avatar-initials', initials);
+    set('pv-name-display', p.name || 'TIET Student');
+    set('pv-email-display', p.email || 'student@thapar.edu');
+    set('pv-email-display-2', p.email || 'student@thapar.edu');
+    set('pv-roll-display', p.rollNumber || 'Not Assigned');
+    set('pv-batch-display', p.group || 'Auto / General');
+    set('pv-branch-display', p.branch || 'BE / B.Tech (TIET Patiala)');
+    set('pv-sem-display', `Semester ${p.semester || 1}`);
+    set('pv-hostel-display', hostelVal);
+
+    setVal('pv-input-name', p.name || '');
+    setVal('pv-input-roll', p.rollNumber || '');
+    setVal('pv-input-email', p.email || '');
+    setVal('pv-input-group', p.group || '');
+    setVal('pv-input-branch', p.branch || '');
+    setVal('pv-input-hostel', hostelVal);
+    setVal('pv-input-sem', p.semester || 1);
+  },
+
+  saveProfilePageForm() {
+    const g = (id) => (document.getElementById(id)?.value || '').trim();
+    const updated = {
+      name: g('pv-input-name') || window.THAPAR_DATA.userProfile.name,
+      rollNumber: g('pv-input-roll') || window.THAPAR_DATA.userProfile.rollNumber,
+      group: g('pv-input-group').toUpperCase(),
+      branch: g('pv-input-branch') || window.THAPAR_DATA.userProfile.branch,
+      hostel: g('pv-input-hostel') || window.THAPAR_DATA.userProfile.hostel,
+      semester: parseInt(g('pv-input-sem'), 10) || window.THAPAR_DATA.userProfile.semester || 1
+    };
+    this.saveProfile(updated);
+    this.syncProfileView();
+  },
+
+  sgpaCourses: [
+    { name: 'Mathematics-I / DSA', credits: 4.0, grade: 9 },
+    { name: 'Programming / OOPS', credits: 4.0, grade: 10 },
+    { name: 'Applied Physics / OS', credits: 3.5, grade: 8 },
+    { name: 'Electrical / Networks', credits: 3.5, grade: 8 },
+    { name: 'Prof. Communication', credits: 2.0, grade: 9 }
+  ],
+
+  switchCgpaMode(mode) {
+    document.querySelectorAll('.cgpa-mode-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.cgpaMode === mode);
+    });
+    const targetBox = document.getElementById('cgpa-target-panel');
+    const sgpaBox = document.getElementById('cgpa-course-panel');
+    if (targetBox) targetBox.style.display = mode === 'target' ? '' : 'none';
+    if (sgpaBox) sgpaBox.style.display = mode === 'sgpa' ? '' : 'none';
+  },
+
+  initCourseSGPACalculator() {
+    this.renderSGPACourses();
+    this.computeCourseSGPA();
+  },
+
+  addSGPACourse() {
+    this.sgpaCourses.push({ name: `Elective / Lab ${this.sgpaCourses.length + 1}`, credits: 3.5, grade: 9 });
+    this.renderSGPACourses();
+    this.computeCourseSGPA();
+  },
+
+  removeSGPACourse(idx) {
+    if (this.sgpaCourses.length <= 1) return;
+    this.sgpaCourses.splice(idx, 1);
+    this.renderSGPACourses();
+    this.computeCourseSGPA();
+  },
+
+  updateSGPACourse(idx, field, val) {
+    if (!this.sgpaCourses[idx]) return;
+    if (field === 'name') this.sgpaCourses[idx].name = val;
+    else this.sgpaCourses[idx][field] = parseFloat(val) || 0;
+    this.computeCourseSGPA();
+  },
+
+  renderSGPACourses() {
+    const list = document.getElementById('sgpa-course-rows');
+    if (!list) return;
+    const grades = [
+      [10, 'A+ (10)'], [10, 'A (10)'], [9, 'A- (9)'], [8, 'B (8)'],
+      [7, 'B- (7)'], [6, 'C (6)'], [5, 'C- (5)'], [2, 'E (2)'], [0, 'F (0)']
+    ];
+    list.innerHTML = this.sgpaCourses.map((c, i) => `
+      <div class="sgpa-course-row">
+        <input type="text" class="form-control" value="${this._escapeHtml(c.name)}"
+          oninput="App.updateSGPACourse(${i}, 'name', this.value)" aria-label="Course name">
+        <input type="number" class="form-control" step="0.5" min="1" max="16" value="${c.credits}"
+          oninput="App.updateSGPACourse(${i}, 'credits', this.value)" aria-label="Credits">
+        <select class="form-control" onchange="App.updateSGPACourse(${i}, 'grade', this.value)" aria-label="Expected Grade">
+          ${grades.map(([pts, lbl]) => `<option value="${pts}" ${c.grade === pts ? 'selected' : ''}>${lbl}</option>`).join('')}
+        </select>
+        <button type="button" class="bar-icon-btn" onclick="App.removeSGPACourse(${i})" title="Remove course">✕</button>
+      </div>
+    `).join('');
+  },
+
+  computeCourseSGPA() {
+    const out = document.getElementById('sgpa-course-output');
+    if (!out) return;
+    let totalCr = 0, weighted = 0;
+    this.sgpaCourses.forEach(c => {
+      const cr = Math.max(0, parseFloat(c.credits) || 0);
+      const gr = Math.max(0, parseFloat(c.grade) || 0);
+      totalCr += cr;
+      weighted += cr * gr;
+    });
+    const sgpa = totalCr > 0 ? (weighted / totalCr) : 0;
+    out.innerHTML = `
+      <div class="sgpa-summary-pill">
+        <div>
+          <span class="font-mono-label" style="font-size: 0.72rem; color: var(--muted);">ESTIMATED SEMESTER SGPA</span>
+          <div style="font-size: 2rem; font-weight: 700; color: var(--g-green);">${sgpa.toFixed(2)}</div>
+        </div>
+        <div style="text-align: right;">
+          <span class="font-mono-label" style="font-size: 0.72rem; color: var(--muted);">TOTAL CREDITS</span>
+          <div style="font-size: 1.25rem; font-weight: 600;">${totalCr.toFixed(1)} Cr</div>
+        </div>
+      </div>
+    `;
+  },
+
   // CGPA & Target Grade Simulator Logic
   calculateTargetCGPA() {
     const currCgpa = parseFloat(document.getElementById('cgpa-curr-input').value) || 7.5;
@@ -2537,23 +3847,23 @@ const App = {
 
     if (requiredSgpa > 10.0) {
       resultBox.innerHTML = `
-        <div style="background: rgba(244, 63, 94, 0.15); border: 1px solid var(--danger-rose); border-radius: var(--radius-md); padding: 1.25rem; text-align: center;">
-          <h3 style="color: #fb7185; font-size: 1.2rem;">Mathematically Impossible in 1 Semester</h3>
+        <div style="background: rgba(234, 67, 53, 0.14); border: 1px solid var(--danger-rose); border-radius: var(--radius-md); padding: 1.25rem; text-align: center;">
+          <h3 style="color: var(--danger-rose); font-size: 1.2rem;">Mathematically Impossible in 1 Semester</h3>
           <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.35rem;">You need a SGPA of <strong>${requiredSgpa.toFixed(2)}</strong> (Max is 10.0). Try spreading your target CGPA over 2-3 semesters!</p>
         </div>
       `;
     } else if (requiredSgpa <= 0) {
       resultBox.innerHTML = `
-        <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid var(--safe-emerald); border-radius: var(--radius-md); padding: 1.25rem; text-align: center;">
-          <h3 style="color: #34d399; font-size: 1.2rem;">You're Already Above Target! 🎉</h3>
+        <div style="background: rgba(52, 168, 83, 0.14); border: 1px solid var(--safe-emerald); border-radius: var(--radius-md); padding: 1.25rem; text-align: center;">
+          <h3 style="color: var(--safe-emerald); font-size: 1.2rem;">You're Already Above Target! 🎉</h3>
           <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.35rem;">Keep steady and you'll easily graduate above ${targetCgpa} CGPA.</p>
         </div>
       `;
     } else {
       resultBox.innerHTML = `
-        <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid var(--safe-emerald); border-radius: var(--radius-md); padding: 1.25rem; text-align: center;">
+        <div style="background: rgba(52, 168, 83, 0.14); border: 1px solid var(--safe-emerald); border-radius: var(--radius-md); padding: 1.25rem; text-align: center;">
           <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Required Semester SGPA</span>
-          <h2 style="font-size: 2.2rem; color: #34d399; font-family: var(--font-heading); margin: 0.25rem 0;">${requiredSgpa.toFixed(2)} SGPA</h2>
+          <h2 style="font-size: 2.2rem; color: var(--safe-emerald); font-family: var(--font-heading); margin: 0.25rem 0;">${requiredSgpa.toFixed(2)} SGPA</h2>
           <p style="font-size: 0.85rem; color: var(--text-secondary);">To elevate your cumulative CGPA from <strong>${currCgpa}</strong> to <strong>${targetCgpa}</strong> this semester.</p>
           <div style="margin-top: 0.75rem; font-size: 0.78rem; color: var(--tiet-gold);">
             💡 Target at least ${Math.ceil(requiredSgpa >= 9.0 ? semCredits * 0.7 : semCredits * 0.5)} credits in 'A' / 'A+' grades in EST examinations.

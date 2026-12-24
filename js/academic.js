@@ -18,9 +18,64 @@ const AcademicModule = {
   init() {
     this.vaultItems = [...window.THAPAR_DATA.academicVault];
     this.populateSubjectSelect();
+    this.renderFolderGrid();
     this.render();
     this.bindEvents();
     this.bindDropzone();
+  },
+
+  renderFolderGrid() {
+    const grid = document.getElementById('vault-folders-grid');
+    if (!grid) return;
+
+    const poolScoped = this.vaultItems.filter(item => {
+      if (this.poolFilter !== 'all' && item.pool !== this.poolFilter) return false;
+      if (this.subjectFilter !== 'all' && item.subject !== this.subjectFilter) return false;
+      return true;
+    });
+
+    const matchesFolder = (item, key) => {
+      if (key === 'all') return true;
+      const t = (item.type || '').toLowerCase();
+      const f = (item.format || '').toLowerCase();
+      const c = (item.category || '').toLowerCase();
+      if (key === 'PPT') return f === 'ppt' || t === 'ppt';
+      if (key === 'Notes') return t === 'notes' || c === 'lectures';
+      if (key === 'Assignments') return t === 'assignments' || c === 'assignments' || c.includes('quiz') || c.includes('tut');
+      if (key === 'MST') return t === 'mst';
+      if (key === 'EST') return t === 'est';
+      if (key === 'PYQ') return t === 'pyq' || c === 'pyqs' || t === 'aux';
+      if (key === 'Books') return t === 'books' || c === 'books';
+      return false;
+    };
+
+    const folders = [
+      { key: 'all', label: 'All Resources', sub: 'Full archive', icon: '🗂️', accent: 'var(--g-blue)' },
+      { key: 'PPT', label: 'PPTs', sub: 'Slide decks', icon: '📊', accent: '#f97316' },
+      { key: 'Notes', label: 'Lectures & Notes', sub: 'Topper PDFs & boards', icon: '📓', accent: 'var(--g-green)' },
+      { key: 'Assignments', label: 'Quizzes & Tuts', sub: 'Tuts, quizzes & labs', icon: '🧩', accent: 'var(--g-yellow)' },
+      { key: 'MST', label: 'MST Papers', sub: 'Mid-semester PYQs', icon: '📄', accent: 'var(--g-red)' },
+      { key: 'EST', label: 'EST Papers', sub: 'End-semester PYQs', icon: '🎓', accent: 'var(--g-blue)' },
+      { key: 'PYQ', label: 'Aux & Bank', sub: 'Past question sets', icon: '📑', accent: '#8b5cf6' },
+      { key: 'Books', label: 'Books', sub: 'Textbooks & manuals', icon: '📕', accent: 'var(--g-green)' }
+    ];
+
+    grid.innerHTML = folders.map(fd => {
+      const count = poolScoped.filter(item => matchesFolder(item, fd.key)).length;
+      const isActive = this.typeFilter.toLowerCase() === fd.key.toLowerCase();
+      return `
+        <button type="button" class="vault-folder-card ${isActive ? 'active' : ''}"
+          style="--folder-accent: ${fd.accent};"
+          onclick="AcademicModule.setTypeFilter('${fd.key}')">
+          <div class="vault-folder-top">
+            <span class="vault-folder-icon" aria-hidden="true">${fd.icon}</span>
+            <span class="vault-folder-count font-mono-label">${count}</span>
+          </div>
+          <div class="vault-folder-name">${this._escapeHtml(fd.label)}</div>
+          <div class="vault-folder-sub">${this._escapeHtml(fd.sub)}</div>
+        </button>
+      `;
+    }).join('');
   },
 
   _escapeHtml(str) {
@@ -62,12 +117,14 @@ const AcademicModule = {
       btn.classList.toggle('active', btn.dataset.pool === pool);
     });
     this.populateSubjectSelect();
+    this.renderFolderGrid();
     this.render();
   },
 
   setSubjectFilter(subject) {
     this.subjectFilter = subject;
     this.displayLimit = 12;
+    this.renderFolderGrid();
     this.render();
   },
 
@@ -77,6 +134,7 @@ const AcademicModule = {
     document.querySelectorAll('.vault-type-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.type === type);
     });
+    this.renderFolderGrid();
     this.render();
   },
 

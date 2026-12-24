@@ -10,6 +10,9 @@ const MessModule = {
 
   init() {
     this.detectToday();
+    document.querySelectorAll('.day-pill-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.day === this.currentDay);
+    });
     this.loadVotes();
     this.render();
     this.renderFoodSpots();

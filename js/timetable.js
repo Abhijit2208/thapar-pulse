@@ -145,7 +145,7 @@ const TimetableModule = {
       div.className = 'tt-search-item';
       div.innerHTML = `
         <span style="font-weight: 700; color: var(--text-primary);">${g}</span>
-        <span style="font-size: 0.72rem; color: var(--text-muted); background: rgba(255,255,255,0.05); padding: 2px 8px; border-radius: 20px; border: 1px solid var(--border-subtle); margin-left: auto;">${this.yearLabel(g)}</span>
+        <span style="font-size: 0.72rem; color: var(--text-muted); background: var(--bg-sunk); padding: 2px 8px; border-radius: 20px; border: 1px solid var(--border-subtle); margin-left: auto;">${this.yearLabel(g)}</span>
       `;
       div.addEventListener('click', () => {
         this.selectGroup(g);
@@ -185,7 +185,7 @@ const TimetableModule = {
       if (resultsBox) resultsBox.style.display = 'none';
       if (display) {
         display.innerHTML = `
-          <span class="selected-badge" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.35); border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 600; color: #fda4af;">
+          <span class="selected-badge" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(234, 67, 53, 0.14); border: 1px solid rgba(234, 67, 53, 0.35); border-radius: 9999px; padding: 4px 12px; font-size: 0.78rem; font-weight: 600; color: var(--danger-rose);">
             ⚠ Group "${cleanInput}" not found in timetable list — select a batch above
           </span>
         `;
@@ -209,7 +209,7 @@ const TimetableModule = {
 
     if (display) {
       display.innerHTML = `
-        <span class="selected-badge" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 600; color: var(--safe-emerald);">
+        <span class="selected-badge" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52, 168, 83, 0.14); border: 1px solid rgba(52, 168, 83, 0.32); border-radius: 9999px; padding: 4px 12px; font-size: 0.78rem; font-weight: 600; color: var(--safe-emerald);">
           ✓ Allotted Group: ${resolved} • ${this.yearLabel(resolved)} (UG 2026-27 Odd)
         </span>
       `;
