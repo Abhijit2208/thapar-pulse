@@ -14,7 +14,8 @@
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s ease;
   --parallax-x: 0px;
   --parallax-y: 0px;
@@ -231,21 +232,20 @@
   overflow: hidden;
   animation: lockCardEntrance 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   opacity: 0;
-  perspective: 1000px;
-  transform-style: preserve-3d;
   will-change: transform;
 }
 
 .lock-card.lock-card-split {
-  max-width: 900px;
+  max-width: min(900px, calc(100vw - 2rem));
   padding: 0;
   display: grid;
   grid-template-columns: 0.94fr 1.06fr;
   min-height: 470px;
+  margin: auto;
   text-align: left;
 }
 
-/* 4-color top architectural strip */
+/* 4-color top architectural strip (spans above both panes) */
 .lock-card::after {
   content: '';
   position: absolute;
@@ -253,6 +253,8 @@
   left: 0;
   right: 0;
   height: 4px;
+  z-index: 5;
+  pointer-events: none;
   background: linear-gradient(90deg,
       var(--g-blue) 0% 25%,
       var(--g-red) 25% 50%,
@@ -569,6 +571,16 @@
 .lock-google-btn-wrap {
   display: flex;
   align-items: center;
+  width: 100%;
+  min-height: 48px;
+}
+
+#g_id_signin_mount {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  color-scheme: normal;
 }
 
 .btn-google-pill {

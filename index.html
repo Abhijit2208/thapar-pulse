@@ -262,7 +262,10 @@
             <div id="g_id_signin_mount" style="display: none;"></div>
           </div>
 
-          <div class="lock-secondary-actions" style="margin-top: 1.1rem;">
+          <div class="lock-secondary-actions" style="margin-top: 1.1rem; flex-wrap: wrap;">
+            <button type="button" class="lock-secondary-link" id="btn-manual-campus-email" onclick="App.openManualEmailPicker()">
+              ✉️ Enter @thapar.edu ID
+            </button>
             <button type="button" class="lock-secondary-link lock-install-link" id="lock-install-btn"
               data-install-trigger onclick="App.triggerInstall()">
               📲 Install App
