@@ -1292,8 +1292,8 @@ const App = {
       drawFn(octx);
       const data = octx.getImageData(0, 0, size, size).data;
       const pts = [];
-      for (let y = 0; y < size; y += 3) {
-        for (let x = 0; x < size; x += 3) {
+      for (let y = 0; y < size; y += 2) {
+        for (let x = 0; x < size; x += 2) {
           if (data[(y * size + x) * 4 + 3] > 128) pts.push([x, y]);
         }
       }
@@ -1358,21 +1358,32 @@ const App = {
           c.beginPath(); c.arc(cx, cy, 18, 0, Math.PI * 2); c.fill();
         }
       },
-      // 4: Rocket
+      // 4: Rocket (Smooth flared ogive silhouette matching fine volumetric particle reference)
       (c) => {
         c.beginPath();
-        c.moveTo(200, 40);
-        c.bezierCurveTo(265, 95, 268, 215, 248, 285);
-        c.lineTo(152, 285);
-        c.bezierCurveTo(132, 215, 135, 95, 200, 40);
-        c.closePath(); c.fill();
-        for (const s of [-1, 1]) {
-          c.beginPath(); c.moveTo(200 + 52 * s, 215); c.lineTo(200 + 105 * s, 300); c.lineTo(200 + 45 * s, 285); c.closePath(); c.fill();
-        }
+        c.moveTo(200, 34);
+        c.bezierCurveTo(252, 82, 266, 148, 268, 200);
+        c.bezierCurveTo(270, 236, 294, 268, 316, 294);
+        c.quadraticCurveTo(258, 278, 200, 280);
+        c.quadraticCurveTo(142, 278, 84, 294);
+        c.bezierCurveTo(106, 268, 130, 236, 132, 200);
+        c.bezierCurveTo(134, 148, 148, 82, 200, 34);
+        c.closePath();
+        c.fill();
+
         c.globalCompositeOperation = 'destination-out';
-        c.beginPath(); c.arc(200, 150, 26, 0, Math.PI * 2); c.fill();
+        c.beginPath();
+        c.ellipse(200, 148, 26, 31, 0, 0, Math.PI * 2);
+        c.fill();
+
         c.globalCompositeOperation = 'source-over';
-        c.beginPath(); c.moveTo(170, 300); c.quadraticCurveTo(200, 400, 230, 300); c.closePath(); c.fill();
+        c.beginPath();
+        c.moveTo(164, 302);
+        c.quadraticCurveTo(200, 296, 236, 302);
+        c.bezierCurveTo(234, 336, 214, 372, 200, 388);
+        c.bezierCurveTo(186, 372, 166, 336, 164, 302);
+        c.closePath();
+        c.fill();
       }
     ];
 
@@ -1402,8 +1413,8 @@ const App = {
 
     const iconClouds = iconDrawers.map(sampleIconPixels);
     const helloCloud = sampleTextPixels('hello,', 'pulse');
-    const TOTAL = window.innerWidth >= 1024 ? 3200 : 1400;
-    const DUST_RATIO = 0.16;
+    const TOTAL = window.innerWidth >= 1024 ? 4800 : 2100;
+    const DUST_RATIO = 0.14;
 
     // Rich high-chroma jewel palettes so dark 'lighter' blend stays vivid instead of pastel/milky
     const DARK_COLOR_SHADES = [
@@ -1505,11 +1516,13 @@ const App = {
       return pts.map(([x, y, sIdx]) => [(x - midX) * scale, (y - midY) * scale, sIdx]);
     };
 
+    const ROCKET_PALETTE_WEIGHTS = [0, 0, 0, 3, 3, 3, 1, 1, 2];
     const tpFallbackPts = sampleFallbackTp();
     const particles = [];
     for (let i = 0; i < TOTAL; i++) {
       const isDust = rand() < DUST_RATIO;
       const capIdx = i % 4;
+      const rocketCapIdx = ROCKET_PALETTE_WEIGHTS[Math.floor(rand() * ROCKET_PALETTE_WEIGHTS.length)];
       const fb = tpFallbackPts.length ? tpFallbackPts[Math.floor(rand() * tpFallbackPts.length)] : [0, 0, 1];
       const lx = isDust
         ? (rand() - 0.5) * 9.5
@@ -1519,11 +1532,12 @@ const App = {
         : fb[1] + (rand() - 0.5) * 0.035;
       const lz = (rand() - 0.5) * (isDust ? 1.8 : 0.48) + Math.sin(lx * 2.2) * 0.14;
 
-      const icons = iconClouds.map((pts) => {
+      const icons = iconClouds.map((pts, idx) => {
         const pick = pts[Math.floor(rand() * pts.length)] || [200, 200];
+        const jit = idx === 4 ? 0.045 : 0.034;
         return {
-          x: ((pick[0] - 200) / 130) + (rand() - 0.5) * 0.04,
-          y: ((pick[1] - 200) / 130) + (rand() - 0.5) * 0.04
+          x: ((pick[0] - 200) / 130) + (rand() - 0.5) * jit,
+          y: ((pick[1] - 200) / 130) + (rand() - 0.5) * jit
         };
       });
 
@@ -1537,6 +1551,7 @@ const App = {
       particles.push({
         isDust,
         capIdx,
+        rocketCapIdx,
         shadeIdx: Math.min(2, Math.floor(rand() * 3)),
         tpSpriteIdx: fb[2] ?? (i % TP_SPRITES_DARK.length),
         wIdx,
@@ -1553,7 +1568,7 @@ const App = {
         wz: (rand() - 0.5) * 0.6,
         randVal: rand(),
         phase: rand() * Math.PI * 2,
-        size: isDust ? (1.7 + rand() * 1.4) : (2.3 + rand() * 2.0),
+        size: isDust ? (1.45 + rand() * 1.15) : (1.55 + rand() * 1.35),
         ox: 0,
         oy: 0
       });
@@ -1862,14 +1877,16 @@ const App = {
         }
 
         let sprite = tpSprites[p.tpSpriteIdx] || shadeSprites[0][p.shadeIdx];
+        let isRocketSpark = false;
         if (p.isDust) {
           sprite = isLight ? DUST_SPRITE_LIGHT : DUST_SPRITE_DARK;
         } else if (pM2 > 0.45) {
           sprite = shadeSprites[WAVE_COLOR_MAP[p.wIdx]][p.shadeIdx];
         } else if (iconAmt > 0.35 && (pM1 > 0.38 || activeIconIdx > 0)) {
           if (activeIconIdx === 4) {
-            // 'build' word uses 4-color Google gradient -> match with vibrant 4-color Rocket
-            sprite = shadeSprites[p.capIdx][p.shadeIdx];
+            // 'build' word uses 4-color Google gradient -> match with fine multi-color Rocket
+            sprite = shadeSprites[p.rocketCapIdx][p.shadeIdx];
+            isRocketSpark = true;
           } else {
             // Align icon color strictly with highlighted manifesto verb (Blue, Green, Red, Amber)
             sprite = shadeSprites[ICON_COLOR_MAP[activeIconIdx]][p.shadeIdx];
@@ -1877,7 +1894,8 @@ const App = {
         }
 
         const twinkle = p.isDust ? (0.65 + 0.35 * Math.sin(t * 2.0 + p.randVal * 40.0)) : 1;
-        const baseAlpha = p.isDust ? (isLight ? 0.34 : 0.42) * twinkle : (isLight ? 0.90 : 0.88);
+        const darkSparkAlpha = isRocketSpark ? 0.64 : 0.86;
+        const baseAlpha = p.isDust ? (isLight ? 0.34 : 0.40) * twinkle : (isLight ? 0.90 : darkSparkAlpha);
         const waveFade = pM2 > 0.25 && !p.isDust
           ? 0.44 + 0.56 * smoothstep(W * 0.08, W * 0.34, Math.abs(sx - cx))
           : 1;
