@@ -2496,6 +2496,12 @@ const App = {
         : `TIET Patiala · ${hasNumericRoll ? p.rollNumber : (p.email || '@thapar.edu')}`;
     }
 
+    const contribBadge = document.getElementById('contrib-user-badge');
+    if (contribBadge) {
+      const firstWord = (cleanName.split(/\s+/)[0] || 'STUDENT').toUpperCase();
+      contribBadge.textContent = firstWord.slice(0, 14);
+    }
+
     const heroTtBtn = document.getElementById('hero-timetable-btn');
     if (heroTtBtn) {
       heroTtBtn.textContent = p.group
@@ -3337,12 +3343,89 @@ const App = {
         this.closeModal('modal-user-profile');
       });
     }
+
+    // Apply to Contribute form listener (routes all requests to WhatsApp +91 7341177550)
+    const applyContribForm = document.getElementById('form-apply-contribute');
+    if (applyContribForm) {
+      applyContribForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        this.submitContributeApplication();
+      });
+    }
+  },
+
+  submitContributeApplication() {
+    const topicEl = document.getElementById('contrib-topic-select');
+    const phoneEl = document.getElementById('contrib-whatsapp-input');
+    const commentsEl = document.getElementById('contrib-comments-input');
+    const sentBanner = document.getElementById('contrib-sent-banner');
+    const waFallback = document.getElementById('contrib-wa-fallback-link');
+
+    const rawPhone = (phoneEl?.value || '').replace(/\D/g, '');
+    const normalizedPhone = rawPhone.length > 10 && rawPhone.startsWith('91')
+      ? rawPhone.slice(-10)
+      : rawPhone;
+
+    if (normalizedPhone.length !== 10) {
+      this.showToast('Please enter a valid 10-digit WhatsApp number.', 'error');
+      if (phoneEl) phoneEl.focus();
+      return;
+    }
+
+    const profile = window.THAPAR_DATA?.userProfile || {};
+    const senderName = (profile.name || 'TIET Student').trim();
+    const senderEmail = (profile.email || '').trim();
+    const senderBatch = (profile.group || '').trim();
+    const helpTopic = (topicEl?.value || 'Resources & Notes').trim();
+    const comments = (commentsEl?.value || '').trim();
+
+    const lines = [
+      '*ThaparPulse — Apply to Contribute*',
+      `Name: ${senderName}`,
+      ...(senderEmail ? [`Email: ${senderEmail}`] : []),
+      ...(senderBatch ? [`Batch: ${senderBatch}`] : []),
+      `Help Area: ${helpTopic}`,
+      `WhatsApp: +91 ${normalizedPhone}`,
+      `Comments: ${comments || 'Hello! I would like to contribute.'}`
+    ];
+
+    const targetNumber = '917341177550';
+    const waUrl = `https://wa.me/${targetNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
+
+    try {
+      const history = JSON.parse(localStorage.getItem('thapar_contrib_requests') || '[]');
+      history.unshift({
+        name: senderName,
+        email: senderEmail,
+        batch: senderBatch,
+        topic: helpTopic,
+        whatsapp: `+91${normalizedPhone}`,
+        comments,
+        target: '+917341177550',
+        submittedAt: Date.now()
+      });
+      localStorage.setItem('thapar_contrib_requests', JSON.stringify(history.slice(0, 20)));
+    } catch (e) { }
+
+    if (waFallback) waFallback.href = waUrl;
+    if (sentBanner) sentBanner.style.display = 'block';
+
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    this.showToast('Opening WhatsApp to send application to +91 7341177550 🚀', 'success');
   },
 
   openModal(modalId) {
     if (typeof this.closeUserMenu === 'function') this.closeUserMenu();
-    if (modalId === 'modal-user-profile') {
+    if (modalId === 'modal-user-profile' || modalId === 'modal-contrib-pyq') {
       this.updateProfileUI();
+    }
+    if (modalId === 'modal-contrib-pyq') {
+      const sentBanner = document.getElementById('contrib-sent-banner');
+      if (sentBanner) sentBanner.style.display = 'none';
+      setTimeout(() => {
+        const waInput = document.getElementById('contrib-whatsapp-input');
+        if (waInput) waInput.focus();
+      }, 150);
     }
     const modal = document.getElementById(modalId);
     if (modal) modal.classList.add('active');

@@ -5687,3 +5687,195 @@ code {
     gap: 1.25rem;
   }
 }
+
+/* =========================================================================
+   APPLY TO CONTRIBUTE MODAL (WHATSAPP ROUTING TO +91 7341177550)
+   ========================================================================= */
+.contrib-modal-card {
+  max-width: 490px;
+  padding: 1.5rem 1.65rem 1.7rem;
+}
+
+.contrib-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-right: 2.85rem;
+  margin-bottom: 1.35rem;
+}
+
+.contrib-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.contrib-back-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease;
+}
+
+.contrib-back-btn:hover {
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.contrib-modal-title {
+  font-size: 1.22rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contrib-user-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.78rem;
+  border-radius: 9999px;
+  background: rgba(31, 214, 90, 0.13);
+  border: 1px solid rgba(31, 214, 90, 0.36);
+  color: var(--g-green);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.contrib-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.contrib-label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--fg-soft);
+  margin-bottom: 0.5rem;
+}
+
+.contrib-label-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.contrib-label-wa svg {
+  color: var(--g-green);
+  flex-shrink: 0;
+}
+
+.contrib-control {
+  background: var(--bg-sunk);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 0.82rem 0.95rem;
+  font-size: 0.95rem;
+}
+
+.contrib-phone-group {
+  display: flex;
+  align-items: stretch;
+  background: var(--bg-sunk);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.contrib-phone-group:focus-within {
+  border-color: var(--fg);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--fg) 14%, transparent);
+}
+
+.contrib-phone-prefix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.95rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--fg);
+  border-right: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  flex-shrink: 0;
+}
+
+.contrib-phone-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 0.96rem;
+  padding: 0.82rem 0.95rem;
+}
+
+.contrib-phone-input::placeholder {
+  color: var(--muted);
+}
+
+.contrib-submit-btn {
+  width: 100%;
+  margin-top: 0.45rem;
+  padding: 0.92rem 1.25rem;
+  border: none;
+  border-radius: 14px;
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.contrib-submit-btn:hover {
+  transform: translateY(-1px);
+  opacity: 0.94;
+}
+
+.contrib-sent-banner {
+  margin-top: 0.9rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background: rgba(31, 214, 90, 0.1);
+  border: 1px solid rgba(31, 214, 90, 0.34);
+  text-align: center;
+}
+
+.contrib-sent-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--g-green);
+  margin: 0;
+}
+
+.contrib-sent-sub {
+  font-size: 0.78rem;
+  color: var(--fg-soft);
+  margin: 0.25rem 0 0;
+}
