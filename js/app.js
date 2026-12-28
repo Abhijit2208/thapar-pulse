@@ -3740,6 +3740,23 @@ const App = {
     this.openModal('modal-about-tp');
   },
 
+  openDiscordConnect() {
+    this.openModal('modal-discord-connect');
+  },
+
+  async copyDiscordHandleAndOpen() {
+    const handle = 'abhii_228';
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(handle);
+      }
+      this.showToast(`Copied Discord username '${handle}' — paste in Add Friend!`, 'success');
+    } catch (e) {
+      this.showToast(`Add '${handle}' on Discord!`, 'info');
+    }
+    window.open('https://discord.com/channels/@me', '_blank', 'noopener,noreferrer');
+  },
+
   // =========================================================================
   // STICKY HORIZONTAL RESOURCES SHOWCASE, STACKING CARDS, MAP, TEAM & PROFILE
   // =========================================================================

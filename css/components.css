@@ -4831,11 +4831,13 @@ body[data-view="workspace"][data-workspace-group="resource-sub"] .workspace-reso
   margin-top: 1.15rem;
 }
 
-.tp-footer-socials a {
+.tp-footer-socials a,
+.tp-footer-socials button {
   width: 34px;
   height: 34px;
   border-radius: 9999px;
   border: 1px solid var(--line-strong);
+  background: transparent;
   display: grid;
   place-items: center;
   font-family: var(--font-mono);
@@ -4843,10 +4845,12 @@ body[data-view="workspace"][data-workspace-group="resource-sub"] .workspace-reso
   font-weight: 700;
   color: var(--fg);
   text-decoration: none;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 
-.tp-footer-socials a:hover {
+.tp-footer-socials a:hover,
+.tp-footer-socials button:hover {
   background: var(--fg);
   color: var(--bg);
   border-color: var(--fg);
