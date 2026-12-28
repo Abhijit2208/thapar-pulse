@@ -1657,6 +1657,8 @@ const App = {
       eggBurst: 0,
       pointerX: 0,
       pointerY: 0,
+      smoothPtrX: 0,
+      smoothPtrY: 0,
       mouseScreenX: -9999,
       mouseScreenY: -9999,
       pointerActive: false,
@@ -1768,6 +1770,9 @@ const App = {
 
       const targetMouse = state.pointerActive ? 1 : 0;
       state.mouseStrength += (targetMouse - state.mouseStrength) * (1 - Math.exp(-7 * dt));
+      const kPtr = 1 - Math.exp(-7.5 * dt);
+      state.smoothPtrX += ((state.pointerActive ? state.pointerX : 0) - state.smoothPtrX) * kPtr;
+      state.smoothPtrY += ((state.pointerActive ? state.pointerY : 0) - state.smoothPtrY) * kPtr;
 
       ctx.clearRect(0, 0, W, H);
 
@@ -1790,8 +1795,8 @@ const App = {
       const iconY = desktop ? H * 0.50 : H * 0.34;
       const iconScale = desktop ? Math.min(W * 0.125, H * 0.175) : Math.min(W * 0.19, 95);
 
-      const waveX = W * 0.5;
-      const waveY = H * 0.54;
+      const waveX = W * 0.5 + state.smoothPtrX * (desktop ? 52 : 18);
+      const waveY = H * 0.54 - state.smoothPtrY * (desktop ? 38 : 14);
       const waveScaleX = W * 0.53;
       const waveScaleY = Math.min(H * 0.36, 260);
 
@@ -1802,8 +1807,8 @@ const App = {
         cy = cy * (1 - state.eggForm) + (H * 0.48) * state.eggForm;
       }
 
-      const yaw = state.pointerX * 0.36 * (1 - 0.72 * m2) + (m1 * (1 - m2) * Math.sin(t * 0.55) * 0.25);
-      const pitch = -state.pointerY * (0.22 + 0.10 * m2);
+      const yaw = state.smoothPtrX * (0.36 - 0.12 * m2) + (m1 * (1 - m2) * Math.sin(t * 0.55) * 0.25);
+      const pitch = -state.smoothPtrY * (0.22 + 0.16 * m2);
       const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
       const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
 
@@ -1838,7 +1843,7 @@ const App = {
         const ix = p.isDust ? (p.lx * logoScale * 0.9) : (ixNorm * iconScale + lift * (p.randVal - 0.5) * 0.16);
         const iy = p.isDust ? (p.ly * logoScale * 0.9) : (iyNorm * iconScale - lift * (1 + p.randVal * 0.25));
 
-        // 3D twisted silk ribbon wave (billowing curtains + pinched crossover waists + luminous edges)
+        // 3D twisted silk ribbon wave that swells, bends & flows dynamically along the cursor
         let wx, wy, wz = 0;
         if (p.isDust) {
           wx = p.lx * logoScale * 1.1;
@@ -1847,12 +1852,16 @@ const App = {
         } else {
           const u = p.wu;
           const v = p.wv;
-          const spineY = Math.sin(u * 2.05 - t * 0.38) * 0.24 + Math.cos(u * 1.1 + t * 0.26) * 0.12;
-          const twist = u * 2.35 - t * 0.56;
-          const ribbonHalfW = 0.27 + 0.12 * Math.sin(u * 1.55 + t * 0.34);
+          const du = u - state.smoothPtrX * 1.15;
+          const cursorWave = Math.exp(-du * du * 2.2) * state.mouseStrength;
+          const spineY = Math.sin(u * 2.05 - t * 0.38 + state.smoothPtrX * 0.45 * state.mouseStrength) * 0.24
+            + Math.cos(u * 1.1 + t * 0.26) * 0.12
+            - state.smoothPtrY * 0.34 * cursorWave;
+          const twist = u * 2.35 - t * 0.56 + state.smoothPtrX * 1.1 * state.mouseStrength + cursorWave * 0.5;
+          const ribbonHalfW = 0.27 + 0.12 * Math.sin(u * 1.55 + t * 0.34) + 0.13 * cursorWave;
           wx = u * waveScaleX;
           wy = (spineY + v * ribbonHalfW * Math.sin(twist + v * 0.22) + p.wy) * waveScaleY;
-          wz = v * ribbonHalfW * Math.cos(twist) * 145;
+          wz = v * ribbonHalfW * Math.cos(twist) * 155;
         }
 
         let rx = (lx * (1 - pM1) + ix * pM1) * (1 - pM2) + wx * pM2;
@@ -1896,13 +1905,13 @@ const App = {
           const dx = sx - state.mouseScreenX;
           const dy = sy - state.mouseScreenY;
           const dist = Math.hypot(dx, dy);
-          const repR = 132;
+          const repR = 132 + 46 * pM2;
           if (dist < repR && dist > 0.5) {
             const f = smoothstep(repR, 0, dist) * state.mouseStrength * (p.isDust ? 0.45 : 1.0);
-            const push = f * (54 + p.randVal * 24);
-            sx += (dx / dist) * push + (-dy / dist) * f * 14 * (p.randVal - 0.5);
-            sy += (dy / dist) * push + (dx / dist) * f * 14 * (p.randVal - 0.5);
-            glowBoost = f * 0.55;
+            const push = f * (54 + 22 * pM2 + p.randVal * 26);
+            sx += (dx / dist) * push + (-dy / dist) * f * 16 * (p.randVal - 0.5);
+            sy += (dy / dist) * push + (dx / dist) * f * 16 * (p.randVal - 0.5);
+            glowBoost = f * (0.55 + 0.2 * pM2);
           }
         }
 
@@ -2041,7 +2050,7 @@ const App = {
 
   initMagneticButtons() {
     if (window.matchMedia('(hover: none)').matches) return;
-    document.querySelectorAll('.gdg-cta-primary, #hero-allotment-btn').forEach((btn) => {
+    document.querySelectorAll('.gdg-cta-primary, .gdg-wave-actions .gdg-cta-secondary').forEach((btn) => {
       if (btn.dataset.magBound) return;
       btn.dataset.magBound = '1';
       btn.addEventListener('pointermove', (e) => {
@@ -2057,6 +2066,24 @@ const App = {
         btn.style.transform = '';
       });
     });
+
+    const waveSec = document.getElementById('join-campus-cta');
+    const waveInner = waveSec ? waveSec.querySelector('.gdg-wave-inner') : null;
+    if (waveSec && waveInner && !waveSec.dataset.waveMagBound) {
+      waveSec.dataset.waveMagBound = '1';
+      waveSec.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = waveSec.getBoundingClientRect();
+        const nx = (e.clientX - (r.left + r.width / 2)) / Math.max(1, r.width / 2);
+        const ny = (e.clientY - (r.top + r.height / 2)) / Math.max(1, r.height / 2);
+        waveInner.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)';
+        waveInner.style.transform = `translate3d(${(nx * 10).toFixed(1)}px, ${(ny * 7).toFixed(1)}px, 0)`;
+      }, { passive: true });
+      waveSec.addEventListener('pointerleave', () => {
+        waveInner.style.transition = 'transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)';
+        waveInner.style.transform = '';
+      });
+    }
   },
 
   initSplitReveal() {
