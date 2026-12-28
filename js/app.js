@@ -2187,7 +2187,7 @@ const App = {
 
   syncRealStats() {
     const td = window.THAPAR_DATA || {};
-    const resourcesCount = Array.isArray(td.academicVault) ? td.academicVault.length : 59;
+    const resourcesCount = Array.isArray(td.academicVault) ? td.academicVault.length : 216;
     const mapCount = Array.isArray(td.campusMapNodes) ? td.campusMapNodes.length : 14;
     const semCount = td.semesterPresets ? Object.keys(td.semesterPresets).length : 8;
     const ttGroups = (window.TimetableModule && Array.isArray(window.TimetableModule.allGroups) && window.TimetableModule.allGroups.length)
@@ -2982,6 +2982,8 @@ const App = {
       window.TimetableModule.render();
     }
     if (activeTabId === 'vault' && window.AcademicModule && typeof window.AcademicModule.render === 'function') {
+      if (typeof window.AcademicModule.updatePoolButtons === 'function') window.AcademicModule.updatePoolButtons();
+      if (typeof window.AcademicModule.renderFolderGrid === 'function') window.AcademicModule.renderFolderGrid();
       window.AcademicModule.render();
     }
 
@@ -4188,7 +4190,7 @@ const App = {
       color: '#4285F4',
       variant: 'gold-blue',
       rollHint: 'TIET Patiala · CSE',
-      contrib: "Creator & Lead of ThaparPulse — built the @thapar.edu Google OAuth gateway, 502-batch timetable engine, 59 Pool A/B resources, 75% attendance protection, and interactive particle UI."
+      contrib: "Creator & Lead of ThaparPulse — built the @thapar.edu Google OAuth gateway, 502-batch timetable engine, Pool A/B & PrepX resources, 75% attendance protection, and interactive particle UI."
     };
     const roadmaps = (window.THAPAR_DATA && window.THAPAR_DATA.roadmapItems) || [];
     const ttGroups = (window.TimetableModule && Array.isArray(window.TimetableModule.allGroups) && window.TimetableModule.allGroups.length)
@@ -4196,7 +4198,7 @@ const App = {
       : 502;
     const vaultCount = (window.THAPAR_DATA && Array.isArray(window.THAPAR_DATA.academicVault))
       ? window.THAPAR_DATA.academicVault.length
-      : 59;
+      : 216;
 
     if (grid) {
       const initials = lead.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
@@ -4229,7 +4231,7 @@ const App = {
 
             <div class="tp-lead-specs-row">
               <span class="tp-lead-spec-chip" data-stat="batches-groups">${ttGroups} Groups</span>
-              <span class="tp-lead-spec-chip">${vaultCount} Pool A/B Files</span>
+              <span class="tp-lead-spec-chip">${vaultCount} Pool A/B &amp; PrepX</span>
               <span class="tp-lead-spec-chip">@thapar.edu Google Auth</span>
               <span class="tp-lead-spec-chip">75% Bunk Shield</span>
             </div>
@@ -4256,7 +4258,7 @@ const App = {
     const marqueeItems = [
       { label: lead.name, tag: 'Project Lead', color: '#4285F4', action: "App.openView('team')" },
       { label: lead.name, tag: 'Systems & Particle UI', color: '#EA4335', action: "App.openView('about')" },
-      { label: 'ThaparConnect Archive', tag: `${vaultCount} Pool A/B Files`, color: '#FBBC04', action: "App.openView('resources', 'vault')" },
+      { label: 'Pool A/B & PrepX Vault', tag: `${vaultCount} Study Resources`, color: '#FBBC04', action: "App.openView('resources', 'vault')" },
       { label: 'tiet.pages.dev', tag: `${ttGroups} Batch Timetables`, color: '#34A853', action: "App.openView('timetable')" },
       { label: 'Webkiosk 75% Rules', tag: 'Attendance Shield', color: '#4285F4', action: "App.openView('resources', 'dashboard')" },
       { label: 'Apply to Contribute', tag: 'WhatsApp +91 7341177550', color: '#34A853', action: "App.openModal('modal-contrib-pyq')" }

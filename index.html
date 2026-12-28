@@ -76,8 +76,8 @@
     rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/index.css?v=70">
-  <link rel="stylesheet" href="css/components.css?v=70">
+  <link rel="stylesheet" href="css/index.css?v=71">
+  <link rel="stylesheet" href="css/components.css?v=71">
   <script>try { var t = localStorage.getItem('thapar_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); } catch (e) { }</script>
 
   <!-- PWA Manifest & Mobile App Capabilities -->
@@ -838,9 +838,9 @@
                   </div>
                   <p class="gdg-wing-sub">Dedicated folders for PPTs, Lectures, Quizzes, MST &amp; EST papers across both Pools.</p>
                   <div class="gdg-wing-tags">
-                    <span class="gdg-mono-chip">Pool A · Pool B</span>
-                    <span class="gdg-mono-chip">MST / EST</span>
-                    <span class="gdg-mono-meta">50+ files</span>
+                    <span class="gdg-mono-chip">Pool A · B · 2nd Yr</span>
+                    <span class="gdg-mono-chip">5 Folders / Subj</span>
+                    <span class="gdg-mono-meta"><span data-stat="resources">216</span> files</span>
                   </div>
                 </div>
               </div>
@@ -1016,8 +1016,8 @@
             <div class="gdg-stat-label"><span class="gdg-stat-dot" style="background: var(--g-blue);"></span>BUILT FOR TIET (SESSION 26–27)</div>
           </div>
           <div class="gdg-stat-cell">
-            <div class="gdg-stat-num" data-count-target="59" data-stat="resources">59</div>
-            <div class="gdg-stat-label"><span class="gdg-stat-dot" style="background: var(--g-red);"></span>POOL A/B FILES &amp; PYQ PACKS</div>
+            <div class="gdg-stat-num" data-count-target="216" data-stat="resources">216</div>
+            <div class="gdg-stat-label"><span class="gdg-stat-dot" style="background: var(--g-red);"></span>POOL A/B &amp; PREPX RESOURCES</div>
           </div>
           <div class="gdg-stat-cell">
             <div class="gdg-stat-num" data-count-target="502" data-stat="batches">502</div>
@@ -1316,9 +1316,9 @@
                 <p class="tp-studio-serif">Pool A &amp; B organized cleanly.</p>
                 <p class="tp-studio-desc">Switch between Pool A and Pool B subjects with dedicated folders for PPT slides, Lecture notes, Quizzes &amp; Tutorials, MST papers, EST papers, and reference Books.</p>
                 <div class="gdg-wing-tags" style="margin-top: 1.15rem;">
-                  <span class="gdg-mono-chip">Pool A · B</span>
-                  <span class="gdg-mono-chip">8 Folders</span>
-                  <span class="gdg-mono-meta">50+ Files</span>
+                  <span class="gdg-mono-chip">Pool A · B · 2nd Yr</span>
+                  <span class="gdg-mono-chip">5 Folders / Subject</span>
+                  <span class="gdg-mono-meta"><span data-stat="resources">216</span> Files</span>
                 </div>
               </div>
             </article>
@@ -1646,8 +1646,8 @@
                 <div class="gdg-stat-label"><span class="gdg-stat-dot" style="background: var(--g-red);"></span>INTEGRATED CAMPUS SYSTEMS</div>
               </div>
               <div class="gdg-stat-cell">
-                <div class="gdg-stat-num" data-stat="resources">59</div>
-                <div class="gdg-stat-label"><span class="gdg-stat-dot" style="background: var(--g-yellow);"></span>POOL A &amp; B ARCHIVE FILES</div>
+                <div class="gdg-stat-num" data-stat="resources">216</div>
+                <div class="gdg-stat-label"><span class="gdg-stat-dot" style="background: var(--g-yellow);"></span>POOL A/B &amp; PREPX ARCHIVES</div>
               </div>
               <div class="gdg-stat-cell">
                 <div class="gdg-stat-num" data-stat="semesters">8</div>
@@ -1726,8 +1726,8 @@
               <div class="tp-story-item" style="--st-color: #FBBC04;">
                 <span class="tp-story-node" aria-hidden="true"></span>
                 <span class="tp-story-year font-mono-label">2026 · ARCHIVES &amp; TIMETABLE</span>
-                <h4>59 Pool A/B Files &amp; 502-Batch Timetable JSON</h4>
-                <p>Aggregated student Google Drive packs, ThaparConnect Pool A/B PYQs, tutorial sheets, and live <code>tiet.pages.dev</code> timetable data across all <span data-stat="batches">502</span> student groups into folder-sorted workspaces.</p>
+                <h4><span data-stat="resources">216</span> Pool A/B &amp; PrepX Archives · <span data-stat="batches">502</span>-Batch Timetable</h4>
+                <p>Aggregated student Google Drive packs, PrepX Year 1 &amp; 2 subject vaults, ThaparConnect Pool A/B PYQs, tutorial sheets, and live <code>tiet.pages.dev</code> timetable data across all <span data-stat="batches">502</span> student groups into 5-folder subject workspaces.</p>
               </div>
 
               <div class="tp-story-item" style="--st-color: #34A853;">
@@ -2319,38 +2319,40 @@
               <option value="all">📚 All Subjects</option>
             </select>
 
-            <!-- Pool Filter Row -->
+            <!-- Pool / Year Filter Row -->
             <div class="filter-pills" style="margin-bottom: 0; width: 100%;">
               <button class="filter-pill vault-pool-btn active" data-pool="all"
                 onclick="AcademicModule.setPoolFilter('all')">🌐 All Pools &amp; Years</button>
               <button class="filter-pill vault-pool-btn" data-pool="Pool A"
-                onclick="AcademicModule.setPoolFilter('Pool A')">🅰️ Pool A (38)</button>
+                onclick="AcademicModule.setPoolFilter('Pool A')">🅰️ Pool A · Sem 1</button>
               <button class="filter-pill vault-pool-btn" data-pool="Pool B"
-                onclick="AcademicModule.setPoolFilter('Pool B')">🅱️ Pool B (15)</button>
+                onclick="AcademicModule.setPoolFilter('Pool B')">🅱️ Pool B · Sem 2</button>
+              <button class="filter-pill vault-pool-btn" data-pool="2nd Year"
+                onclick="AcademicModule.setPoolFilter('2nd Year')">2️⃣ 2nd Year · Sem 3/4</button>
             </div>
 
             <!-- Type / Format Filter Row -->
             <div class="filter-pills" style="margin-bottom: 0; width: 100%;">
               <button class="filter-pill vault-type-btn active" data-type="all"
                 onclick="AcademicModule.setTypeFilter('all')">All Materials</button>
+              <button class="filter-pill vault-type-btn" data-type="PYQs"
+                onclick="AcademicModule.setTypeFilter('PYQs')">📑 PYQs Folder</button>
               <button class="filter-pill vault-type-btn" data-type="MST"
                 onclick="AcademicModule.setTypeFilter('MST')">📄 MST Papers</button>
               <button class="filter-pill vault-type-btn" data-type="EST"
                 onclick="AcademicModule.setTypeFilter('EST')">📄 EST Papers</button>
-              <button class="filter-pill vault-type-btn" data-type="PYQ"
-                onclick="AcademicModule.setTypeFilter('PYQ')">📑 AUX / Quiz PYQs</button>
-              <button class="filter-pill vault-type-btn" data-type="Notes"
-                onclick="AcademicModule.setTypeFilter('Notes')">📝 Notes &amp; Lectures</button>
+              <button class="filter-pill vault-type-btn" data-type="Lectures"
+                onclick="AcademicModule.setTypeFilter('Lectures')">📝 Lectures &amp; Notes</button>
               <button class="filter-pill vault-type-btn" data-type="Assignments"
                 onclick="AcademicModule.setTypeFilter('Assignments')">📋 Assignments / Tuts</button>
               <button class="filter-pill vault-type-btn" data-type="Books"
-                onclick="AcademicModule.setTypeFilter('Books')">📕 Books</button>
+                onclick="AcademicModule.setTypeFilter('Books')">📕 Books &amp; Syllabus</button>
+              <button class="filter-pill vault-type-btn" data-type="Others"
+                onclick="AcademicModule.setTypeFilter('Others')">📦 Others / Playlists / ZIP</button>
               <button class="filter-pill vault-type-btn vault-ppt-pill" data-type="PPT"
                 onclick="AcademicModule.setTypeFilter('PPT')">📊 PPT Slides</button>
-              <button class="filter-pill vault-type-btn vault-doc-pill" data-type="DOC"
-                onclick="AcademicModule.setTypeFilter('DOC')">📝 Word Docs</button>
               <button class="filter-pill vault-type-btn" data-type="LINK"
-                onclick="AcademicModule.setTypeFilter('LINK')">🎥 Playlists / Links</button>
+                onclick="AcademicModule.setTypeFilter('LINK')">🎥 Video Links</button>
             </div>
 
             <!-- Branch Filter Row -->
@@ -2370,8 +2372,8 @@
             </div>
           </div>
 
-          <!-- Interactive Folder-Wise Resource Selector -->
-          <div class="vault-folders-grid" id="vault-folders-grid" aria-label="Resource Folders"></div>
+          <!-- Interactive Subject-Wise 5-Folder Explorer (Assignments · Books · Lectures · Others · PYQs) -->
+          <div class="vault-subject-explorer" id="vault-folders-grid" aria-label="Subject Folders"></div>
 
           <!-- Vault Grid -->
           <div class="vault-grid" id="academic-vault-grid">
@@ -3829,18 +3831,18 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts in dependency order -->
-  <script src="js/pool_resources.js?v=70"></script>
-  <script src="js/data.js?v=70"></script>
-  <script src="js/attendance.js?v=70"></script>
-  <script src="js/rideshare.js?v=70"></script>
-  <script src="js/mess.js?v=70"></script>
-  <script src="js/academic.js?v=70"></script>
-  <script src="js/marketplace.js?v=70"></script>
-  <script src="js/societies.js?v=70"></script>
-  <script src="js/feed.js?v=70"></script>
-  <script src="js/timetable.js?v=70"></script>
-  <script src="js/campus-map.js?v=70"></script>
-  <script src="js/app.js?v=70"></script>
+  <script src="js/pool_resources.js?v=71"></script>
+  <script src="js/data.js?v=71"></script>
+  <script src="js/attendance.js?v=71"></script>
+  <script src="js/rideshare.js?v=71"></script>
+  <script src="js/mess.js?v=71"></script>
+  <script src="js/academic.js?v=71"></script>
+  <script src="js/marketplace.js?v=71"></script>
+  <script src="js/societies.js?v=71"></script>
+  <script src="js/feed.js?v=71"></script>
+  <script src="js/timetable.js?v=71"></script>
+  <script src="js/campus-map.js?v=71"></script>
+  <script src="js/app.js?v=71"></script>
 
 </body>
 

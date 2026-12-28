@@ -706,6 +706,9 @@ const THAPAR_DATA = {
     {
       id: "pyq-1",
       courseCode: "UCS415",
+      subject: "Design & Analysis of Algorithms",
+      pool: "2nd Year",
+      category: "PYQs",
       title: "Design & Analysis of Algorithms - EST 2025 Solved Paper",
       type: "EST",
       format: "PDF",
@@ -736,6 +739,9 @@ const THAPAR_DATA = {
     {
       id: "pyq-2",
       courseCode: "UCS303",
+      subject: "Operating Systems",
+      pool: "2nd Year",
+      category: "Lectures",
       title: "Operating Systems - Complete Lecture Slides & Architecture",
       type: "PPT",
       format: "PPT",
@@ -766,6 +772,9 @@ const THAPAR_DATA = {
     {
       id: "pyq-3",
       courseCode: "UTA018",
+      subject: "Object-Oriented Programming",
+      pool: "2nd Year",
+      category: "Assignments",
       title: "OOP in C++ Lab Manual & Assignment Code Report",
       type: "DOC",
       format: "DOC",
@@ -792,6 +801,9 @@ const THAPAR_DATA = {
     {
       id: "pyq-4",
       courseCode: "UMA010",
+      subject: "Calculus for Engineers",
+      pool: "Pool A",
+      category: "PYQs",
       title: "Mathematics-I (Calculus & Linear Algebra) Past 5 Year Papers",
       type: "EST",
       format: "PDF",
@@ -818,6 +830,9 @@ const THAPAR_DATA = {
     {
       id: "pyq-5",
       courseCode: "UEE001",
+      subject: "Electrical & Electronic Engineering",
+      pool: "Pool A",
+      category: "Lectures",
       title: "Electrical & Electronics Formula Summary Presentation",
       type: "PPT",
       format: "PPT",
@@ -844,6 +859,9 @@ const THAPAR_DATA = {
     {
       id: "pyq-6",
       courseCode: "UCS405",
+      subject: "Discrete Mathematical Structures",
+      pool: "2nd Year",
+      category: "PYQs",
       title: "Discrete Mathematical Structures MST Solved Paper",
       type: "MST",
       format: "PDF",
@@ -1705,7 +1723,7 @@ const THAPAR_DATA = {
       color: "#4285F4",
       variant: "gold-blue",
       rollHint: "TIET Patiala · CSE",
-      contrib: "Creator & Lead of ThaparPulse — built the @thapar.edu Google OAuth gateway, 502-batch timetable engine, 59 Pool A/B resources, 75% attendance protection, and interactive particle UI."
+      contrib: "Creator & Lead of ThaparPulse — built the @thapar.edu Google OAuth gateway, 502-batch timetable engine, 216 Pool A/B & PrepX resources, 75% attendance protection, and interactive particle UI."
     }
   ],
 

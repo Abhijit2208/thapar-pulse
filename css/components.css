@@ -2550,12 +2550,14 @@
   color: var(--danger-rose);
 }
 
-.paper-type-tag.notes {
+.paper-type-tag.notes,
+.paper-type-tag.folder {
   background: rgba(251, 188, 4, 0.16);
   color: var(--tiet-gold);
 }
 
-.paper-type-tag.ppt {
+.paper-type-tag.ppt,
+.paper-type-tag.zip {
   background: rgba(251, 188, 4, 0.18);
   color: var(--tiet-gold);
 }
@@ -5197,75 +5199,218 @@ body[data-view="workspace"][data-workspace-group="resource-sub"] .workspace-reso
 }
 
 /* =========================================================================
-   VAULT FOLDERS GRID, INTERACTIVE POLLS, COURSE SGPA, ABOUT, TEAM & PROFILE
+   SUBJECT-WISE 5-FOLDER EXPLORER (ASSIGNMENTS, BOOKS, LECTURES, OTHERS, PYQS)
    ========================================================================= */
-.vault-folders-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.9rem;
-  margin: 1.25rem 0 1.75rem;
+.vault-subject-explorer {
+  display: flex;
+  flex-direction: column;
+  gap: 2.35rem;
+  margin: 1.5rem 0 2rem;
 }
 
-@media (max-width: 900px) {
-  .vault-folders-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.vault-subject-block {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.vault-subject-block:last-child {
+  border-bottom: none;
+  padding-bottom: 0.5rem;
+}
+
+.vault-subject-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.vault-subject-title {
+  font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  margin: 0;
+  line-height: 1.15;
+}
+
+.vault-subject-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.vault-pool-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-sunk);
+  color: var(--muted);
+}
+
+.vault-five-folders-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: clamp(1rem, 3.2vw, 2.6rem);
+  padding-left: 0.35rem;
+}
+
+.vault-win-folder-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.52rem;
+  min-width: 82px;
+  padding: 0.55rem 0.65rem;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease;
+}
+
+.vault-win-folder-btn:hover {
+  transform: translateY(-4px);
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+  border-color: var(--line);
+}
+
+.vault-win-folder-btn.is-open {
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow: 0 8px 24px rgba(251, 191, 36, 0.12);
+}
+
+.vault-win-folder-btn.is-empty {
+  opacity: 0.55;
+}
+
+.vault-win-folder-btn.is-empty:hover {
+  opacity: 0.85;
+}
+
+.vault-win-folder-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 54px;
+}
+
+.vault-win-folder-svg {
+  width: 64px;
+  height: 52px;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.24));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+}
+
+.vault-folder-flap {
+  transform-origin: bottom center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vault-win-folder-btn:hover .vault-win-folder-svg,
+.vault-win-folder-btn.is-open .vault-win-folder-svg {
+  transform: scale(1.07);
+  filter: drop-shadow(0 10px 18px rgba(251, 191, 36, 0.26));
+}
+
+.vault-win-folder-btn:hover .vault-folder-flap,
+.vault-win-folder-btn.is-open .vault-folder-flap {
+  transform: scaleY(0.92) skewX(-3deg);
+}
+
+.vault-win-folder-badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: var(--bg-elev);
+  border: 1.5px solid #FBBF24;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.32);
+}
+
+.vault-win-folder-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: -0.01em;
+}
+
+.vault-subject-drawer {
+  margin-top: 0.35rem;
+  padding: 1.15rem;
+  border-radius: 20px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--bg-sunk) 78%, transparent);
+  animation: vaultDrawerReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vaultDrawerReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.vault-folder-card {
+.vault-drawer-head {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  padding: 1rem 1.05rem;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: var(--bg-elev);
-  color: var(--fg);
-  cursor: pointer;
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.vault-folder-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--folder-accent);
-}
-
-.vault-folder-card.active {
-  border-color: var(--folder-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--folder-accent) 28%, transparent);
-  background: color-mix(in srgb, var(--folder-accent) 8%, var(--bg-elev));
-}
-
-.vault-folder-top {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.55rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line);
 }
 
-.vault-folder-icon {
-  font-size: 1.35rem;
+.vault-drawer-grid {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
 
-.vault-folder-count {
-  font-size: 0.72rem;
-  padding: 0.16rem 0.5rem;
-  border-radius: 9999px;
-  background: var(--bg-sunk);
-  border: 1px solid var(--line);
-}
-
-.vault-folder-name {
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
-.vault-folder-sub {
-  font-size: 0.74rem;
+.vault-drawer-empty {
+  text-align: center;
+  padding: 1.5rem 1rem;
   color: var(--muted);
-  margin-top: 0.15rem;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 640px) {
+  .vault-five-folders-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-left: 0;
+  }
+
+  .vault-win-folder-btn {
+    min-width: 0;
+  }
 }
 
 .tp-polls-grid {
