@@ -3,8 +3,8 @@ const TimetableModule = {
   allGroups: [],
   selectedGroup: '',
 
-  TIME_SLOTS: ['08:00 AM','08:50 AM','09:40 AM','10:30 AM','11:20 AM','12:10 PM','01:00 PM','01:50 PM','02:40 PM','03:30 PM','04:20 PM'],
-  DAYS: ['Monday','Tuesday','Wednesday','Thursday','Friday'],
+  TIME_SLOTS: ['08:00 AM', '08:50 AM', '09:40 AM', '10:30 AM', '11:20 AM', '12:10 PM', '01:00 PM', '01:50 PM', '02:40 PM', '03:30 PM', '04:20 PM'],
+  DAYS: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
 
   async init() {
     this.bindEvents();
@@ -44,6 +44,17 @@ const TimetableModule = {
     this.allGroups = Object.keys(this.data).sort();
     if (window.App && typeof window.App.syncRealStats === 'function') {
       window.App.syncRealStats();
+    }
+  },
+
+  render() {
+    const group = this.selectedGroup
+      || this._pendingGroup
+      || window.THAPAR_DATA?.userProfile?.group
+      || window.THAPAR_DATA?.counsellingStatus?.classGroup
+      || '1B44';
+    if (this.data && this.allGroups && this.allGroups.length) {
+      this.selectGroup(group);
     }
   },
 
@@ -129,7 +140,7 @@ const TimetableModule = {
     if (!resultsBox) return;
     resultsBox.innerHTML = '';
     const q = query.trim().toLowerCase();
-    
+
     if (!q) {
       resultsBox.style.display = 'none';
       return;
@@ -155,7 +166,7 @@ const TimetableModule = {
       });
       resultsBox.appendChild(div);
     });
-    
+
     resultsBox.style.display = 'block';
   },
 
@@ -245,7 +256,7 @@ const TimetableModule = {
   },
 
   saveSelections(batchId, selections) {
-    try { localStorage.setItem('tt_electives_' + batchId, JSON.stringify(selections)); } catch {}
+    try { localStorage.setItem('tt_electives_' + batchId, JSON.stringify(selections)); } catch { }
   },
 
   renderTable(groupName) {
@@ -258,14 +269,14 @@ const TimetableModule = {
     const selections = this.getSelections(groupName);
 
     tableEl.innerHTML = '';
-    
+
     // Header Row
     const headTr = document.createElement('tr');
     const timeTh = document.createElement('th');
     timeTh.className = 'tt-header-col';
     timeTh.textContent = 'Time';
     headTr.appendChild(timeTh);
-    
+
     this.DAYS.forEach(day => {
       const th = document.createElement('th');
       th.className = 'tt-header-col';
@@ -277,7 +288,7 @@ const TimetableModule = {
     // Data Rows
     this.TIME_SLOTS.forEach(time => {
       const tr = document.createElement('tr');
-      
+
       const timeTd = document.createElement('td');
       timeTd.className = 'tt-time-col';
       timeTd.textContent = this.formatTime(time);
@@ -313,11 +324,11 @@ const TimetableModule = {
 
     const typeClass = this.typeToClass(type);
     td.className = `tt-cell-filled ${typeClass}`;
-    
-    let innerHTML = `<div class="tt-cell-code">${code} ${room ? '<br><span style="opacity:0.7">'+room+'</span>' : ''}</div>`;
+
+    let innerHTML = `<div class="tt-cell-code">${code} ${room ? '<br><span style="opacity:0.7">' + room + '</span>' : ''}</div>`;
     if (name) innerHTML += `<div class="tt-cell-name">${name}</div>`;
     if (week === 1 || week === 2) innerHTML += `<div class="tt-cell-week">Week ${week}</div>`;
-    
+
     td.innerHTML = innerHTML;
     return td;
   },
@@ -331,11 +342,11 @@ const TimetableModule = {
       const typeClass = this.typeToClass(chosen.type);
       td.className = `tt-cell-filled ${typeClass} tt-cell-elective-chosen`;
       td.style.cursor = 'pointer';
-      
+
       let innerHTML = `<div class="tt-cell-code">${chosen.subject_code} <br><span style="opacity:0.7">${chosen.place}</span></div>`;
       innerHTML += `<div class="tt-cell-name">${chosen.subject_name}</div>`;
       innerHTML += `<div class="tt-cell-edit">✎ change</div>`;
-      
+
       td.innerHTML = innerHTML;
       td.addEventListener('click', () => this.openElectiveModal(slot, selKey, batchId, selections));
     } else {
@@ -357,7 +368,7 @@ const TimetableModule = {
 
     // Re-using ThaparPulse Modal structure natively
     const modalId = 'modal-elective-' + Date.now();
-    
+
     const backdrop = document.createElement('div');
     backdrop.className = 'modal-backdrop active';
     backdrop.id = modalId;

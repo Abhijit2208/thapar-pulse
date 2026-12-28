@@ -2876,7 +2876,11 @@ const App = {
     }
 
     if (HOME_SECTIONS[clean]) {
+      this._homeNavLock = clean;
+      if (this._homeNavLockTimer) clearTimeout(this._homeNavLockTimer);
+      this._homeNavLockTimer = setTimeout(() => { this._homeNavLock = null; }, 850);
       this.goHome(false);
+      this.setActiveNavTab(clean);
       const secId = HOME_SECTIONS[clean];
       requestAnimationFrame(() => {
         const el = document.getElementById(secId);
@@ -2929,12 +2933,17 @@ const App = {
     const crumb = document.getElementById('workspace-active-label');
     if (crumb) crumb.textContent = labelMap[activeTabId] || 'CAMPUS WORKSPACE';
 
+    this.setActiveNavTab(isResourceView ? 'resources' : activeTabId);
+
     if (activeTabId === 'profile') this.syncProfileView();
     if (activeTabId === 'team') this.renderFullTeamGrid();
-    if (activeTabId === 'timetable' && window.TimetableModule) window.TimetableModule.render();
-    if (activeTabId === 'vault' && window.AcademicModule) window.AcademicModule.render();
+    if (activeTabId === 'timetable' && window.TimetableModule && typeof window.TimetableModule.render === 'function') {
+      window.TimetableModule.render();
+    }
+    if (activeTabId === 'vault' && window.AcademicModule && typeof window.AcademicModule.render === 'function') {
+      window.AcademicModule.render();
+    }
 
-    this.setActiveNavTab(isResourceView ? 'resources' : activeTabId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   },
 
@@ -2948,6 +2957,7 @@ const App = {
 
     const observer = new IntersectionObserver((entries) => {
       if (document.body.dataset.view === 'workspace') return;
+      if (this._homeNavLock) return;
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           const navTarget = entry.target.dataset.homeNav;
