@@ -1151,6 +1151,8 @@ const App = {
     let mouseY = window.innerHeight / 2;
     let curX = mouseX;
     let curY = mouseY;
+    let lastRenderedX = NaN;
+    let lastRenderedY = NaN;
     let cursorVisible = false;
 
     const HOVER_SELECTORS = 'a, button, [role="button"], [data-cursor], .nav-item, .header-action-btn, .bar-icon-btn, .gdg-wing-card, .hero-scroll-trigger, .mobile-nav-btn, label[for], select';
@@ -1207,13 +1209,21 @@ const App = {
     });
 
     const loop = () => {
-      curX += (mouseX - curX) * 0.32;
-      curY += (mouseY - curY) * 0.32;
-      ring.style.left = `${curX}px`;
-      ring.style.top = `${curY}px`;
-      if (labelEl) {
-        labelEl.style.left = `${curX}px`;
-        labelEl.style.top = `${curY}px`;
+      const dx = mouseX - curX;
+      const dy = mouseY - curY;
+      if (Math.abs(dx) < 0.08 && Math.abs(dy) < 0.08) {
+        curX = mouseX;
+        curY = mouseY;
+      } else {
+        curX += dx * 0.32;
+        curY += dy * 0.32;
+      }
+      const rx = Math.round(curX * 100) / 100;
+      const ry = Math.round(curY * 100) / 100;
+      if (rx !== lastRenderedX || ry !== lastRenderedY) {
+        lastRenderedX = rx;
+        lastRenderedY = ry;
+        container.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
       }
       requestAnimationFrame(loop);
     };
