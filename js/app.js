@@ -2350,9 +2350,64 @@ const App = {
     requestAnimationFrame(update);
   },
 
+  openUserMenu() {
+    const wrap = document.getElementById('user-menu-wrap');
+    const trigger = document.getElementById('user-pill-trigger');
+    const dropdown = document.getElementById('user-profile-dropdown');
+    if (!wrap) return;
+    wrap.classList.add('is-open');
+    if (trigger) trigger.setAttribute('aria-expanded', 'true');
+    if (dropdown) dropdown.setAttribute('aria-hidden', 'false');
+  },
+
+  closeUserMenu() {
+    const wrap = document.getElementById('user-menu-wrap');
+    const trigger = document.getElementById('user-pill-trigger');
+    const dropdown = document.getElementById('user-profile-dropdown');
+    if (!wrap) return;
+    wrap.classList.remove('is-open');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    if (dropdown) dropdown.setAttribute('aria-hidden', 'true');
+  },
+
+  toggleUserMenu(ev) {
+    if (ev && typeof ev.stopPropagation === 'function') {
+      ev.stopPropagation();
+    }
+    const wrap = document.getElementById('user-menu-wrap');
+    if (!wrap) return;
+    if (wrap.classList.contains('is-open')) {
+      this.closeUserMenu();
+    } else {
+      this.openUserMenu();
+    }
+  },
+
+  initUserMenu() {
+    if (this._userMenuBound) return;
+    this._userMenuBound = true;
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('user-menu-wrap');
+      if (wrap && wrap.classList.contains('is-open') && !wrap.contains(e.target)) {
+        this.closeUserMenu();
+      }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        this.closeUserMenu();
+      }
+    });
+  },
+
   lockPortal() {
     const lockScreen = document.getElementById('lock-screen');
     localStorage.setItem('thapar_is_authenticated', 'false');
+    try {
+      if (window.google?.accounts?.id?.disableAutoSelect) {
+        window.google.accounts.id.disableAutoSelect();
+      }
+    } catch (e) { }
+    this.closeUserMenu();
     this.setLockView('google');
     this.hideAllFloatingPopups();
     this.closeModal('modal-onboarding');
@@ -2367,7 +2422,7 @@ const App = {
       }
     }, 60);
 
-    this.showToast('Campus portal locked. Please sign in with your @thapar.edu ID.', 'info');
+    this.showToast('Signed out. Please sign in with your @thapar.edu ID.', 'info');
   },
 
   initProfile() {
@@ -2381,12 +2436,14 @@ const App = {
       } catch (e) { }
     }
 
+    this.initUserMenu();
     this.updateProfileUI();
   },
 
   updateProfileUI() {
     const p = window.THAPAR_DATA.userProfile;
     const nameEls = document.querySelectorAll('.profile-name-val');
+    const emailEls = document.querySelectorAll('.profile-email-val');
     const rollEls = document.querySelectorAll('.profile-roll-val');
     const hostelEls = document.querySelectorAll('.profile-hostel-val');
     const avatarEl = document.getElementById('sidebar-avatar');
@@ -2399,6 +2456,7 @@ const App = {
     const rollText = hasNumericRoll ? `${p.rollNumber} • ${branchDisplay}` : (p.email || 'Verified @thapar.edu');
 
     nameEls.forEach(el => { el.innerText = cleanName; });
+    emailEls.forEach(el => { el.innerText = p.email || 'Verified @thapar.edu'; });
     rollEls.forEach(el => { el.innerText = rollText; });
     hostelEls.forEach(el => { el.innerText = p.hostel || 'TIET Hostel'; });
 
@@ -2680,6 +2738,7 @@ const App = {
   },
 
   openView(targetId, subResource = null) {
+    if (typeof this.closeUserMenu === 'function') this.closeUserMenu();
     const clean = String(targetId || 'home').replace(/^tab-/, '');
     const RESOURCE_SUBS = ['dashboard', 'rideshare', 'mess', 'vault', 'bazaar', 'societies', 'feed'];
     const HOME_SECTIONS = {
@@ -3259,6 +3318,7 @@ const App = {
   },
 
   openModal(modalId) {
+    if (typeof this.closeUserMenu === 'function') this.closeUserMenu();
     if (modalId === 'modal-user-profile') {
       this.updateProfileUI();
     }
