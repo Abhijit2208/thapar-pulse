@@ -3403,6 +3403,7 @@
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }
@@ -5083,33 +5084,40 @@ body[data-view="workspace"][data-workspace-group="resource-sub"] .workspace-reso
 
 .tp-footer-socials {
   display: flex;
-  gap: 0.5rem;
-  margin-top: 1.15rem;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
 }
 
 .tp-footer-socials a,
 .tp-footer-socials button {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 9999px;
   border: 1px solid var(--line-strong);
   background: transparent;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--muted);
   text-decoration: none;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  transition: border-color 0.22s ease, background 0.22s ease, color 0.22s ease, transform 0.22s ease;
+}
+
+.tp-footer-socials a svg,
+.tp-footer-socials button svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 .tp-footer-socials a:hover,
 .tp-footer-socials button:hover {
-  background: var(--fg);
-  color: var(--bg);
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+  color: var(--fg);
   border-color: var(--fg);
+  transform: translateY(-1px);
 }
 
 code {
