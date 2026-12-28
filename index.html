@@ -76,8 +76,8 @@
     rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/index.css?v=69">
-  <link rel="stylesheet" href="css/components.css?v=69">
+  <link rel="stylesheet" href="css/index.css?v=70">
+  <link rel="stylesheet" href="css/components.css?v=70">
   <script>try { var t = localStorage.getItem('thapar_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); } catch (e) { }</script>
 
   <!-- PWA Manifest & Mobile App Capabilities -->
@@ -2674,6 +2674,25 @@
 
             <div class="tp-map-sidebar">
               <div class="card tp-map-inspector" id="map-inspector-card"></div>
+
+              <div class="card tp-gmaps-mini-card" id="map-gmaps-mini-card">
+                <div class="tp-gmaps-mini-head">
+                  <div>
+                    <span class="font-mono-label tp-gmaps-mini-kicker">● LIVE GOOGLE MAPS</span>
+                    <div class="tp-gmaps-mini-subtitle" id="map-gmaps-mini-subtitle">LP 101-103 · TIET Patiala</div>
+                  </div>
+                  <div class="tp-gmaps-mini-tabs" role="tablist" aria-label="Google Maps Mini View Mode">
+                    <button type="button" class="tp-gmaps-mini-tab active" data-gmaps-mode="place" onclick="CampusMapModule.setGoogleMapsMode('place')">Map</button>
+                    <button type="button" class="tp-gmaps-mini-tab" data-gmaps-mode="satellite" onclick="CampusMapModule.setGoogleMapsMode('satellite')">Satellite</button>
+                    <button type="button" class="tp-gmaps-mini-tab" data-gmaps-mode="directions" onclick="CampusMapModule.setGoogleMapsMode('directions')">Route</button>
+                    <a id="map-gmaps-ext-link" href="https://www.google.com/maps/search/?api=1&query=Thapar+Institute+of+Engineering+and+Technology+Patiala" target="_blank" rel="noopener noreferrer" class="tp-gmaps-mini-ext" title="Open Fullscreen Google Maps">↗</a>
+                  </div>
+                </div>
+                <div class="tp-gmaps-iframe-wrap">
+                  <iframe id="map-gmaps-iframe" class="tp-gmaps-iframe" title="Google Maps TIET Patiala Live View" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                </div>
+              </div>
+
               <div class="card" style="padding: 1rem;">
                 <span class="font-mono-label" style="display: block; font-size: 0.68rem; color: var(--muted); margin-bottom: 0.65rem;">QUICK JUMP BLOCKS</span>
                 <div class="tp-map-quick-list" id="map-quick-list"></div>
@@ -3810,18 +3829,18 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts in dependency order -->
-  <script src="js/pool_resources.js?v=69"></script>
-  <script src="js/data.js?v=69"></script>
-  <script src="js/attendance.js?v=69"></script>
-  <script src="js/rideshare.js?v=69"></script>
-  <script src="js/mess.js?v=69"></script>
-  <script src="js/academic.js?v=69"></script>
-  <script src="js/marketplace.js?v=69"></script>
-  <script src="js/societies.js?v=69"></script>
-  <script src="js/feed.js?v=69"></script>
-  <script src="js/timetable.js?v=69"></script>
-  <script src="js/campus-map.js?v=69"></script>
-  <script src="js/app.js?v=69"></script>
+  <script src="js/pool_resources.js?v=70"></script>
+  <script src="js/data.js?v=70"></script>
+  <script src="js/attendance.js?v=70"></script>
+  <script src="js/rideshare.js?v=70"></script>
+  <script src="js/mess.js?v=70"></script>
+  <script src="js/academic.js?v=70"></script>
+  <script src="js/marketplace.js?v=70"></script>
+  <script src="js/societies.js?v=70"></script>
+  <script src="js/feed.js?v=70"></script>
+  <script src="js/timetable.js?v=70"></script>
+  <script src="js/campus-map.js?v=70"></script>
+  <script src="js/app.js?v=70"></script>
 
 </body>
 

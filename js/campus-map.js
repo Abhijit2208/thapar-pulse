@@ -8,6 +8,11 @@ const CampusMapModule = {
   query: '',
   selectedId: 'map-lp',
   startMode: 'gate', // 'gps' | 'node:<id>' | 'gate'
+  gmapsMode: 'place', // 'place' | 'satellite' | 'directions'
+  _gmapsLastEmbedUrl: '',
+  _lastGpsIframeLat: null,
+  _lastGpsIframeLng: null,
+  _permChecked: false,
   gpsState: {
     active: false,
     watching: false,
@@ -19,7 +24,7 @@ const CampusMapModule = {
     x: null,
     y: null,
     distFromCampusKm: null,
-    statusText: 'Tap 📍 to use your GPS location'
+    statusText: 'Tap 📍 to use real-time GPS'
   },
   camera: {
     yaw: -0.22,
@@ -45,8 +50,29 @@ const CampusMapModule = {
     this.bindCanvasInteractions();
     this.computeRoute();
     this.renderInspector();
+    this.renderEmbeddedGoogleMap();
     this.renderQuickList();
     this.startLoop();
+  },
+
+  onOpenView() {
+    this.bindCanvasInteractions();
+    this.renderInspector();
+    this.renderEmbeddedGoogleMap();
+    this.renderQuickList();
+    this.kickLoop();
+
+    // Auto-start live GPS stream if permission was already granted by the user
+    if (!this._permChecked && navigator.permissions && typeof navigator.permissions.query === 'function') {
+      this._permChecked = true;
+      navigator.permissions.query({ name: 'geolocation' })
+        .then((res) => {
+          if (res && res.state === 'granted' && !this.gpsState.watching) {
+            this.locateUser(false);
+          }
+        })
+        .catch(() => { });
+    }
   },
 
   getNodes() {
@@ -169,6 +195,7 @@ const CampusMapModule = {
           this.startMode = val;
           this.computeRoute();
           this.renderInspector();
+          this.renderEmbeddedGoogleMap(true);
           this.kickLoop();
         }
       });
@@ -240,6 +267,7 @@ const CampusMapModule = {
     this.focusCameraOn(node.x, node.y, Math.max(this.camera.targetZoom, 1.38));
     this.computeRoute();
     this.renderInspector();
+    this.renderEmbeddedGoogleMap(true);
     this.renderQuickList();
     this.kickLoop();
   },
@@ -262,6 +290,7 @@ const CampusMapModule = {
     }
     this.computeRoute();
     this.renderInspector();
+    this.renderEmbeddedGoogleMap(true);
     this.renderQuickList();
     this.kickLoop();
   },
@@ -318,15 +347,16 @@ const CampusMapModule = {
     }
 
     if (gpsBtn) gpsBtn.classList.add('is-locating');
-    if (statusEl) statusEl.textContent = '📡 Locating GPS...';
+    if (statusEl) statusEl.textContent = '📡 Acquiring live GPS fix...';
 
-    const onSuccess = (pos) => {
+    const handlePosition = (pos, isManualTrigger) => {
       if (gpsBtn) gpsBtn.classList.remove('is-locating');
       const { latitude, longitude, accuracy } = pos.coords;
       const b = this.getGeoBounds();
       const coords = this.latLngToMapCoords(latitude, longitude);
       const distKm = this.haversineMeters(latitude, longitude, b.centerLat, b.centerLng) / 1000;
       const onCampus = coords.x >= -10 && coords.x <= 110 && coords.y >= -10 && coords.y <= 110;
+      const wasActive = this.gpsState.active;
 
       this.gpsState.active = true;
       this.gpsState.lat = latitude;
@@ -339,30 +369,43 @@ const CampusMapModule = {
         this.gpsState.x = Math.max(2, Math.min(98, coords.x));
         this.gpsState.y = Math.max(2, Math.min(98, coords.y));
         const nearest = this.findNearestBlock(this.gpsState.x, this.gpsState.y);
-        this.gpsState.statusText = `📍 Live GPS on Campus · Near ${nearest ? nearest.short : 'TIET'} (±${this.gpsState.accuracy}m)`;
+        this.gpsState.statusText = `● LIVE GPS (${latitude.toFixed(4)}°N, ${longitude.toFixed(4)}°E) · Near ${nearest ? nearest.short : 'TIET'} (±${this.gpsState.accuracy}m)`;
         this.startMode = 'gps';
         const startSel = document.getElementById('map-start-select');
         if (startSel) startSel.value = 'gps';
-        this.focusCameraOn(this.gpsState.x, this.gpsState.y, Math.max(1.35, this.camera.targetZoom));
-        if (fromUserGesture && window.App) {
-          window.App.showToast(`📍 Centered on your live location near ${nearest ? nearest.short : 'TIET Campus'}`, 'success');
+        if (isManualTrigger || !wasActive) {
+          this.focusCameraOn(this.gpsState.x, this.gpsState.y, Math.max(1.35, this.camera.targetZoom));
+          if (fromUserGesture && window.App) {
+            window.App.showToast(`📍 Live GPS centered near ${nearest ? nearest.short : 'TIET'} (±${this.gpsState.accuracy}m)`, 'success');
+          }
         }
       } else {
-        // Off-campus: still track user coordinates honestly and route from selected gate/block on the 3D campus
         this.gpsState.x = null;
         this.gpsState.y = null;
-        this.gpsState.statusText = `📍 GPS ${distKm.toFixed(1)} km from TIET · Routing from Main Gate`;
+        this.gpsState.statusText = `● LIVE GPS (${latitude.toFixed(4)}°N, ${longitude.toFixed(4)}°E) · ${distKm.toFixed(1)} km from TIET`;
         if (this.startMode === 'gps') this.startMode = 'map-gate1';
         const startSel = document.getElementById('map-start-select');
         if (startSel && this.startMode !== 'gps') startSel.value = this.startMode;
-        if (fromUserGesture && window.App) {
-          window.App.showToast(`You are ${distKm.toFixed(1)} km from TIET — previewing 3D campus route from Main Gate.`, 'info');
+        if (isManualTrigger && window.App) {
+          window.App.showToast(`Live GPS active (${distKm.toFixed(1)} km from TIET). Mini Google Maps shows route from your GPS!`, 'info');
         }
+      }
+
+      if (isManualTrigger) {
+        this.gmapsMode = 'directions';
       }
 
       if (statusEl) statusEl.textContent = this.gpsState.statusText;
       this.computeRoute();
       this.renderInspector();
+
+      const movedEnough = this._lastGpsIframeLat === null ||
+        Math.hypot(latitude - this._lastGpsIframeLat, longitude - this._lastGpsIframeLng) > 0.00018;
+      if (isManualTrigger || !wasActive || movedEnough) {
+        this._lastGpsIframeLat = latitude;
+        this._lastGpsIframeLng = longitude;
+        this.renderEmbeddedGoogleMap(isManualTrigger);
+      }
       this.kickLoop();
     };
 
@@ -383,18 +426,22 @@ const CampusMapModule = {
       this.renderInspector();
     };
 
-    navigator.geolocation.getCurrentPosition(onSuccess, onError, {
-      enableHighAccuracy: true,
-      timeout: 8000,
-      maximumAge: 15000
-    });
+    navigator.geolocation.getCurrentPosition(
+      (pos) => handlePosition(pos, fromUserGesture),
+      onError,
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
+      }
+    );
 
     if (!this.gpsState.watching) {
       this.gpsState.watching = true;
       this.gpsState.watchId = navigator.geolocation.watchPosition(
-        (pos) => onSuccess(pos),
+        (pos) => handlePosition(pos, false),
         () => {},
-        { enableHighAccuracy: true, maximumAge: 10000 }
+        { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
       );
     }
   },
@@ -591,6 +638,76 @@ const CampusMapModule = {
     `).join('');
   },
 
+  setGoogleMapsMode(mode, focusMini = false) {
+    this.gmapsMode = mode || 'place';
+    document.querySelectorAll('.tp-gmaps-mini-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.gmapsMode === this.gmapsMode);
+    });
+    this.renderEmbeddedGoogleMap(true);
+    if (focusMini) {
+      const miniCard = document.getElementById('map-gmaps-mini-card');
+      if (miniCard) {
+        miniCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        miniCard.classList.remove('is-pulse-focus');
+        void miniCard.offsetWidth;
+        miniCard.classList.add('is-pulse-focus');
+      }
+    }
+  },
+
+  buildGoogleMapsEmbedAndLink(activeNode) {
+    const destQuery = `${activeNode.name}, Thapar Institute of Engineering and Technology, Patiala`;
+    const geo = this.nodeToLatLng(activeNode);
+    const hasLiveGps = !!(this.gpsState.active && this.gpsState.lat !== null && this.gpsState.lng !== null);
+    const startPt = this.getStartPoint();
+    const startQuery = hasLiveGps
+      ? `${this.gpsState.lat.toFixed(6)},${this.gpsState.lng.toFixed(6)}`
+      : `${startPt.label}, Thapar Institute of Engineering and Technology, Patiala`;
+
+    let embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(destQuery)}&z=17&output=embed`;
+    if (this.gmapsMode === 'satellite') {
+      embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(destQuery)}&t=k&z=17&output=embed`;
+    } else if (this.gmapsMode === 'directions') {
+      embedUrl = `https://maps.google.com/maps?saddr=${encodeURIComponent(startQuery)}&daddr=${encodeURIComponent(destQuery)}&dirflg=w&output=embed`;
+    }
+
+    const externalUrl = hasLiveGps
+      ? `https://www.google.com/maps/dir/?api=1&origin=${this.gpsState.lat.toFixed(6)},${this.gpsState.lng.toFixed(6)}&destination=${encodeURIComponent(destQuery)}&travelmode=walking`
+      : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destQuery)}&travelmode=walking`;
+
+    return { embedUrl, externalUrl, geo, hasLiveGps, destQuery };
+  },
+
+  renderEmbeddedGoogleMap(forceRefresh = false) {
+    const iframe = document.getElementById('map-gmaps-iframe');
+    const extLink = document.getElementById('map-gmaps-ext-link');
+    const badgeEl = document.getElementById('map-gmaps-mini-subtitle');
+    if (!iframe) return;
+
+    const nodes = this.getNodes();
+    const activeNode = nodes.find(n => n.id === this.selectedId) || nodes[0];
+    if (!activeNode) return;
+
+    document.querySelectorAll('.tp-gmaps-mini-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.gmapsMode === this.gmapsMode);
+    });
+
+    const { embedUrl, externalUrl, hasLiveGps } = this.buildGoogleMapsEmbedAndLink(activeNode);
+    if (extLink) extLink.href = externalUrl;
+    if (badgeEl) {
+      badgeEl.textContent = this.gmapsMode === 'directions'
+        ? (hasLiveGps ? `Live GPS → ${activeNode.short}` : `${this.getStartPoint().label} → ${activeNode.short}`)
+        : `${activeNode.short} · TIET Patiala`;
+    }
+
+    if (forceRefresh || this._gmapsLastEmbedUrl !== embedUrl) {
+      if (this._gmapsLastEmbedUrl !== embedUrl) {
+        this._gmapsLastEmbedUrl = embedUrl;
+        iframe.src = embedUrl;
+      }
+    }
+  },
+
   renderInspector() {
     const detailCard = document.getElementById('map-inspector-card');
     if (!detailCard) return;
@@ -599,8 +716,7 @@ const CampusMapModule = {
     if (!activeNode) return;
 
     const rd = this._routeData;
-    const geo = this.nodeToLatLng(activeNode);
-    const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${geo.lat.toFixed(5)},${geo.lng.toFixed(5)}&travelmode=walking`;
+    const { geo, hasLiveGps } = this.buildGoogleMapsEmbedAndLink(activeNode);
     const stepsHtml = rd && rd.steps
       ? rd.steps.map((s, idx) => `<li><span class="tp-step-idx">${idx + 1}</span><span>${this._esc(s)}</span></li>`).join('')
       : '';
@@ -619,8 +735,8 @@ const CampusMapModule = {
           <strong class="tp-map-m-val" style="color: #4285F4;">${rd ? `${rd.walkMins} min (${rd.distanceM}m)` : activeNode.walkFromGate1}</strong>
         </div>
         <div class="tp-map-metric">
-          <span class="tp-map-m-label">FROM COS</span>
-          <strong class="tp-map-m-val">${this._esc(activeNode.walkFromCos)}</strong>
+          <span class="tp-map-m-label">${hasLiveGps ? 'YOUR GPS' : 'FROM COS'}</span>
+          <strong class="tp-map-m-val">${hasLiveGps ? `±${this.gpsState.accuracy}m Live` : this._esc(activeNode.walkFromCos)}</strong>
         </div>
         <div class="tp-map-metric">
           <span class="tp-map-m-label">TIMINGS</span>
@@ -637,11 +753,11 @@ const CampusMapModule = {
 
       <div class="tp-map-actions">
         <button type="button" class="gdg-cta-primary" style="padding: 0.55rem 0.95rem; font-size: 0.8rem;" onclick="App.locateMapUser()" data-cursor="link">
-          📍 Route From My GPS
+          📍 Use Live GPS
         </button>
-        <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="gdg-cta-secondary" style="padding: 0.5rem 0.85rem; font-size: 0.78rem; text-decoration: none;" data-cursor="link">
-          Google Maps ↗
-        </a>
+        <button type="button" class="gdg-cta-secondary" style="padding: 0.5rem 0.85rem; font-size: 0.78rem;" onclick="CampusMapModule.setGoogleMapsMode('directions', true)" data-cursor="link">
+          🗺️ Route in Google Maps ↓
+        </button>
         <button type="button" class="gdg-cta-secondary" style="padding: 0.5rem 0.85rem; font-size: 0.78rem;" onclick="App.openView('timetable')" data-cursor="link">
           Timetable ↗
         </button>

@@ -4126,10 +4126,14 @@ const App = {
 
   renderCampusMap() {
     if (window.CampusMapModule) {
-      window.CampusMapModule.bindCanvasInteractions();
-      window.CampusMapModule.renderInspector();
-      window.CampusMapModule.renderQuickList();
-      window.CampusMapModule.kickLoop();
+      if (typeof window.CampusMapModule.onOpenView === 'function') {
+        window.CampusMapModule.onOpenView();
+      } else {
+        window.CampusMapModule.bindCanvasInteractions();
+        window.CampusMapModule.renderInspector();
+        window.CampusMapModule.renderQuickList();
+        window.CampusMapModule.kickLoop();
+      }
     }
   },
 
