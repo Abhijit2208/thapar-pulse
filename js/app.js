@@ -2287,12 +2287,14 @@ const App = {
           const centerX = rect.left + rect.width / 2;
           const centerY = rect.top + rect.height / 2;
           const dist = Math.hypot(pointerX - centerX, pointerY - centerY);
-          const maxDist = isMobile ? 180 : 240;
+          const maxDist = isMobile ? 180 : 230;
           const factor = Math.max(0, 1 - dist / maxDist);
+          const ease = factor * factor * (3 - 2 * factor);
 
-          const wght = Math.round(940 + factor * 60);
-          const wdth = Math.round(128 + factor * 16);
-          span.style.fontVariationSettings = `'wght' ${wght}, 'wdth' ${wdth}, 'opsz' 36`;
+          const wght = Math.round(380 + ease * 620);
+          const wdth = Math.round(100 + ease * 46);
+          const opsz = Math.round(144 - ease * 108);
+          span.style.fontVariationSettings = `'wght' ${wght}, 'wdth' ${wdth}, 'opsz' ${opsz}`;
         });
       });
     };
@@ -2300,7 +2302,7 @@ const App = {
     const resetPressure = () => {
       spans.forEach(span => {
         span.style.transition = 'font-variation-settings 0.4s ease';
-        span.style.fontVariationSettings = "'wght' 940, 'wdth' 128, 'opsz' 36";
+        span.style.fontVariationSettings = "'wght' 380, 'wdth' 100, 'opsz' 144";
       });
     };
 
@@ -2322,7 +2324,7 @@ const App = {
         span.style.transition = 'font-variation-settings 0.22s ease';
         span.style.fontVariationSettings = "'wght' 1000, 'wdth' 144, 'opsz' 36";
         setTimeout(() => {
-          span.style.fontVariationSettings = "'wght' 940, 'wdth' 128, 'opsz' 36";
+          span.style.fontVariationSettings = "'wght' 380, 'wdth' 100, 'opsz' 144";
         }, 180);
       }, i * 22);
     });
