@@ -1,4 +1,4 @@
-const CACHE_NAME = 'thapar-pulse-v50';
+const CACHE_NAME = 'thapar-pulse-v51';
 
 const APP_SHELL = [
   './',
@@ -61,9 +61,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first so deployments stay fresh, falling back to cache when offline
+  // Network-first (no HTTP cache on shell updates) so deployments stay fresh, falling back to cache offline
+  const isShellAsset = request.mode === 'navigate' || url.pathname === '/' || /\.(html|css|js|webmanifest)$/i.test(url.pathname);
   event.respondWith(
-    fetch(request)
+    (isShellAsset ? fetch(request, { cache: 'no-cache' }) : fetch(request))
       .then((response) => {
         if (response && response.ok) {
           const copy = response.clone();

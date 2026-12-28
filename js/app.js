@@ -3565,8 +3565,20 @@ const App = {
     this.updateInstallButtons();
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      const hadController = !!navigator.serviceWorker.controller;
+      let swReloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadController && !swReloading) {
+          swReloading = true;
+          window.location.reload();
+        }
+      });
       const registerSW = () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+          if (reg && typeof reg.update === 'function') {
+            reg.update().catch(() => { });
+          }
+        }).catch(() => {
           // Service worker registration skipped if blocked by environment
         });
       };
