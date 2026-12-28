@@ -1402,26 +1402,54 @@ const App = {
 
     const iconClouds = iconDrawers.map(sampleIconPixels);
     const helloCloud = sampleTextPixels('hello,', 'pulse');
-    const TOTAL = window.innerWidth >= 1024 ? 2600 : 1050;
-    const DUST_RATIO = 0.17;
+    const TOTAL = window.innerWidth >= 1024 ? 3200 : 1400;
+    const DUST_RATIO = 0.16;
 
-    const hexToRgb = (hex) => {
-      const v = parseInt(hex.slice(1), 16);
-      return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
-    };
-    const COLOR_RGB = COLORS.map(hexToRgb);
-    const WAVE_RGB = WAVE_COLORS.map(hexToRgb);
-    const ICON_TINT_RGB = ['#4285F4', '#34A853', '#EA4335', '#FBBC04', '#4285F4'].map(hexToRgb);
-    // Layered crimson/ruby palette matching assets/tp-mark.png 3D folded ribbon mark
-    const TP_LOGO_RGB = [
-      [255, 72, 68],
-      [234, 42, 42],
-      [212, 22, 26],
-      [182, 14, 18],
-      [148, 10, 14]
+    // Rich high-chroma jewel palettes so dark 'lighter' blend stays vivid instead of pastel/milky
+    const DARK_COLOR_SHADES = [
+      // 0: Red (Electric Scarlet)
+      [[255, 30, 20], [244, 18, 12], [216, 10, 10]],
+      // 1: Blue (Cobalt Electric)
+      [[34, 130, 255], [20, 102, 255], [12, 74, 232]],
+      // 2: Green (Vibrant Emerald)
+      [[28, 228, 94], [14, 196, 70], [8, 162, 54]],
+      // 3: Yellow / Amber Gold
+      [[255, 194, 18], [255, 166, 8], [234, 136, 4]]
+    ];
+    const LIGHT_COLOR_SHADES = [
+      // 0: Red
+      [[232, 22, 18], [208, 14, 12], [178, 10, 10]],
+      // 1: Blue
+      [[22, 102, 240], [16, 84, 212], [12, 66, 182]],
+      // 2: Green
+      [[14, 168, 64], [10, 144, 52], [8, 118, 42]],
+      // 3: Amber Gold
+      [[232, 144, 0], [206, 120, 0], [178, 98, 0]]
     ];
 
-    // Pre-rendered radial glow sprites matching GDG IIITA soft bokeh shader (pow(smoothstep(0.5,0,d),1.7))
+    // Map manifesto icon index -> color index in DARK/LIGHT_COLOR_SHADES:
+    // 0: archive (Blue=1), 1: sync (Green=2), 2: split (Red=0), 3: map (Yellow=3), 4: build (4-color gradient)
+    const ICON_COLOR_MAP = [1, 2, 0, 3];
+    // Wave gradient order: Blue(1), Red(0), Yellow(3), Green(2)
+    const WAVE_COLOR_MAP = [1, 0, 3, 2];
+
+    // Layered vibrant red palette for assets/tp-mark.png (high chroma, zero salmon washout)
+    const TP_LOGO_DARK_RGB = [
+      [255, 32, 20],
+      [248, 20, 14],
+      [234, 14, 12],
+      [214, 10, 10],
+      [188, 8, 10]
+    ];
+    const TP_LOGO_LIGHT_RGB = [
+      [236, 24, 18],
+      [220, 16, 14],
+      [198, 12, 12],
+      [174, 10, 10],
+      [148, 8, 10]
+    ];
+
+    // Crisp pinpoint bokeh glow sprite matching GDG IIITA luminous particle fidelity
     const makeGlowSprite = (r, g, b) => {
       const s = 32;
       const off = document.createElement('canvas');
@@ -1431,19 +1459,20 @@ const App = {
       const half = s / 2;
       const grad = octx.createRadialGradient(half, half, 0, half, half, half);
       grad.addColorStop(0, `rgba(${r},${g},${b},1)`);
-      grad.addColorStop(0.26, `rgba(${r},${g},${b},0.72)`);
-      grad.addColorStop(0.55, `rgba(${r},${g},${b},0.22)`);
+      grad.addColorStop(0.22, `rgba(${r},${g},${b},0.94)`);
+      grad.addColorStop(0.48, `rgba(${r},${g},${b},0.28)`);
+      grad.addColorStop(0.78, `rgba(${r},${g},${b},0.04)`);
       grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
       octx.fillStyle = grad;
       octx.fillRect(0, 0, s, s);
       return off;
     };
 
-    const CAPSULE_SPRITES = COLOR_RGB.map(([r, g, b]) => makeGlowSprite(r, g, b));
-    const TP_SPRITES = TP_LOGO_RGB.map(([r, g, b]) => makeGlowSprite(r, g, b));
-    const WAVE_SPRITES = WAVE_RGB.map(([r, g, b]) => makeGlowSprite(r, g, b));
-    const ICON_SPRITES = ICON_TINT_RGB.map(([r, g, b]) => makeGlowSprite(r, g, b));
-    const DUST_SPRITE_DARK = makeGlowSprite(210, 222, 245);
+    const DARK_SHADE_SPRITES = DARK_COLOR_SHADES.map((shades) => shades.map(([r, g, b]) => makeGlowSprite(r, g, b)));
+    const LIGHT_SHADE_SPRITES = LIGHT_COLOR_SHADES.map((shades) => shades.map(([r, g, b]) => makeGlowSprite(r, g, b)));
+    const TP_SPRITES_DARK = TP_LOGO_DARK_RGB.map(([r, g, b]) => makeGlowSprite(r, g, b));
+    const TP_SPRITES_LIGHT = TP_LOGO_LIGHT_RGB.map(([r, g, b]) => makeGlowSprite(r, g, b));
+    const DUST_SPRITE_DARK = makeGlowSprite(216, 228, 250);
     const DUST_SPRITE_LIGHT = makeGlowSprite(82, 87, 102);
 
     // Fallback bold lowercase 'tp' cloud rendered synchronously on frame 0 until tp-mark.png decodes
@@ -1508,10 +1537,9 @@ const App = {
       particles.push({
         isDust,
         capIdx,
-        tpSpriteIdx: fb[2] ?? (i % TP_SPRITES.length),
+        shadeIdx: Math.min(2, Math.floor(rand() * 3)),
+        tpSpriteIdx: fb[2] ?? (i % TP_SPRITES_DARK.length),
         wIdx,
-        colorRgb: COLOR_RGB[capIdx],
-        waveRgb: WAVE_RGB[wIdx],
         lx,
         ly,
         lz,
@@ -1525,7 +1553,7 @@ const App = {
         wz: (rand() - 0.5) * 0.6,
         randVal: rand(),
         phase: rand() * Math.PI * 2,
-        size: isDust ? (1.9 + rand() * 1.6) : (2.35 + rand() * 2.15),
+        size: isDust ? (1.7 + rand() * 1.4) : (2.3 + rand() * 2.0),
         ox: 0,
         oy: 0
       });
@@ -1745,10 +1773,11 @@ const App = {
       const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
       const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
 
-      // Compute active Manifesto icon color tint
-      const iFloor = Math.min(3, Math.floor(state.icon));
-      const tintSprite = ICON_SPRITES[iFloor];
-      const tintAmt = m1 * (1 - m2) * (1 - smoothstep(3.0, 4.0, state.icon)) * (1 - state.eggForm);
+      // Active theme sprite set & exact active Manifesto icon color synchronized with word
+      const shadeSprites = isLight ? LIGHT_SHADE_SPRITES : DARK_SHADE_SPRITES;
+      const tpSprites = isLight ? TP_SPRITES_LIGHT : TP_SPRITES_DARK;
+      const activeIconIdx = Math.max(0, Math.min(4, Math.round(state.icon)));
+      const iconAmt = m1 * (1 - m2) * (1 - state.eggForm);
 
       ctx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
 
@@ -1832,17 +1861,23 @@ const App = {
           }
         }
 
-        let sprite = TP_SPRITES[p.tpSpriteIdx] || CAPSULE_SPRITES[p.capIdx];
+        let sprite = tpSprites[p.tpSpriteIdx] || shadeSprites[0][p.shadeIdx];
         if (p.isDust) {
           sprite = isLight ? DUST_SPRITE_LIGHT : DUST_SPRITE_DARK;
         } else if (pM2 > 0.45) {
-          sprite = WAVE_SPRITES[p.wIdx];
-        } else if (tintAmt > 0.45) {
-          sprite = tintSprite;
+          sprite = shadeSprites[WAVE_COLOR_MAP[p.wIdx]][p.shadeIdx];
+        } else if (iconAmt > 0.35 && (pM1 > 0.38 || activeIconIdx > 0)) {
+          if (activeIconIdx === 4) {
+            // 'build' word uses 4-color Google gradient -> match with vibrant 4-color Rocket
+            sprite = shadeSprites[p.capIdx][p.shadeIdx];
+          } else {
+            // Align icon color strictly with highlighted manifesto verb (Blue, Green, Red, Amber)
+            sprite = shadeSprites[ICON_COLOR_MAP[activeIconIdx]][p.shadeIdx];
+          }
         }
 
         const twinkle = p.isDust ? (0.65 + 0.35 * Math.sin(t * 2.0 + p.randVal * 40.0)) : 1;
-        const baseAlpha = p.isDust ? (isLight ? 0.34 : 0.38) * twinkle : (isLight ? 0.85 : 0.72);
+        const baseAlpha = p.isDust ? (isLight ? 0.34 : 0.42) * twinkle : (isLight ? 0.90 : 0.88);
         const waveFade = pM2 > 0.25 && !p.isDust
           ? 0.44 + 0.56 * smoothstep(W * 0.08, W * 0.34, Math.abs(sx - cx))
           : 1;
@@ -1895,6 +1930,9 @@ const App = {
       return;
     }
 
+    let hoveredIcon = null;
+    let lastScrollIcon = 0;
+
     const updateWords = () => {
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight || 860;
@@ -1904,11 +1942,11 @@ const App = {
       if (isSticky && rect.height > vh * 1.2) {
         const travel = Math.max(1, rect.height - vh);
         const raw = -rect.top / travel;
-        // Start with opening sentence softly lit on entry, reveal full manifesto by 72% travel, rocket launch 75%..100%
-        progress = Math.max(0.26, Math.min(1, 0.26 + Math.max(0, raw) * 1.02));
-        launch = Math.max(0, Math.min(1, (raw - 0.72) / 0.28));
+        // Start with 'archive' (Blue) lit on entry so the Blue Book icon aligns immediately with the word
+        progress = Math.max(0.36, Math.min(1, 0.36 + Math.max(0, raw) * 0.92));
+        launch = Math.max(0, Math.min(1, (raw - 0.76) / 0.24));
       } else {
-        progress = Math.max(0.28, Math.min(1, (vh * 0.9 - rect.top) / (vh * 0.45 + rect.height * 0.22)));
+        progress = Math.max(0.36, Math.min(1, (vh * 0.88 - rect.top) / (vh * 0.42 + rect.height * 0.28)));
       }
       const litCount = Math.round(progress * words.length);
       let activeIcon = 0;
@@ -1919,8 +1957,9 @@ const App = {
           activeIcon = parseInt(w.dataset.icon, 10) || 0;
         }
       });
-      if (this._gdgSceneState && this._gdgSceneState.mode === 'icons') {
-        this._gdgSceneState.targetIcon = activeIcon;
+      lastScrollIcon = activeIcon;
+      if (this._gdgSceneState) {
+        this._gdgSceneState.targetIcon = hoveredIcon !== null ? hoveredIcon : activeIcon;
         this._gdgSceneState.targetLaunch = launch;
       }
     };
@@ -1931,19 +1970,22 @@ const App = {
     words.forEach((w) => {
       if (w.dataset.icon === undefined) return;
       w.addEventListener('mouseenter', () => {
+        const idx = parseInt(w.dataset.icon, 10) || 0;
+        hoveredIcon = idx;
+        w.classList.add('is-active-verb');
         if (this._gdgSceneState) {
-          this._gdgSceneState.targetIcon = parseInt(w.dataset.icon, 10) || 0;
+          this._gdgSceneState.targetIcon = idx;
+          if (this._kickParticleLoop) this._kickParticleLoop();
+        }
+      });
+      w.addEventListener('mouseleave', () => {
+        hoveredIcon = null;
+        w.classList.remove('is-active-verb');
+        if (this._gdgSceneState) {
+          this._gdgSceneState.targetIcon = lastScrollIcon;
         }
       });
     });
-
-    let autoIcon = 0;
-    setInterval(() => {
-      if (!this._gdgSceneState || this._gdgSceneState.mode !== 'icons') return;
-      if (window.scrollY > (section.offsetTop + 60)) return;
-      autoIcon = (autoIcon + 1) % 5;
-      this._gdgSceneState.targetIcon = autoIcon;
-    }, 3200);
   },
 
   initMagneticButtons() {

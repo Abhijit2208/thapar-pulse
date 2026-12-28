@@ -10,11 +10,11 @@
 :root,
 [data-theme="dark"] {
   /* Signature 4-Color Editorial Accents */
-  --g-blue: #4285f4;
-  --g-red: #ea4335;
-  --g-yellow: #fbbc04;
-  --g-yellow-ink: #fbbc04;
-  --g-green: #34a853;
+  --g-blue: #2e7eff;
+  --g-red: #ff2b22;
+  --g-yellow: #ffb300;
+  --g-yellow-ink: #ffb800;
+  --g-green: #1fd65a;
 
   /* Editorial Dark Palette (gdg-iiita reference) */
   --bg: #06070b;
@@ -107,11 +107,16 @@
   --grain-opacity: 0.045;
   --shadow: 0 1px 0 rgba(12, 14, 19, 0.04), 0 18px 40px -18px rgba(12, 14, 19, 0.18);
 
+  --g-blue: #1864ff;
+  --g-red: #e02018;
+  --g-yellow: #f59e0b;
+  --g-yellow-ink: #c97a00;
+  --g-green: #0f9d42;
+
   --tiet-crimson: #d93025;
   --tiet-crimson-dark: #b31412;
   --tiet-crimson-light: #d93025;
   --tiet-gold: #c98600;
-  --g-yellow-ink: #b87600;
   --safe-emerald: #1e8e3e;
   --warning-amber: #c98600;
   --danger-rose: #d93025;

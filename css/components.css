@@ -1556,6 +1556,16 @@
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.015em;
+  cursor: pointer;
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+}
+
+.gdg-manifesto-text .m-verb.is-lit,
+.gdg-manifesto-text .m-verb:hover,
+.gdg-manifesto-text .m-verb.is-active-verb {
+  opacity: 1;
+  transform: translateY(0);
+  filter: saturate(1.18) brightness(1.06);
 }
 
 .gdg-manifesto-stage-spacer {
