@@ -2270,9 +2270,18 @@ const App = {
   initMarqueeSkew() {
     const mask = document.getElementById('gdg-marquee-mask');
     if (!mask) return;
-    const tracks = Array.from(mask.querySelectorAll('.gdg-marquee-track'));
+    const mover = document.getElementById('gdg-marquee-mover') || mask;
+    let tracks = Array.from(mover.querySelectorAll('.gdg-marquee-track'));
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced || !tracks.length) return;
+
+    // Clone a third seamless track so ultra-wide screens never show a trailing edge during wrap
+    if (tracks.length === 2) {
+      const extraTrack = tracks[0].cloneNode(true);
+      extraTrack.setAttribute('aria-hidden', 'true');
+      mover.appendChild(extraTrack);
+      tracks = Array.from(mover.querySelectorAll('.gdg-marquee-track'));
+    }
 
     tracks.forEach((tr) => { tr.style.animation = 'none'; });
 
@@ -2296,17 +2305,18 @@ const App = {
     const tick = (now) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
       lastTime = now;
-      const baseSpeed = 58;
+      const baseSpeed = 62;
       const speed = (baseSpeed + boost) * dir;
       boost *= 0.9;
       skew *= 0.88;
 
-      const trackWidth = tracks[0].offsetWidth || 1600;
-      posX += speed * dt;
-      while (posX <= -trackWidth) posX += trackWidth;
-      while (posX > 0) posX -= trackWidth;
-
-      mask.style.transform = `translate3d(${posX.toFixed(1)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
+      const measured = tracks[0].getBoundingClientRect().width;
+      if (measured > 100) {
+        posX += speed * dt;
+        while (posX <= -measured) posX += measured;
+        while (posX > 0) posX -= measured;
+        mover.style.transform = `translate3d(${posX.toFixed(2)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
+      }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);

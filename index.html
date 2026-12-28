@@ -76,8 +76,8 @@
     rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/index.css?v=59">
-  <link rel="stylesheet" href="css/components.css?v=59">
+  <link rel="stylesheet" href="css/index.css?v=60">
+  <link rel="stylesheet" href="css/components.css?v=60">
   <script>try { var t = localStorage.getItem('thapar_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); } catch (e) { }</script>
 
   <!-- PWA Manifest & Mobile App Capabilities -->
@@ -549,59 +549,60 @@
            ================================================================ -->
       <section class="gdg-marquee-band home-only-band" data-scene="off" aria-label="Campus resources ticker">
         <div class="gdg-marquee-mask" id="gdg-marquee-mask">
-          <ul class="gdg-marquee-track">
-            <li class="gdg-marquee-item"><span>75% Attendance</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-blue);"></span></li>
-            <li class="gdg-marquee-item"><span class="is-serif">Split Cab &amp; Save</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-red);"></span></li>
-            <li class="gdg-marquee-item"><span>Hostel Mess (Mon–Sun)</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-yellow);"></span></li>
-            <li class="gdg-marquee-item"><span class="is-serif">Pool A &amp; B Folders</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-green);"></span></li>
-            <li class="gdg-marquee-item"><span>PPTs · Lectures · Quizzes</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-blue);"></span></li>
-            <li class="gdg-marquee-item"><span class="is-serif">MST &amp; EST Archive</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-red);"></span></li>
-            <li class="gdg-marquee-item"><span>Campus Bazaar &amp; Lost/Found</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-yellow);"></span></li>
-            <li class="gdg-marquee-item"><span class="is-serif">Societies &amp; Fest Core</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-green);"></span></li>
-            <li class="gdg-marquee-item"><span>Live Polls</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-blue);"></span></li>
-            <li class="gdg-marquee-item"><span class="is-serif">TIET Digital Map</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-red);"></span></li>
-            <li class="gdg-marquee-item"><span>CGPA Simulator</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-yellow);"></span></li>
-            <li class="gdg-marquee-item"><span class="is-serif">Night Food &amp; COS</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-green);"></span></li>
-          </ul>
-          <ul class="gdg-marquee-track" aria-hidden="true">
-            <li class="gdg-marquee-item"><span>75% Attendance</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-blue);"></span></li>
-            <li class="gdg-marquee-item"><span class="is-serif">Split Cab &amp; Save</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-red);"></span></li>
-            <li class="gdg-marquee-item"><span>Hostel Mess (Mon–Sun)</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-yellow);"></span></li>
-            <li class="gdg-marquee-item"><span class="is-serif">Pool A &amp; B Folders</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-green);"></span></li>
-            <li class="gdg-marquee-item"><span>PPTs · Lectures · Quizzes</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-blue);"></span></li>
-            <li class="gdg-marquee-item"><span class="is-serif">MST &amp; EST Archive</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-red);"></span></li>
-            <li class="gdg-marquee-item"><span>Campus Bazaar &amp; Lost/Found</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-yellow);"></span></li>
-            <li class="gdg-marquee-item"><span class="is-serif">Societies &amp; Fest Core</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-green);"></span></li>
-            <li class="gdg-marquee-item"><span>Live Polls</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-blue);"></span></li>
-            <li class="gdg-marquee-item"><span class="is-serif">TIET Digital Map</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-red);"></span></li>
-            <li class="gdg-marquee-item"><span>CGPA Simulator</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-yellow);"></span></li>
-            <li class="gdg-marquee-item"><span class="is-serif">Night Food &amp; COS</span><span class="gdg-marquee-diamond"
-                style="background: var(--g-green);"></span></li>
-          </ul>
-        <span class="mobile-badge-spacer"></span>
+          <div class="gdg-marquee-mover" id="gdg-marquee-mover">
+            <ul class="gdg-marquee-track">
+              <li class="gdg-marquee-item"><span>75% Attendance</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-blue);"></span></li>
+              <li class="gdg-marquee-item"><span class="is-serif">Split Cab &amp; Save</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-red);"></span></li>
+              <li class="gdg-marquee-item"><span>Hostel Mess (Mon–Sun)</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-yellow);"></span></li>
+              <li class="gdg-marquee-item"><span class="is-serif">Pool A &amp; B Folders</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-green);"></span></li>
+              <li class="gdg-marquee-item"><span>PPTs · Lectures · Quizzes</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-blue);"></span></li>
+              <li class="gdg-marquee-item"><span class="is-serif">MST &amp; EST Archive</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-red);"></span></li>
+              <li class="gdg-marquee-item"><span>Campus Bazaar &amp; Lost/Found</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-yellow);"></span></li>
+              <li class="gdg-marquee-item"><span class="is-serif">Societies &amp; Fest Core</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-green);"></span></li>
+              <li class="gdg-marquee-item"><span>Live Polls</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-blue);"></span></li>
+              <li class="gdg-marquee-item"><span class="is-serif">TIET Digital Map</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-red);"></span></li>
+              <li class="gdg-marquee-item"><span>CGPA Simulator</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-yellow);"></span></li>
+              <li class="gdg-marquee-item"><span class="is-serif">Night Food &amp; COS</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-green);"></span></li>
+            </ul>
+            <ul class="gdg-marquee-track" aria-hidden="true">
+              <li class="gdg-marquee-item"><span>75% Attendance</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-blue);"></span></li>
+              <li class="gdg-marquee-item"><span class="is-serif">Split Cab &amp; Save</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-red);"></span></li>
+              <li class="gdg-marquee-item"><span>Hostel Mess (Mon–Sun)</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-yellow);"></span></li>
+              <li class="gdg-marquee-item"><span class="is-serif">Pool A &amp; B Folders</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-green);"></span></li>
+              <li class="gdg-marquee-item"><span>PPTs · Lectures · Quizzes</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-blue);"></span></li>
+              <li class="gdg-marquee-item"><span class="is-serif">MST &amp; EST Archive</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-red);"></span></li>
+              <li class="gdg-marquee-item"><span>Campus Bazaar &amp; Lost/Found</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-yellow);"></span></li>
+              <li class="gdg-marquee-item"><span class="is-serif">Societies &amp; Fest Core</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-green);"></span></li>
+              <li class="gdg-marquee-item"><span>Live Polls</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-blue);"></span></li>
+              <li class="gdg-marquee-item"><span class="is-serif">TIET Digital Map</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-red);"></span></li>
+              <li class="gdg-marquee-item"><span>CGPA Simulator</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-yellow);"></span></li>
+              <li class="gdg-marquee-item"><span class="is-serif">Night Food &amp; COS</span><span class="gdg-marquee-diamond"
+                  style="background: var(--g-green);"></span></li>
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -3564,17 +3565,17 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts in dependency order -->
-  <script src="js/pool_resources.js?v=59"></script>
-  <script src="js/data.js?v=59"></script>
-  <script src="js/attendance.js?v=59"></script>
-  <script src="js/rideshare.js?v=59"></script>
-  <script src="js/mess.js?v=59"></script>
-  <script src="js/academic.js?v=59"></script>
-  <script src="js/marketplace.js?v=59"></script>
-  <script src="js/societies.js?v=59"></script>
-  <script src="js/feed.js?v=59"></script>
-  <script src="js/timetable.js?v=59"></script>
-  <script src="js/app.js?v=59"></script>
+  <script src="js/pool_resources.js?v=60"></script>
+  <script src="js/data.js?v=60"></script>
+  <script src="js/attendance.js?v=60"></script>
+  <script src="js/rideshare.js?v=60"></script>
+  <script src="js/mess.js?v=60"></script>
+  <script src="js/academic.js?v=60"></script>
+  <script src="js/marketplace.js?v=60"></script>
+  <script src="js/societies.js?v=60"></script>
+  <script src="js/feed.js?v=60"></script>
+  <script src="js/timetable.js?v=60"></script>
+  <script src="js/app.js?v=60"></script>
 
 </body>
 
