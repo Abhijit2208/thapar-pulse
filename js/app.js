@@ -2230,8 +2230,9 @@ const App = {
           const maxDist = isMobile ? 180 : 240;
           const factor = Math.max(0, 1 - dist / maxDist);
 
-          const wght = Math.round(380 + factor * 300);
-          span.style.fontVariationSettings = `'wght' ${wght}, 'wdth' 100, 'opsz' 144`;
+          const wght = Math.round(940 + factor * 60);
+          const wdth = Math.round(128 + factor * 16);
+          span.style.fontVariationSettings = `'wght' ${wght}, 'wdth' ${wdth}, 'opsz' 36`;
         });
       });
     };
@@ -2239,7 +2240,7 @@ const App = {
     const resetPressure = () => {
       spans.forEach(span => {
         span.style.transition = 'font-variation-settings 0.4s ease';
-        span.style.fontVariationSettings = "'wght' 380, 'wdth' 100, 'opsz' 144";
+        span.style.fontVariationSettings = "'wght' 940, 'wdth' 128, 'opsz' 36";
       });
     };
 
@@ -2259,9 +2260,9 @@ const App = {
     spans.forEach((span, i) => {
       setTimeout(() => {
         span.style.transition = 'font-variation-settings 0.22s ease';
-        span.style.fontVariationSettings = "'wght' 680, 'wdth' 100, 'opsz' 144";
+        span.style.fontVariationSettings = "'wght' 1000, 'wdth' 144, 'opsz' 36";
         setTimeout(() => {
-          span.style.fontVariationSettings = "'wght' 380, 'wdth' 100, 'opsz' 144";
+          span.style.fontVariationSettings = "'wght' 940, 'wdth' 128, 'opsz' 36";
         }, 180);
       }, i * 22);
     });

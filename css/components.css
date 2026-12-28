@@ -1097,18 +1097,19 @@
 
 .text-pressure-title {
   margin: 0;
-  font-size: clamp(3rem, 9.2vw, 9.2rem);
-  line-height: 0.9;
-  letter-spacing: -0.025em;
-  font-weight: 400;
+  font-size: clamp(2.8rem, 8.6vw, 8.8rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  font-weight: 900;
   color: var(--fg);
 }
 
 .tp-line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.1em;
-  margin-bottom: -0.02em;
+  padding-top: 0.04em;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.03em;
   white-space: nowrap;
 }
 
@@ -1182,7 +1183,8 @@
 
 .text-pressure-title span[data-char] {
   font-family: var(--font-sans);
-  font-variation-settings: "wght" 380, "wdth" 100, "opsz" 144;
+  font-weight: 900;
+  font-variation-settings: "wght" 940, "wdth" 128, "opsz" 36;
   display: inline-block;
   color: var(--fg);
   will-change: font-variation-settings;
@@ -3717,7 +3719,7 @@
   }
 
   .text-pressure-title {
-    font-size: clamp(2.55rem, 12vw, 3.6rem);
+    font-size: clamp(2.25rem, 10.6vw, 3.3rem);
   }
 
   .hero-meta-top {
