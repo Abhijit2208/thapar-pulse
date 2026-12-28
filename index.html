@@ -76,8 +76,8 @@
     rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/index.css?v=71">
-  <link rel="stylesheet" href="css/components.css?v=71">
+  <link rel="stylesheet" href="css/index.css?v=72">
+  <link rel="stylesheet" href="css/components.css?v=72">
   <script>try { var t = localStorage.getItem('thapar_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); } catch (e) { }</script>
 
   <!-- PWA Manifest & Mobile App Capabilities -->
@@ -265,13 +265,6 @@
               <span>Sign in with Google</span>
             </button>
           </div>
-
-          <div class="lock-secondary-actions" style="margin-top: 1.1rem; flex-wrap: wrap;">
-            <button type="button" class="lock-secondary-link lock-install-link" id="lock-install-btn"
-              data-install-trigger onclick="App.triggerInstall()">
-              📲 Install App
-            </button>
-          </div>
         </div>
       </div>
     </div>
@@ -362,36 +355,10 @@
           </svg>
         </button>
 
-        <button type="button" class="bar-icon-btn" onclick="App.openModal('modal-add-subject')" title="Add Subject"
-          data-cursor="link" aria-label="Add Subject">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" aria-hidden="true">
-            <path d="M12 5v14"></path>
-            <path d="M5 12h14"></path>
-          </svg>
-        </button>
-
-        <button type="button" class="bar-icon-btn" id="theme-toggle-btn" title="Switch to light theme"
+        <button type="button" class="nav-theme-pill" id="theme-toggle-btn" title="Switch to light theme"
           data-cursor="link" aria-label="Toggle Dark/Light Mode">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" aria-hidden="true">
-            <g class="gdg-sun-rays">
-              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(0 12 12)"></line>
-              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(45 12 12)"></line>
-              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(90 12 12)"></line>
-              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(135 12 12)"></line>
-              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(180 12 12)"></line>
-              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(225 12 12)"></line>
-              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(270 12 12)"></line>
-              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(315 12 12)"></line>
-            </g>
-            <mask id="nav-moon-mask">
-              <rect width="24" height="24" fill="white"></rect>
-              <circle id="nav-moon-cutout" cx="16.5" cy="8" r="6" fill="black"></circle>
-            </mask>
-            <circle id="nav-moon-core" cx="12" cy="12" r="7.5" fill="currentColor" stroke="none"
-              mask="url(#nav-moon-mask)"></circle>
-          </svg>
+          <span class="nav-theme-icon" id="nav-theme-icon">☀️</span>
+          <span class="nav-theme-label" id="nav-theme-label">Light</span>
         </button>
 
         <div class="user-menu-wrap" id="user-menu-wrap">
@@ -3785,13 +3752,8 @@
     </div>
     <div class="mobile-sheet-utils">
       <button type="button" class="mobile-sheet-util-btn" onclick="App.toggleTheme(); App.toggleMobileMoreSheet(true)">
-        <span>🌓</span>
-        <span>Theme</span>
-      </button>
-      <button type="button" class="mobile-sheet-util-btn"
-        onclick="App.toggleMobileMoreSheet(true); App.triggerInstall()">
-        <span>📲</span>
-        <span>Install App</span>
+        <span id="mobile-theme-icon">☀️</span>
+        <span id="mobile-theme-label">Light</span>
       </button>
       <button type="button" class="mobile-sheet-util-btn mobile-sheet-util-danger"
         onclick="App.toggleMobileMoreSheet(true); App.lockPortal()">
@@ -3831,18 +3793,18 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts in dependency order -->
-  <script src="js/pool_resources.js?v=71"></script>
-  <script src="js/data.js?v=71"></script>
-  <script src="js/attendance.js?v=71"></script>
-  <script src="js/rideshare.js?v=71"></script>
-  <script src="js/mess.js?v=71"></script>
-  <script src="js/academic.js?v=71"></script>
-  <script src="js/marketplace.js?v=71"></script>
-  <script src="js/societies.js?v=71"></script>
-  <script src="js/feed.js?v=71"></script>
-  <script src="js/timetable.js?v=71"></script>
-  <script src="js/campus-map.js?v=71"></script>
-  <script src="js/app.js?v=71"></script>
+  <script src="js/pool_resources.js?v=72"></script>
+  <script src="js/data.js?v=72"></script>
+  <script src="js/attendance.js?v=72"></script>
+  <script src="js/rideshare.js?v=72"></script>
+  <script src="js/mess.js?v=72"></script>
+  <script src="js/academic.js?v=72"></script>
+  <script src="js/marketplace.js?v=72"></script>
+  <script src="js/societies.js?v=72"></script>
+  <script src="js/feed.js?v=72"></script>
+  <script src="js/timetable.js?v=72"></script>
+  <script src="js/campus-map.js?v=72"></script>
+  <script src="js/app.js?v=72"></script>
 
 </body>
 

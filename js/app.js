@@ -3742,6 +3742,16 @@ const App = {
     if (lockIcon) lockIcon.textContent = isLight ? '🌙' : '☀️';
     if (lockLabel) lockLabel.textContent = isLight ? 'Dark' : 'Light';
 
+    const navIcon = document.getElementById('nav-theme-icon');
+    const navLabel = document.getElementById('nav-theme-label');
+    if (navIcon) navIcon.textContent = isLight ? '🌙' : '☀️';
+    if (navLabel) navLabel.textContent = isLight ? 'Dark' : 'Light';
+
+    const mobileIcon = document.getElementById('mobile-theme-icon');
+    const mobileLabel = document.getElementById('mobile-theme-label');
+    if (mobileIcon) mobileIcon.textContent = isLight ? '🌙' : '☀️';
+    if (mobileLabel) mobileLabel.textContent = isLight ? 'Dark' : 'Light';
+
     const headerBtn = document.getElementById('theme-toggle-btn');
     if (headerBtn) {
       headerBtn.title = isLight ? 'Switch to dark theme' : 'Switch to light theme';
