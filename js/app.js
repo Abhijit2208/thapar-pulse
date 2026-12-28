@@ -2892,9 +2892,7 @@ const App = {
       'home': 0,
       'campus-manifesto': 'campus-manifesto',
       'campus-suite-section': 'campus-suite-section',
-      'home-roadmap-section': 'home-roadmap-section',
-      'map': 'tab-map',
-      'cgpa': 'tab-cgpa'
+      'home-roadmap-section': 'home-roadmap-section'
     };
 
     if (clean === 'home') {
@@ -2956,7 +2954,9 @@ const App = {
       feed: 'RESOURCES · SENIOR FEED & POLLS',
       timetable: 'LIVE BATCH TIMETABLE',
       team: 'TEAM & CONTRIBUTORS',
-      profile: 'STUDENT PROFILE & ALLOTMENT'
+      profile: 'STUDENT PROFILE & ALLOTMENT',
+      map: 'TIET DIGITAL CAMPUS MAP',
+      cgpa: 'CGPA & SGPA SIMULATOR'
     };
     const crumb = document.getElementById('workspace-active-label');
     if (crumb) crumb.textContent = labelMap[activeTabId] || 'CAMPUS WORKSPACE';
@@ -2968,6 +2968,11 @@ const App = {
     }
     if (activeTabId === 'profile') this.syncProfileView();
     if (activeTabId === 'team') this.renderFullTeamGrid();
+    if (activeTabId === 'map') this.renderCampusMap();
+    if (activeTabId === 'cgpa') {
+      this.renderSGPACourses();
+      this.computeCourseSGPA();
+    }
     if (activeTabId === 'timetable' && window.TimetableModule && typeof window.TimetableModule.render === 'function') {
       window.TimetableModule.render();
     }

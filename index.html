@@ -76,8 +76,8 @@
     rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/index.css?v=66">
-  <link rel="stylesheet" href="css/components.css?v=66">
+  <link rel="stylesheet" href="css/index.css?v=67">
+  <link rel="stylesheet" href="css/components.css?v=67">
   <script>try { var t = localStorage.getItem('thapar_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); } catch (e) { }</script>
 
   <!-- PWA Manifest & Mobile App Capabilities -->
@@ -1062,133 +1062,7 @@
       </section>
 
       <!-- ================================================================
-           8. THAPAR UNIVERSITY PATIALA INTERACTIVE DIGITAL CAMPUS MAP (ON HOMEPAGE)
-           ================================================================ -->
-      <section class="home-section-padded home-only-band" id="tab-map" data-scene="off" data-home-nav="map">
-        <div class="container-x">
-          <div class="gdg-section-head">
-            <div>
-              <div class="gdg-eyebrow"><span class="gdg-diamond" style="background: var(--g-green);"></span>Campus Map</div>
-              <h2 class="gdg-section-title">Navigate TIET<br><span class="font-serif-italic">Patiala.</span></h2>
-            </div>
-            <p class="gdg-section-desc">Interactive vector campus guide covering Lecture Complex (LP), TAN / B-Block, Library, COS, Nirvana, Gate 1/2, and Hostels J/M/H/E.</p>
-          </div>
-
-          <div class="tp-map-toolbar">
-            <div class="search-input-wrapper" style="flex: 1; min-width: 240px;">
-              <span>🗺️</span>
-              <input type="text" id="map-search-input" placeholder="Search campus block (LP, Library, COS, Gate 1, Hostel J, TAN)...">
-            </div>
-            <div class="filter-pills" style="margin-bottom: 0;">
-              <button type="button" class="filter-pill map-cat-pill active" data-map-cat="all" onclick="App.setMapCategory('all')">All Campus</button>
-              <button type="button" class="filter-pill map-cat-pill" data-map-cat="Academics" onclick="App.setMapCategory('Academics')">🎓 Academics</button>
-              <button type="button" class="filter-pill map-cat-pill" data-map-cat="Hostels" onclick="App.setMapCategory('Hostels')">🏠 Hostels</button>
-              <button type="button" class="filter-pill map-cat-pill" data-map-cat="Food & Gate" onclick="App.setMapCategory('Food & Gate')">🍔 Food &amp; Gates</button>
-            </div>
-          </div>
-
-          <div class="tp-map-layout">
-            <div class="tp-map-stage">
-              <div class="tp-map-canvas-box">
-                <!-- Architectural Campus Grid & Vector Roads -->
-                <svg viewBox="0 0 800 500" preserveAspectRatio="none" class="tp-map-svg" aria-label="Thapar University Patiala Digital Campus Map Vector">
-                  <defs>
-                    <pattern id="tpMapGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-                      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--line)" stroke-width="1"/>
-                    </pattern>
-                  </defs>
-                  <rect width="800" height="500" fill="url(#tpMapGrid)"/>
-                  <!-- Green OAT / Campus Lawns -->
-                  <ellipse cx="410" cy="215" rx="95" ry="52" fill="rgba(52,168,83,0.08)" stroke="rgba(52,168,83,0.28)" stroke-dasharray="4 4"/>
-                  <text x="410" y="218" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--font-mono)">CENTRAL LAWNS / OAT</text>
-                  <!-- Bhadson Road (Bottom edge) -->
-                  <path d="M 20 420 Q 250 390 780 330" fill="none" stroke="var(--line-strong)" stroke-width="14" stroke-linecap="round"/>
-                  <text x="240" y="425" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">BHADSON ROAD CORRIDOR</text>
-                  <!-- Main Academic & Hostel Roads -->
-                  <path d="M 120 390 L 216 255 L 336 275 L 448 315 L 496 235 L 416 195 L 584 160 L 672 130" fill="none" stroke="var(--g-blue)" stroke-opacity="0.35" stroke-width="4" stroke-dasharray="6 4"/>
-                  <path d="M 192 140 L 416 195 L 544 105" fill="none" stroke="var(--g-green)" stroke-opacity="0.35" stroke-width="3.5" stroke-dasharray="5 5"/>
-                  <path d="M 448 315 L 704 260" fill="none" stroke="var(--g-yellow)" stroke-opacity="0.35" stroke-width="3"/>
-                </svg>
-                <div class="tp-map-pins-layer" id="map-pins-layer"></div>
-              </div>
-            </div>
-
-            <div class="tp-map-sidebar">
-              <div class="card tp-map-inspector" id="map-inspector-card"></div>
-              <div class="card" style="padding: 1rem;">
-                <span class="font-mono-label" style="display: block; font-size: 0.68rem; color: var(--muted); margin-bottom: 0.65rem;">QUICK JUMP MARKERS</span>
-                <div class="tp-map-quick-list" id="map-quick-list"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================
-           9. CGPA & COURSE SGPA CALCULATOR SECTION (ON HOMEPAGE)
-           ================================================================ -->
-      <section class="home-section-padded home-only-band" id="tab-cgpa" data-scene="off" data-home-nav="cgpa">
-        <div class="container-x">
-          <div class="gdg-section-head">
-            <div>
-              <div class="gdg-eyebrow"><span class="gdg-diamond" style="background: var(--g-red);"></span>Grade Calculator</div>
-              <h2 class="gdg-section-title">Simulate your<br><span class="font-serif-italic">target CGPA.</span></h2>
-            </div>
-            <p class="gdg-section-desc">Compute required semester SGPA for your graduation dream score — or estimate exact semester SGPA course-by-course.</p>
-          </div>
-
-          <div class="card" style="max-width: 820px; margin: 0 auto;">
-            <div class="filter-pills" style="margin-bottom: 1.35rem;">
-              <button type="button" class="filter-pill cgpa-mode-btn active" data-cgpa-mode="target" onclick="App.switchCgpaMode('target')">🎯 Target CGPA → Required SGPA</button>
-              <button type="button" class="filter-pill cgpa-mode-btn" data-cgpa-mode="sgpa" onclick="App.switchCgpaMode('sgpa')">🧮 Course-Wise Semester SGPA</button>
-            </div>
-
-            <div id="cgpa-target-panel">
-              <form onsubmit="event.preventDefault(); App.calculateTargetCGPA();">
-                <div class="form-row">
-                  <div class="form-group">
-                    <label class="form-label" for="cgpa-curr-input">Current CGPA (Prior Semesters)</label>
-                    <input type="number" id="cgpa-curr-input" step="0.01" min="0" max="10" value="7.65" class="form-control">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="cgpa-credits-input">Completed Credits So Far</label>
-                    <input type="number" id="cgpa-credits-input" step="0.5" min="1" max="200" value="62" class="form-control">
-                  </div>
-                </div>
-
-                <div class="form-row">
-                  <div class="form-group">
-                    <label class="form-label" for="cgpa-sem-credits-input">Current Semester Credits</label>
-                    <input type="number" id="cgpa-sem-credits-input" step="0.5" min="1" max="35" value="21" class="form-control">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="cgpa-target-input">Dream / Target CGPA</label>
-                    <input type="number" id="cgpa-target-input" step="0.01" min="0" max="10" value="8.50" class="form-control">
-                  </div>
-                </div>
-
-                <button type="submit" class="header-action-btn primary"
-                  style="width: 100%; justify-content: center; padding: 0.85rem; font-size: 0.95rem; margin-top: 0.5rem;"
-                  data-cursor="link">
-                  Calculate Required SGPA ➔
-                </button>
-              </form>
-              <div id="cgpa-result-display" style="margin-top: 1.5rem;"></div>
-            </div>
-
-            <div id="cgpa-course-panel" style="display: none;">
-              <div id="sgpa-course-rows" class="sgpa-course-list"></div>
-              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem;">
-                <button type="button" class="gdg-cta-secondary" onclick="App.addSGPACourse()">+ Add Course</button>
-              </div>
-              <div id="sgpa-course-output" style="margin-top: 1.25rem;"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================
-           DEDICATED WORKSPACE CONTAINER (About, Resources Hub, Timetable, Team, Profile)
+           DEDICATED WORKSPACE CONTAINER (About, Resources Hub, Timetable, Team, Profile, Map, CGPA)
            ================================================================ -->
       <div class="content-body" data-scene="off">
 
@@ -2520,6 +2394,128 @@
           </div>
         </section>
 
+        <!-- ================================================================
+             WORKSPACE VIEW: THAPAR UNIVERSITY PATIALA DIGITAL CAMPUS MAP
+             ================================================================ -->
+        <section class="workspace-tab-view" id="tab-map">
+          <div class="gdg-section-head">
+            <div>
+              <div class="gdg-eyebrow"><span class="gdg-diamond" style="background: var(--g-green);"></span>Campus Map</div>
+              <h2 class="gdg-section-title">Navigate TIET<br><span class="font-serif-italic">Patiala.</span></h2>
+            </div>
+            <p class="gdg-section-desc">Interactive vector campus guide covering Lecture Complex (LP), TAN / B-Block, Library, COS, Nirvana, Gate 1/2, and Hostels J/M/H/E.</p>
+          </div>
+
+          <div class="tp-map-toolbar">
+            <div class="search-input-wrapper" style="flex: 1; min-width: 240px;">
+              <span>🗺️</span>
+              <input type="text" id="map-search-input" placeholder="Search campus block (LP, Library, COS, Gate 1, Hostel J, TAN)...">
+            </div>
+            <div class="filter-pills" style="margin-bottom: 0;">
+              <button type="button" class="filter-pill map-cat-pill active" data-map-cat="all" onclick="App.setMapCategory('all')">All Campus</button>
+              <button type="button" class="filter-pill map-cat-pill" data-map-cat="Academics" onclick="App.setMapCategory('Academics')">🎓 Academics</button>
+              <button type="button" class="filter-pill map-cat-pill" data-map-cat="Hostels" onclick="App.setMapCategory('Hostels')">🏠 Hostels</button>
+              <button type="button" class="filter-pill map-cat-pill" data-map-cat="Food & Gate" onclick="App.setMapCategory('Food & Gate')">🍔 Food &amp; Gates</button>
+            </div>
+          </div>
+
+          <div class="tp-map-layout">
+            <div class="tp-map-stage">
+              <div class="tp-map-canvas-box">
+                <!-- Architectural Campus Grid & Vector Roads -->
+                <svg viewBox="0 0 800 500" preserveAspectRatio="none" class="tp-map-svg" aria-label="Thapar University Patiala Digital Campus Map Vector">
+                  <defs>
+                    <pattern id="tpMapGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--line)" stroke-width="1"/>
+                    </pattern>
+                  </defs>
+                  <rect width="800" height="500" fill="url(#tpMapGrid)"/>
+                  <!-- Green OAT / Campus Lawns -->
+                  <ellipse cx="410" cy="215" rx="95" ry="52" fill="rgba(52,168,83,0.08)" stroke="rgba(52,168,83,0.28)" stroke-dasharray="4 4"/>
+                  <text x="410" y="218" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--font-mono)">CENTRAL LAWNS / OAT</text>
+                  <!-- Bhadson Road (Bottom edge) -->
+                  <path d="M 20 420 Q 250 390 780 330" fill="none" stroke="var(--line-strong)" stroke-width="14" stroke-linecap="round"/>
+                  <text x="240" y="425" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">BHADSON ROAD CORRIDOR</text>
+                  <!-- Main Academic & Hostel Roads -->
+                  <path d="M 120 390 L 216 255 L 336 275 L 448 315 L 496 235 L 416 195 L 584 160 L 672 130" fill="none" stroke="var(--g-blue)" stroke-opacity="0.35" stroke-width="4" stroke-dasharray="6 4"/>
+                  <path d="M 192 140 L 416 195 L 544 105" fill="none" stroke="var(--g-green)" stroke-opacity="0.35" stroke-width="3.5" stroke-dasharray="5 5"/>
+                  <path d="M 448 315 L 704 260" fill="none" stroke="var(--g-yellow)" stroke-opacity="0.35" stroke-width="3"/>
+                </svg>
+                <div class="tp-map-pins-layer" id="map-pins-layer"></div>
+              </div>
+            </div>
+
+            <div class="tp-map-sidebar">
+              <div class="card tp-map-inspector" id="map-inspector-card"></div>
+              <div class="card" style="padding: 1rem;">
+                <span class="font-mono-label" style="display: block; font-size: 0.68rem; color: var(--muted); margin-bottom: 0.65rem;">QUICK JUMP MARKERS</span>
+                <div class="tp-map-quick-list" id="map-quick-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             WORKSPACE VIEW: CGPA & COURSE SGPA CALCULATOR
+             ================================================================ -->
+        <section class="workspace-tab-view" id="tab-cgpa">
+          <div class="gdg-section-head">
+            <div>
+              <div class="gdg-eyebrow"><span class="gdg-diamond" style="background: var(--g-red);"></span>Grade Calculator</div>
+              <h2 class="gdg-section-title">Simulate your<br><span class="font-serif-italic">target CGPA.</span></h2>
+            </div>
+            <p class="gdg-section-desc">Compute required semester SGPA for your graduation dream score — or estimate exact semester SGPA course-by-course.</p>
+          </div>
+
+          <div class="card" style="max-width: 820px; margin: 0 auto;">
+            <div class="filter-pills" style="margin-bottom: 1.35rem;">
+              <button type="button" class="filter-pill cgpa-mode-btn active" data-cgpa-mode="target" onclick="App.switchCgpaMode('target')">🎯 Target CGPA → Required SGPA</button>
+              <button type="button" class="filter-pill cgpa-mode-btn" data-cgpa-mode="sgpa" onclick="App.switchCgpaMode('sgpa')">🧮 Course-Wise Semester SGPA</button>
+            </div>
+
+            <div id="cgpa-target-panel">
+              <form onsubmit="event.preventDefault(); App.calculateTargetCGPA();">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="cgpa-curr-input">Current CGPA (Prior Semesters)</label>
+                    <input type="number" id="cgpa-curr-input" step="0.01" min="0" max="10" value="7.65" class="form-control">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cgpa-credits-input">Completed Credits So Far</label>
+                    <input type="number" id="cgpa-credits-input" step="0.5" min="1" max="200" value="62" class="form-control">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="cgpa-sem-credits-input">Current Semester Credits</label>
+                    <input type="number" id="cgpa-sem-credits-input" step="0.5" min="1" max="35" value="21" class="form-control">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cgpa-target-input">Dream / Target CGPA</label>
+                    <input type="number" id="cgpa-target-input" step="0.01" min="0" max="10" value="8.50" class="form-control">
+                  </div>
+                </div>
+
+                <button type="submit" class="header-action-btn primary"
+                  style="width: 100%; justify-content: center; padding: 0.85rem; font-size: 0.95rem; margin-top: 0.5rem;"
+                  data-cursor="link">
+                  Calculate Required SGPA ➔
+                </button>
+              </form>
+              <div id="cgpa-result-display" style="margin-top: 1.5rem;"></div>
+            </div>
+
+            <div id="cgpa-course-panel" style="display: none;">
+              <div id="sgpa-course-rows" class="sgpa-course-list"></div>
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem;">
+                <button type="button" class="gdg-cta-secondary" onclick="App.addSGPACourse()">+ Add Course</button>
+              </div>
+              <div id="sgpa-course-output" style="margin-top: 1.25rem;"></div>
+            </div>
+          </div>
+        </section>
+
       </div>
 
       <!-- ================================================================
@@ -3587,17 +3583,17 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts in dependency order -->
-  <script src="js/pool_resources.js?v=66"></script>
-  <script src="js/data.js?v=66"></script>
-  <script src="js/attendance.js?v=66"></script>
-  <script src="js/rideshare.js?v=66"></script>
-  <script src="js/mess.js?v=66"></script>
-  <script src="js/academic.js?v=66"></script>
-  <script src="js/marketplace.js?v=66"></script>
-  <script src="js/societies.js?v=66"></script>
-  <script src="js/feed.js?v=66"></script>
-  <script src="js/timetable.js?v=66"></script>
-  <script src="js/app.js?v=66"></script>
+  <script src="js/pool_resources.js?v=67"></script>
+  <script src="js/data.js?v=67"></script>
+  <script src="js/attendance.js?v=67"></script>
+  <script src="js/rideshare.js?v=67"></script>
+  <script src="js/mess.js?v=67"></script>
+  <script src="js/academic.js?v=67"></script>
+  <script src="js/marketplace.js?v=67"></script>
+  <script src="js/societies.js?v=67"></script>
+  <script src="js/feed.js?v=67"></script>
+  <script src="js/timetable.js?v=67"></script>
+  <script src="js/app.js?v=67"></script>
 
 </body>
 
