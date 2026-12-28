@@ -1,4 +1,4 @@
-const CACHE_NAME = 'thapar-pulse-v67';
+const CACHE_NAME = 'thapar-pulse-v68';
 
 const APP_SHELL = [
   './',
@@ -17,6 +17,7 @@ const APP_SHELL = [
   './js/societies.js',
   './js/feed.js',
   './js/timetable.js',
+  './js/campus-map.js',
   './js/app.js',
   './assets/favicon-48.png',
   './assets/favicon-96.png',

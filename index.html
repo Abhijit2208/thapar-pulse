@@ -76,8 +76,8 @@
     rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/index.css?v=67">
-  <link rel="stylesheet" href="css/components.css?v=67">
+  <link rel="stylesheet" href="css/index.css?v=68">
+  <link rel="stylesheet" href="css/components.css?v=68">
   <script>try { var t = localStorage.getItem('thapar_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); } catch (e) { }</script>
 
   <!-- PWA Manifest & Mobile App Capabilities -->
@@ -2395,60 +2395,76 @@
         </section>
 
         <!-- ================================================================
-             WORKSPACE VIEW: THAPAR UNIVERSITY PATIALA DIGITAL CAMPUS MAP
+             WORKSPACE VIEW: THAPAR UNIVERSITY PATIALA 3D DIGITAL CAMPUS MAP
              ================================================================ -->
         <section class="workspace-tab-view" id="tab-map">
           <div class="gdg-section-head">
             <div>
-              <div class="gdg-eyebrow"><span class="gdg-diamond" style="background: var(--g-green);"></span>Campus Map</div>
-              <h2 class="gdg-section-title">Navigate TIET<br><span class="font-serif-italic">Patiala.</span></h2>
+              <div class="gdg-eyebrow"><span class="gdg-diamond" style="background: var(--g-green);"></span>3D Campus Navigator</div>
+              <h2 class="gdg-section-title">Explore TIET<br><span class="font-serif-italic">in 3D.</span></h2>
             </div>
-            <p class="gdg-section-desc">Interactive vector campus guide covering Lecture Complex (LP), TAN / B-Block, Library, COS, Nirvana, Gate 1/2, and Hostels J/M/H/E.</p>
+            <p class="gdg-section-desc">Interactive 3D architectural model of Thapar University Patiala with Google Maps-style block search, shortest walking routes, and live GPS tracking.</p>
           </div>
 
-          <div class="tp-map-toolbar">
-            <div class="search-input-wrapper" style="flex: 1; min-width: 240px;">
-              <span>🗺️</span>
-              <input type="text" id="map-search-input" placeholder="Search campus block (LP, Library, COS, Gate 1, Hostel J, TAN)...">
+          <div class="tp-map-toolbar tp-gmaps-bar">
+            <div class="tp-gmaps-search-wrap">
+              <div class="search-input-wrapper tp-gmaps-search-box">
+                <span>🔍</span>
+                <input type="text" id="map-search-input" autocomplete="off"
+                  placeholder="Search destination block (e.g. LP 101, CSED, Library, TAN, J-Hostel, COS, Track)...">
+                <button type="button" id="map-search-clear" class="tp-gmaps-clear-btn" aria-label="Clear block search" style="display: none;">✕</button>
+              </div>
+              <div class="tp-gmaps-dropdown" id="map-search-dropdown" role="listbox" aria-label="Matching campus blocks"></div>
             </div>
+
+            <div class="tp-gmaps-start-wrap">
+              <select id="map-start-select" class="form-control tp-gmaps-start-select" aria-label="Route starting location">
+                <option value="map-gate1">Start: Main Gate</option>
+              </select>
+              <button type="button" id="btn-map-gps" class="header-action-btn primary tp-gmaps-gps-btn" onclick="App.locateMapUser()" data-cursor="link" title="Use your live GPS location">
+                <span>📍</span>
+                <span>My Location</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tp-map-cat-row">
             <div class="filter-pills" style="margin-bottom: 0;">
               <button type="button" class="filter-pill map-cat-pill active" data-map-cat="all" onclick="App.setMapCategory('all')">All Campus</button>
               <button type="button" class="filter-pill map-cat-pill" data-map-cat="Academics" onclick="App.setMapCategory('Academics')">🎓 Academics</button>
               <button type="button" class="filter-pill map-cat-pill" data-map-cat="Hostels" onclick="App.setMapCategory('Hostels')">🏠 Hostels</button>
               <button type="button" class="filter-pill map-cat-pill" data-map-cat="Food & Gate" onclick="App.setMapCategory('Food & Gate')">🍔 Food &amp; Gates</button>
+              <button type="button" class="filter-pill map-cat-pill" data-map-cat="Sports & Parks" onclick="App.setMapCategory('Sports & Parks')">🏟️ Sports &amp; Parks</button>
+              <button type="button" class="filter-pill map-cat-pill" data-map-cat="Admin & Medical" onclick="App.setMapCategory('Admin & Medical')">🏥 Admin &amp; Medical</button>
             </div>
+            <span class="font-mono-label tp-gmaps-gps-status" id="map-gps-status">Tap 📍 My Location to use live GPS</span>
           </div>
 
           <div class="tp-map-layout">
-            <div class="tp-map-stage">
-              <div class="tp-map-canvas-box">
-                <!-- Architectural Campus Grid & Vector Roads -->
-                <svg viewBox="0 0 800 500" preserveAspectRatio="none" class="tp-map-svg" aria-label="Thapar University Patiala Digital Campus Map Vector">
-                  <defs>
-                    <pattern id="tpMapGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-                      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--line)" stroke-width="1"/>
-                    </pattern>
-                  </defs>
-                  <rect width="800" height="500" fill="url(#tpMapGrid)"/>
-                  <!-- Green OAT / Campus Lawns -->
-                  <ellipse cx="410" cy="215" rx="95" ry="52" fill="rgba(52,168,83,0.08)" stroke="rgba(52,168,83,0.28)" stroke-dasharray="4 4"/>
-                  <text x="410" y="218" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--font-mono)">CENTRAL LAWNS / OAT</text>
-                  <!-- Bhadson Road (Bottom edge) -->
-                  <path d="M 20 420 Q 250 390 780 330" fill="none" stroke="var(--line-strong)" stroke-width="14" stroke-linecap="round"/>
-                  <text x="240" y="425" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">BHADSON ROAD CORRIDOR</text>
-                  <!-- Main Academic & Hostel Roads -->
-                  <path d="M 120 390 L 216 255 L 336 275 L 448 315 L 496 235 L 416 195 L 584 160 L 672 130" fill="none" stroke="var(--g-blue)" stroke-opacity="0.35" stroke-width="4" stroke-dasharray="6 4"/>
-                  <path d="M 192 140 L 416 195 L 544 105" fill="none" stroke="var(--g-green)" stroke-opacity="0.35" stroke-width="3.5" stroke-dasharray="5 5"/>
-                  <path d="M 448 315 L 704 260" fill="none" stroke="var(--g-yellow)" stroke-opacity="0.35" stroke-width="3"/>
-                </svg>
-                <div class="tp-map-pins-layer" id="map-pins-layer"></div>
+            <div class="tp-map-stage tp-map-3d-stage">
+              <div class="tp-gmaps-route-banner" id="map-route-banner"></div>
+
+              <canvas id="campus-3d-canvas" class="tp-campus-3d-canvas" aria-label="Interactive 3D Thapar University Patiala Campus Model"></canvas>
+
+              <div class="tp-map-3d-controls" aria-label="3D Camera Controls">
+                <button type="button" id="btn-map-3d-toggle" class="tp-map-ctrl-btn is-accent" onclick="CampusMapModule.toggle3DMode()" title="Toggle 3D Tilt / 2D Top View">3D</button>
+                <button type="button" class="tp-map-ctrl-btn" onclick="CampusMapModule.zoomBy(1.2)" title="Zoom In">+</button>
+                <button type="button" class="tp-map-ctrl-btn" onclick="CampusMapModule.zoomBy(0.84)" title="Zoom Out">−</button>
+                <button type="button" class="tp-map-ctrl-btn" onclick="CampusMapModule.rotateBy(-22)" title="Rotate Left">⟲</button>
+                <button type="button" class="tp-map-ctrl-btn" onclick="CampusMapModule.rotateBy(22)" title="Rotate Right">⟳</button>
+                <button type="button" class="tp-map-ctrl-btn" onclick="CampusMapModule.resetView()" title="Reset 3D View">⌖</button>
+                <button type="button" class="tp-map-ctrl-btn is-gps" onclick="App.locateMapUser()" title="Center on My GPS Location">📍</button>
+              </div>
+
+              <div class="tp-map-3d-hint font-mono-label">
+                Drag to pan · Shift+Drag / Right-Click or ⟲⟳ to orbit 3D · Click any building to route
               </div>
             </div>
 
             <div class="tp-map-sidebar">
               <div class="card tp-map-inspector" id="map-inspector-card"></div>
               <div class="card" style="padding: 1rem;">
-                <span class="font-mono-label" style="display: block; font-size: 0.68rem; color: var(--muted); margin-bottom: 0.65rem;">QUICK JUMP MARKERS</span>
+                <span class="font-mono-label" style="display: block; font-size: 0.68rem; color: var(--muted); margin-bottom: 0.65rem;">QUICK JUMP BLOCKS</span>
                 <div class="tp-map-quick-list" id="map-quick-list"></div>
               </div>
             </div>
@@ -3583,17 +3599,18 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts in dependency order -->
-  <script src="js/pool_resources.js?v=67"></script>
-  <script src="js/data.js?v=67"></script>
-  <script src="js/attendance.js?v=67"></script>
-  <script src="js/rideshare.js?v=67"></script>
-  <script src="js/mess.js?v=67"></script>
-  <script src="js/academic.js?v=67"></script>
-  <script src="js/marketplace.js?v=67"></script>
-  <script src="js/societies.js?v=67"></script>
-  <script src="js/feed.js?v=67"></script>
-  <script src="js/timetable.js?v=67"></script>
-  <script src="js/app.js?v=67"></script>
+  <script src="js/pool_resources.js?v=68"></script>
+  <script src="js/data.js?v=68"></script>
+  <script src="js/attendance.js?v=68"></script>
+  <script src="js/rideshare.js?v=68"></script>
+  <script src="js/mess.js?v=68"></script>
+  <script src="js/academic.js?v=68"></script>
+  <script src="js/marketplace.js?v=68"></script>
+  <script src="js/societies.js?v=68"></script>
+  <script src="js/feed.js?v=68"></script>
+  <script src="js/timetable.js?v=68"></script>
+  <script src="js/campus-map.js?v=68"></script>
+  <script src="js/app.js?v=68"></script>
 
 </body>
 

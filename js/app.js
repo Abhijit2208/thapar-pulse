@@ -2968,7 +2968,12 @@ const App = {
     }
     if (activeTabId === 'profile') this.syncProfileView();
     if (activeTabId === 'team') this.renderFullTeamGrid();
-    if (activeTabId === 'map') this.renderCampusMap();
+    if (activeTabId === 'map') {
+      this.renderCampusMap();
+      if (window.CampusMapModule) {
+        requestAnimationFrame(() => window.CampusMapModule.kickLoop());
+      }
+    }
     if (activeTabId === 'cgpa') {
       this.renderSGPACourses();
       this.computeCourseSGPA();
@@ -3304,6 +3309,20 @@ const App = {
       });
     }
 
+    // 3D TIET Campus Map Buildings & Hostels
+    if (Array.isArray(data.campusMapNodes)) {
+      data.campusMapNodes.forEach(node => {
+        extraItems.push({
+          name: `${node.short} — ${node.name}`,
+          tab: "map",
+          mapNodeId: node.id,
+          icon: "🗺️",
+          desc: `${node.category} • ${node.walkFromGate1} from Main Gate`,
+          searchText: `${node.short} ${node.name} ${node.aliases || ''} ${node.category} ${node.desc} map block`.toLowerCase()
+        });
+      });
+    }
+
     return {
       coreActions,
       allItems: [...coreActions, ...extraItems]
@@ -3371,6 +3390,9 @@ const App = {
       if (cmdOrTabId.day) window.MessModule.setDay(cmdOrTabId.day);
     }
     this.switchTab(cmdOrTabId.tab);
+    if (cmdOrTabId.tab === 'map' && cmdOrTabId.mapNodeId) {
+      requestAnimationFrame(() => this.goToMapBlock(cmdOrTabId.mapNodeId));
+    }
   },
 
   initModals() {
@@ -4066,101 +4088,49 @@ const App = {
     update();
   },
 
-  mapCategory: 'all',
-  mapQuery: '',
-  selectedMapId: 'map-cos',
-
   initCampusMap() {
-    const searchInput = document.getElementById('map-search-input');
-    if (searchInput && !searchInput.dataset.bound) {
-      searchInput.dataset.bound = '1';
-      searchInput.addEventListener('input', (e) => {
-        this.mapQuery = e.target.value.trim().toLowerCase();
-        this.renderCampusMap();
-      });
+    if (window.CampusMapModule) {
+      window.CampusMapModule.init();
     }
-    this.renderCampusMap();
   },
 
   setMapCategory(cat) {
-    this.mapCategory = cat;
-    document.querySelectorAll('.map-cat-pill').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.mapCat === cat);
-    });
-    this.renderCampusMap();
+    if (window.CampusMapModule) {
+      window.CampusMapModule.setCategory(cat);
+    }
   },
 
   selectMapNode(nodeId) {
-    this.selectedMapId = nodeId;
-    this.renderCampusMap();
+    if (window.CampusMapModule) {
+      window.CampusMapModule.selectNode(nodeId);
+    }
+  },
+
+  goToMapBlock(nodeId) {
+    if (window.CampusMapModule) {
+      window.CampusMapModule.goToBlock(nodeId);
+    }
+  },
+
+  locateMapUser() {
+    if (window.CampusMapModule) {
+      window.CampusMapModule.locateUser(true);
+    }
+  },
+
+  focusRouteView() {
+    if (window.CampusMapModule) {
+      window.CampusMapModule.focusRouteView();
+    }
   },
 
   renderCampusMap() {
-    const nodes = (window.THAPAR_DATA && window.THAPAR_DATA.campusMapNodes) || [];
-    const pinsLayer = document.getElementById('map-pins-layer');
-    const quickList = document.getElementById('map-quick-list');
-    const detailCard = document.getElementById('map-inspector-card');
-    if (!pinsLayer || !detailCard || !nodes.length) return;
-
-    const filtered = nodes.filter(n => {
-      if (this.mapCategory !== 'all' && n.category !== this.mapCategory) return false;
-      if (this.mapQuery) {
-        const hay = `${n.name} ${n.short} ${n.category} ${n.desc}`.toLowerCase();
-        if (!hay.includes(this.mapQuery)) return false;
-      }
-      return true;
-    });
-
-    const activeNode = nodes.find(n => n.id === this.selectedMapId) || filtered[0] || nodes[0];
-
-    pinsLayer.innerHTML = filtered.map(n => {
-      const isSelected = n.id === activeNode.id;
-      return `
-        <button type="button" class="tp-map-pin ${isSelected ? 'is-selected' : ''}"
-          style="left: ${n.x}%; top: ${n.y}%; --pin-color: ${n.color};"
-          onclick="App.selectMapNode('${n.id}')" title="${this._escapeHtml(n.name)}">
-          <span class="tp-map-pin-dot"></span>
-          <span class="tp-map-pin-label">${this._escapeHtml(n.short)}</span>
-        </button>
-      `;
-    }).join('');
-
-    if (quickList) {
-      quickList.innerHTML = filtered.map(n => `
-        <button type="button" class="tp-map-chip ${n.id === activeNode.id ? 'active' : ''}"
-          onclick="App.selectMapNode('${n.id}')">
-          <span class="tp-map-chip-dot" style="background: ${n.color};"></span>
-          <span>${this._escapeHtml(n.short)}</span>
-        </button>
-      `).join('');
+    if (window.CampusMapModule) {
+      window.CampusMapModule.bindCanvasInteractions();
+      window.CampusMapModule.renderInspector();
+      window.CampusMapModule.renderQuickList();
+      window.CampusMapModule.kickLoop();
     }
-
-    detailCard.innerHTML = `
-      <div class="tp-map-inspector-top">
-        <span class="font-mono-label" style="color: ${activeNode.color};">● ${this._escapeHtml(activeNode.category.toUpperCase())}</span>
-        <span class="font-mono-label" style="opacity: 0.7;">${activeNode.x}% E · ${activeNode.y}% S</span>
-      </div>
-      <h3 class="tp-map-inspector-title">${this._escapeHtml(activeNode.name)}</h3>
-      <p class="tp-map-inspector-desc">${this._escapeHtml(activeNode.desc)}</p>
-      <div class="tp-map-metrics">
-        <div class="tp-map-metric">
-          <span class="tp-map-m-label">FROM GATE 1</span>
-          <strong class="tp-map-m-val">${this._escapeHtml(activeNode.walkFromGate1)}</strong>
-        </div>
-        <div class="tp-map-metric">
-          <span class="tp-map-m-label">FROM COS</span>
-          <strong class="tp-map-m-val">${this._escapeHtml(activeNode.walkFromCos)}</strong>
-        </div>
-        <div class="tp-map-metric">
-          <span class="tp-map-m-label">TIMINGS</span>
-          <strong class="tp-map-m-val">${this._escapeHtml(activeNode.timings)}</strong>
-        </div>
-      </div>
-      <div class="tp-map-actions">
-        <button type="button" class="gdg-cta-secondary" onclick="App.openView('timetable')" data-cursor="link">Check Class Schedule ↗</button>
-        <button type="button" class="gdg-cta-secondary" onclick="App.openView('resources', 'mess')" data-cursor="link">Campus Food &amp; Hostels ↗</button>
-      </div>
-    `;
   },
 
   teamFilter: 'all',
