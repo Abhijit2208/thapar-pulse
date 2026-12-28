@@ -242,9 +242,10 @@
           <span id="lock-auth-alert-text">Only @thapar.edu accounts are permitted.</span>
         </div>
 
-        <!-- View 1: Primary Google Sign-In Entry -->
+        <!-- Primary Google Sign-In Entry (Strict @thapar.edu Google OAuth Only) -->
         <div class="lock-google-view" id="lock-view-google">
           <div class="lock-google-btn-wrap">
+            <div id="g_id_signin_mount" style="display: none;"></div>
             <button type="button" class="btn-google-pill" id="btn-google-signin" data-cursor="link">
               <svg class="google-g-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"
                 aria-hidden="true">
@@ -259,59 +260,14 @@
               </svg>
               <span>Sign in with Google</span>
             </button>
-            <div id="g_id_signin_mount" style="display: none;"></div>
           </div>
 
           <div class="lock-secondary-actions" style="margin-top: 1.1rem; flex-wrap: wrap;">
-            <button type="button" class="lock-secondary-link" id="btn-manual-campus-email" onclick="App.openManualEmailPicker()">
-              ✉️ Enter @thapar.edu ID
-            </button>
             <button type="button" class="lock-secondary-link lock-install-link" id="lock-install-btn"
               data-install-trigger onclick="App.triggerInstall()">
               📲 Install App
             </button>
           </div>
-        </div>
-
-        <!-- View 2: Interactive Google @thapar.edu Account Chooser -->
-        <div class="lock-picker-view" id="lock-view-google-picker" style="display: none;">
-          <div class="picker-header-row">
-            <div class="picker-title-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                <path fill="#4285F4"
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
-                <path fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
-                <path fill="#FBBC05"
-                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
-                <path fill="#EA4335"
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
-              </svg>
-              <span>Choose your @thapar.edu account</span>
-            </div>
-            <button type="button" class="picker-back-btn" id="btn-back-to-google">← Back</button>
-          </div>
-
-          <button type="button" class="picker-account-card" id="btn-preset-thapar-account" style="display: none;">
-            <div class="picker-avatar" id="picker-preset-avatar">TP</div>
-            <div class="picker-account-info">
-              <div class="picker-account-name" id="picker-preset-name">TIET Student</div>
-              <div class="picker-account-email" id="picker-preset-email"></div>
-            </div>
-            <span class="picker-account-arrow">→</span>
-          </button>
-
-          <form class="lock-form picker-email-form" id="form-google-email">
-            <div class="form-group" style="margin-bottom: 0;">
-              <label class="form-label" for="google-email-input">Or use another @thapar.edu Google ID</label>
-              <input type="email" id="google-email-input" placeholder="e.g. name_be25@thapar.edu" required
-                class="form-control" autocomplete="email">
-              <p id="google-email-hint" class="google-email-hint" style="display: none;"></p>
-            </div>
-            <button type="submit" class="btn-unlock-portal" style="margin-top: 0.25rem;">
-              <span>Continue with @thapar.edu</span>
-            </button>
-          </form>
         </div>
       </div>
     </div>
