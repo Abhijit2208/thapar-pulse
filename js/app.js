@@ -2001,12 +2001,18 @@ const App = {
       let launch = 0;
       if (isSticky && rect.height > vh * 1.2) {
         const travel = Math.max(1, rect.height - vh);
-        const raw = -rect.top / travel;
-        // Start with 'archive' (Blue) lit on entry so the Blue Book icon aligns immediately with the word
-        progress = Math.max(0.36, Math.min(1, 0.36 + Math.max(0, raw) * 0.92));
-        launch = Math.max(0, Math.min(1, (raw - 0.76) / 0.24));
+        const entryStart = vh * 0.62;
+        if (rect.top > 0) {
+          const entryFrac = Math.max(0, Math.min(1, (entryStart - rect.top) / Math.max(1, entryStart)));
+          progress = entryFrac * 0.24;
+          launch = 0;
+        } else {
+          const raw = Math.max(0, -rect.top / travel);
+          progress = Math.max(0, Math.min(1, 0.24 + raw));
+          launch = Math.max(0, Math.min(1, (raw - 0.76) / 0.24));
+        }
       } else {
-        progress = Math.max(0.36, Math.min(1, (vh * 0.88 - rect.top) / (vh * 0.42 + rect.height * 0.28)));
+        progress = Math.max(0, Math.min(1, (vh * 0.82 - rect.top) / (vh * 0.38 + rect.height * 0.42)));
       }
       const litCount = Math.round(progress * words.length);
       let activeIcon = 0;
