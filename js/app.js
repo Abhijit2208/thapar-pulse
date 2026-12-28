@@ -25,6 +25,7 @@ const App = {
     this.initManifestoScene();
     this.initHorizontalShowcase();
     this.initStackingCards();
+    this.syncRealStats();
     this.initStatsCounters();
     this.initCardSpotlightAndTilt();
     this.initMarqueeSkew();
@@ -2140,6 +2141,44 @@ const App = {
 
     update();
     window.addEventListener('scroll', update, { passive: true });
+  },
+
+  syncRealStats() {
+    const td = window.THAPAR_DATA || {};
+    const resourcesCount = Array.isArray(td.academicVault) ? td.academicVault.length : 59;
+    const mapCount = Array.isArray(td.campusMapNodes) ? td.campusMapNodes.length : 14;
+    const semCount = td.semesterPresets ? Object.keys(td.semesterPresets).length : 8;
+    const ttGroups = (window.TimetableModule && Array.isArray(window.TimetableModule.allGroups) && window.TimetableModule.allGroups.length)
+      ? window.TimetableModule.allGroups.length
+      : 502;
+    const systemsCount = 10;
+
+    document.querySelectorAll('[data-stat="resources"]').forEach((el) => {
+      el.dataset.countTarget = String(resourcesCount);
+      el.textContent = String(resourcesCount);
+    });
+    document.querySelectorAll('[data-stat="batches"]').forEach((el) => {
+      el.dataset.countTarget = String(ttGroups);
+      el.textContent = String(ttGroups);
+    });
+    document.querySelectorAll('[data-stat="batches-groups"]').forEach((el) => {
+      el.textContent = `${ttGroups} Groups`;
+    });
+    document.querySelectorAll('[data-stat="batches-live"]').forEach((el) => {
+      el.textContent = `${ttGroups} groups · Live`;
+    });
+    document.querySelectorAll('[data-stat="map-nodes"]').forEach((el) => {
+      el.dataset.countTarget = String(mapCount);
+      el.textContent = String(mapCount);
+    });
+    document.querySelectorAll('[data-stat="semesters"]').forEach((el) => {
+      el.dataset.countTarget = String(semCount);
+      el.textContent = String(semCount);
+    });
+    document.querySelectorAll('[data-stat="systems"]').forEach((el) => {
+      el.dataset.countTarget = String(systemsCount);
+      el.textContent = String(systemsCount);
+    });
   },
 
   initStatsCounters() {

@@ -1311,14 +1311,14 @@ const THAPAR_DATA = {
   teamMembers: [
     {
       id: "tm-abhijit",
-      name: "Abhijit Kashyap",
+      name: "Abhijit Tathgir",
       role: "Creator · Systems & Particle Architecture",
       track: "code",
       wing: "Core Engineering",
       badge: "CODE LEAD",
       color: "#4285F4",
-      rollHint: "TIET CSE · Batch '28",
-      contrib: "Architected the single-page campus OS, particle canvas morph engine, timetable parser, and @thapar.edu portal."
+      rollHint: "TIET Patiala · CSE '30",
+      contrib: "Architected the single-page campus OS, particle canvas morph engine, timetable parser, and @thapar.edu Google OAuth gateway."
     },
     {
       id: "tm-aniket",
@@ -1351,7 +1351,7 @@ const THAPAR_DATA = {
       badge: "CODE & DATA",
       color: "#FBBC04",
       rollHint: "COPC '27",
-      contrib: "Built 100+ batch timetable cross-matching across LP, TAN, C-Block & G-Block slots with zero-refresh filtering."
+      contrib: "Built 502-batch timetable cross-matching across LP, TAN, C-Block & G-Block slots with zero-refresh filtering."
     },
     {
       id: "tm-kabir",

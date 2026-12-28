@@ -42,6 +42,9 @@ const TimetableModule = {
     if (!res.ok) throw new Error('Failed to load timetable');
     this.data = await res.json();
     this.allGroups = Object.keys(this.data).sort();
+    if (window.App && typeof window.App.syncRealStats === 'function') {
+      window.App.syncRealStats();
+    }
   },
 
   bindEvents() {
