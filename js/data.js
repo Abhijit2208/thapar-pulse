@@ -1307,73 +1307,49 @@ const THAPAR_DATA = {
     }
   ],
 
-  // Builders & Resource Curators (Code Developers + Resource Contributors)
+  // Project Lead & Core Architecture (Zero fake contributors — real contributors join via WhatsApp Apply flow)
   teamMembers: [
     {
       id: "tm-abhijit",
       name: "Abhijit Tathgir",
-      role: "Creator · Systems & Particle Architecture",
+      role: "LEAD",
       track: "code",
-      wing: "Core Engineering",
-      badge: "CODE LEAD",
+      wing: "Project Lead · ThaparPulse",
+      badge: "LEAD",
       color: "#4285F4",
-      rollHint: "TIET Patiala · CSE '30",
-      contrib: "Architected the single-page campus OS, particle canvas morph engine, timetable parser, and @thapar.edu Google OAuth gateway."
-    },
+      variant: "gold-blue",
+      rollHint: "TIET Patiala · CSE",
+      contrib: "Creator & Lead of ThaparPulse — built the @thapar.edu Google OAuth gateway, 502-batch timetable engine, 59 Pool A/B resources, 75% attendance protection, and interactive particle UI."
+    }
+  ],
+
+  openContributorSlots: [
     {
-      id: "tm-aniket",
-      name: "Aniket Sharma",
-      role: "Pool A & B Vault Maintainer",
-      track: "resources",
-      wing: "PYQ & Notes Archive",
-      badge: "RESOURCE LEAD",
-      color: "#34A853",
-      rollHint: "COE '24 Topper",
-      contrib: "Organized 50+ solved MST/EST papers, Pool A/B lecture PPTs, tutorial solutions, and formula sheets."
-    },
-    {
-      id: "tm-simran",
-      name: "Simran Kaur",
-      role: "Hostel Mess & Cab Safety Coordinator",
-      track: "resources",
-      wing: "Campus Logistics",
-      badge: "RESOURCES",
+      id: "slot-notes",
+      initials: "PN",
+      title: "Resources & Notes",
+      subtitle: "APPLY TO CONTRIBUTE",
       color: "#EA4335",
-      rollHint: "Hostel E · ECE '27",
-      contrib: "Verified weekly Mon–Sun menus across Hostels J/M/H/E, Female-Only Cab Pool workflow, and COS/Nirvana directory."
+      variant: "blue-red",
+      topic: "Resources & Notes"
     },
     {
-      id: "tm-rohan",
-      name: "Rohan Singla",
-      role: "Timetable JSON & Batch Allocator",
-      track: "code",
-      wing: "Schedule Engine",
-      badge: "CODE & DATA",
+      id: "slot-mess",
+      initials: "TM",
+      title: "Timetable & Mess",
+      subtitle: "APPLY TO CONTRIBUTE",
       color: "#FBBC04",
-      rollHint: "COPC '27",
-      contrib: "Built 502-batch timetable cross-matching across LP, TAN, C-Block & G-Block slots with zero-refresh filtering."
+      variant: "dark-gold",
+      topic: "Timetable & Batch Updates"
     },
     {
-      id: "tm-kabir",
-      name: "Kabir Malhotra",
-      role: "UX Motion, Dark Theme & Map Vectorizer",
-      track: "code",
-      wing: "Frontend Craft",
-      badge: "UI & MOTION",
-      color: "#4285F4",
-      rollHint: "ENC '28",
-      contrib: "Crafted interactive vector campus coordinates, sticky horizontal cards, CGPA simulator, and mobile bottom dock."
-    },
-    {
-      id: "tm-ananya",
-      name: "Ananya Gupta",
-      role: "Placements, Societies & Poll Moderator",
-      track: "resources",
-      wing: "Community & Fests",
-      badge: "CURATOR",
+      id: "slot-dev",
+      initials: "UI",
+      title: "UI/UX & Web Dev",
+      subtitle: "APPLY TO CONTRIBUTE",
       color: "#34A853",
-      rollHint: "COPC '26",
-      contrib: "Curated senior placement threads, CCS/OWASP/MLSC/Frosh timelines, and Saturnalia/Urja recruitment trackers."
+      variant: "red-blue",
+      topic: "UI/UX Design & Web Dev"
     }
   ],
 

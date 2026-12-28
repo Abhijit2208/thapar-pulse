@@ -4172,7 +4172,7 @@ body[data-view="workspace"][data-workspace-group="resource-sub"] .workspace-reso
 }
 
 /* =========================================================================
-   TEAM PREVIEW, DUAL CONTRIBUTOR MARQUEE & ROADMAP CARDS
+   TEAM LEAD BAUHAUS CARDS (GDG ARCHITECTURAL STRIPED GEOMETRY), MARQUEE & ROADMAP
    ========================================================================= */
 .tp-team-grid {
   display: grid;
@@ -4181,9 +4181,21 @@ body[data-view="workspace"][data-workspace-group="resource-sub"] .workspace-reso
   margin-top: 2rem;
 }
 
+.tp-team-lead-layout {
+  display: grid;
+  grid-template-columns: minmax(270px, 315px) minmax(0, 1fr);
+  gap: 1.35rem;
+  margin-top: 2rem;
+  align-items: stretch;
+}
+
 @media (max-width: 980px) {
   .tp-team-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tp-team-lead-layout {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -4193,67 +4205,299 @@ body[data-view="workspace"][data-workspace-group="resource-sub"] .workspace-reso
   }
 }
 
-.tp-team-card {
+.tp-team-card,
+.tp-lead-feature-panel {
   background: var(--bg-elev);
   border: 1px solid var(--line);
   border-radius: 20px;
   overflow: hidden;
-  cursor: pointer;
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.tp-team-card:hover {
+.tp-team-card {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.tp-team-card:hover,
+.tp-lead-feature-panel:hover {
   transform: translateY(-4px);
   border-color: var(--line-strong);
+  box-shadow: var(--shadow-md);
 }
 
-.tp-team-art {
+/* Portrait geometric art canvas matching Bauhaus GDG card aesthetic */
+.tp-bauhaus-art {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 4.25;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 25% 25%, color-mix(in srgb, var(--lead-accent) 26%, transparent), var(--bg-sunk));
+  overflow: hidden;
   border-bottom: 1px solid var(--line);
+  background: linear-gradient(155deg, rgba(251, 188, 4, 0.14), #0c0e14 68%);
 }
 
-.tp-team-monogram {
-  width: 78px;
-  height: 78px;
-  border-radius: 9999px;
-  display: grid;
-  place-items: center;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #fff;
-  background: var(--lead-accent);
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--lead-accent) 36%, transparent);
+:root[data-theme="light"] .tp-bauhaus-art {
+  background: linear-gradient(155deg, rgba(251, 188, 4, 0.22), #ebe9e2 72%);
 }
 
-.tp-team-pill {
+.tp-bauhaus-art[data-variant="blue-red"] {
+  background: linear-gradient(160deg, rgba(46, 126, 255, 0.18), #0c0e14 72%);
+}
+
+:root[data-theme="light"] .tp-bauhaus-art[data-variant="blue-red"] {
+  background: linear-gradient(160deg, rgba(46, 126, 255, 0.20), #ebe9e2 72%);
+}
+
+.tp-bauhaus-art[data-variant="dark-gold"] {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.03), #0b0d12 72%);
+}
+
+:root[data-theme="light"] .tp-bauhaus-art[data-variant="dark-gold"] {
+  background: linear-gradient(160deg, rgba(12, 14, 19, 0.05), #eceae3 72%);
+}
+
+.tp-bauhaus-art[data-variant="red-blue"] {
+  background: linear-gradient(160deg, rgba(255, 43, 34, 0.16), #0c0e14 72%);
+}
+
+:root[data-theme="light"] .tp-bauhaus-art[data-variant="red-blue"] {
+  background: linear-gradient(160deg, rgba(255, 43, 34, 0.18), #ebe9e2 72%);
+}
+
+/* Vertical hairline columns across card art */
+.tp-bauhaus-bars {
   position: absolute;
-  bottom: 0.75rem;
-  left: 0.75rem;
-  font-size: 0.62rem;
-  padding: 0.25rem 0.55rem;
+  inset: 0;
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+  background-size: 48px 100%;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.tp-bauhaus-shape {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Variant 1: Blue circle top-left + yellow diagonal wedge bottom-right */
+.tp-bauhaus-art[data-variant="gold-blue"] .tp-shape-a {
+  top: -16px;
+  left: 16%;
+  width: 48px;
+  height: 48px;
   border-radius: 9999px;
-  background: var(--bg-elev);
-  border: 1px solid var(--line-strong);
+  background: var(--g-blue);
 }
 
-.tp-team-body {
-  padding: 1.15rem 1.2rem;
+.tp-bauhaus-art[data-variant="gold-blue"] .tp-shape-b {
+  right: 0;
+  bottom: 0;
+  width: 78%;
+  height: 44%;
+  background: var(--g-yellow);
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
 }
 
-.tp-team-body h4 {
-  font-size: 1.05rem;
+/* Variant 2: Red circle top-right + big blue circle bottom-left */
+.tp-bauhaus-art[data-variant="blue-red"] .tp-shape-a {
+  top: -14px;
+  right: 14%;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: var(--g-red);
+}
+
+.tp-bauhaus-art[data-variant="blue-red"] .tp-shape-b {
+  left: 10%;
+  bottom: -48px;
+  width: 148px;
+  height: 148px;
+  border-radius: 9999px;
+  background: var(--g-blue);
+}
+
+/* Variant 3: Dark subtle cutout circle top-left */
+.tp-bauhaus-art[data-variant="dark-gold"] .tp-shape-a {
+  top: 12%;
+  left: 8%;
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme="light"] .tp-bauhaus-art[data-variant="dark-gold"] .tp-shape-a {
+  background: rgba(12, 14, 19, 0.10);
+}
+
+.tp-bauhaus-art[data-variant="dark-gold"] .tp-shape-b {
+  display: none;
+}
+
+/* Variant 4: Red diagonal top-left wedge + blue circle bottom-right */
+.tp-bauhaus-art[data-variant="red-blue"] .tp-shape-a {
+  top: 0;
+  left: 0;
+  width: 76%;
+  height: 44%;
+  background: var(--g-red);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.tp-bauhaus-art[data-variant="red-blue"] .tp-shape-b {
+  bottom: 10%;
+  right: 18%;
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  background: var(--g-blue);
+}
+
+.tp-bauhaus-initials {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-sans);
+  font-size: clamp(3rem, 4.2vw, 3.85rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: #eef0f5;
+  user-select: none;
+}
+
+:root[data-theme="light"] .tp-bauhaus-initials {
+  color: var(--fg);
+}
+
+.tp-team-card-foot {
+  padding: 1.05rem 1.2rem 1.15rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.tp-team-card-foot h4 {
+  font-size: 1.06rem;
   font-weight: 600;
-  margin-bottom: 0.25rem;
+  color: var(--fg);
+  margin: 0;
+  line-height: 1.25;
 }
 
-.tp-team-body p {
-  font-size: 0.84rem;
+.tp-team-role-sub {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tp-team-foot-diamond {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  margin-bottom: 0.2rem;
+}
+
+/* Paired Right Panel for Solo Project Lead Card */
+.tp-lead-feature-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.65rem, 3vw, 2.5rem);
+  background: linear-gradient(145deg, rgba(46, 126, 255, 0.10) 0%, #0c0e14 55%, rgba(255, 43, 34, 0.08) 100%);
+}
+
+:root[data-theme="light"] .tp-lead-feature-panel {
+  background: linear-gradient(145deg, rgba(46, 126, 255, 0.12) 0%, #ffffff 55%, rgba(251, 188, 4, 0.14) 100%);
+}
+
+.tp-lead-panel-geo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tp-lead-panel-geo .tp-bauhaus-bars {
+  opacity: 0.55;
+}
+
+.tp-lead-geo-wedge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 210px;
+  height: 130px;
+  background: rgba(255, 43, 34, 0.20);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.tp-lead-geo-orb {
+  position: absolute;
+  bottom: -36px;
+  right: 8%;
+  width: 112px;
+  height: 112px;
+  border-radius: 9999px;
+  background: rgba(46, 126, 255, 0.22);
+}
+
+.tp-lead-panel-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+  justify-content: space-between;
+}
+
+.tp-lead-bio-title {
+  font-size: clamp(1.55rem, 2.7vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-top: 0.6rem;
+}
+
+.tp-lead-bio-copy {
+  font-size: 0.96rem;
+  line-height: 1.65;
   color: var(--fg-soft);
-  margin-bottom: 0.45rem;
+  max-width: 58ch;
+}
+
+.tp-lead-specs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.tp-lead-spec-chip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.36rem 0.78rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  border: 1px solid var(--line-strong);
+  color: var(--fg-soft);
+}
+
+.tp-lead-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding-top: 0.5rem;
 }
 
 .tp-contrib-marquee-wrap {

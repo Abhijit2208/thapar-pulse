@@ -1019,24 +1019,24 @@
       </section>
 
       <!-- ================================================================
-           6. TEAM & CONTRIBUTORS PREVIEW + DUAL MARQUEE
+           6. PROJECT LEAD SHOWCASE + DUAL MARQUEE
            ================================================================ -->
       <section class="home-section-padded home-only-band" id="home-team-section" data-scene="off" data-home-nav="team">
         <div class="container-x">
           <div class="gdg-section-head">
             <div>
-              <div class="gdg-eyebrow"><span class="gdg-diamond" style="background: var(--g-green);"></span>Team &amp; Curators</div>
-              <h2 class="gdg-section-title">The humans behind<br><span class="font-serif-italic">the pulse.</span></h2>
+              <div class="gdg-eyebrow"><span class="gdg-diamond" style="background: var(--g-green);"></span>Project Lead</div>
+              <h2 class="gdg-section-title">The lead behind<br><span class="font-serif-italic">the pulse.</span></h2>
             </div>
             <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem;">
-              <p class="gdg-section-desc">Developers who wrote the code alongside student curators who organized the Pool A/B resources, timetables, and hostel logs.</p>
-              <button type="button" class="gdg-cta-secondary" onclick="App.openView('team')" data-cursor="link">Meet Full Team &amp; Contributors →</button>
+              <p class="gdg-section-desc">Built and led by Abhijit Tathgir at TIET Patiala — open for fellow Thaparians to contribute notes, timetables, and code.</p>
+              <button type="button" class="gdg-cta-secondary" onclick="App.openView('team')" data-cursor="link">Lead Profile &amp; Contribute →</button>
             </div>
           </div>
 
-          <div class="tp-team-grid" id="home-team-preview-grid"></div>
+          <div class="tp-team-lead-layout" id="home-team-preview-grid"></div>
 
-          <div class="tp-contrib-marquee-wrap" aria-label="Builders and resource contributors">
+          <div class="tp-contrib-marquee-wrap" aria-label="Project Lead and open ecosystem stack">
             <div class="tp-contrib-row tp-contrib-fwd" id="home-team-marquee-1"></div>
             <div class="tp-contrib-row tp-contrib-rev" id="home-team-marquee-2"></div>
           </div>
@@ -1791,9 +1791,9 @@
             </div>
           </div>
 
-          <!-- 8. FEATURED ARCHITECT CARD ("MEET THE FULL TEAM ↗") -->
+          <!-- 8. FEATURED LEAD CARD ("MEET THE LEAD ↗") -->
           <div class="tp-about-band" style="padding-bottom: 1rem;">
-            <div class="tp-mentor-card" onclick="App.openView('team')" data-cursor="link" data-cursor-label="Team">
+            <div class="tp-mentor-card" onclick="App.openView('team')" data-cursor="link" data-cursor-label="Lead">
               <div class="tp-mentor-art" aria-hidden="true">
                 <div class="tp-mentor-bars"></div>
                 <span class="tp-mentor-orb"></span>
@@ -1802,13 +1802,13 @@
               </div>
               <div class="tp-mentor-body">
                 <div class="gdg-eyebrow">
-                  <span class="gdg-diamond" style="background: var(--g-blue);"></span>SYSTEMS ARCHITECT &amp; CORE TEAM
+                  <span class="gdg-diamond" style="background: var(--g-blue);"></span>PROJECT LEAD &amp; ARCHITECT
                 </div>
-                <h3 class="tp-mentor-name">Abhijit Tathgir &amp; TIET Curators</h3>
+                <h3 class="tp-mentor-name">Abhijit Tathgir · Lead</h3>
                 <p class="tp-mentor-desc">
-                  Student builder &amp; CSE undergrad at TIET Patiala — designing the unified campus operating system alongside fellow resource maintainers and batch contributors.
+                  Student builder &amp; CSE undergrad at TIET Patiala — leading ThaparPulse's architecture, @thapar.edu auth gateway, Pool A/B vault, and live campus utilities.
                 </p>
-                <span class="tp-mentor-link">Meet the full team ↗</span>
+                <span class="tp-mentor-link">View Lead Profile &amp; Contribute ↗</span>
               </div>
             </div>
           </div>
@@ -1816,24 +1816,21 @@
         </section>
 
         <!-- ================================================================
-             WORKSPACE VIEW: TEAM & CONTRIBUTORS FULL PAGE
+             WORKSPACE VIEW: PROJECT LEAD & OPEN CONTRIBUTOR SLOTS
              ================================================================ -->
         <section class="workspace-tab-view" id="tab-team">
           <div class="gdg-section-head">
             <div>
-              <div class="gdg-eyebrow"><span class="gdg-diamond" style="background: var(--g-yellow);"></span>Team &amp; Curators</div>
-              <h2 class="gdg-section-title">Builders &amp; PYQ<br><span class="font-serif-italic">curators.</span></h2>
+              <div class="gdg-eyebrow"><span class="gdg-diamond" style="background: var(--g-yellow);"></span>Project Lead &amp; Contributors</div>
+              <h2 class="gdg-section-title">Abhijit Tathgir<br><span class="font-serif-italic">lead &amp; core.</span></h2>
             </div>
-            <p class="gdg-section-desc">Students who wrote the architecture and teammates who verified Pool A/B notes, mess schedules, and placement resources.</p>
+            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem;">
+              <p class="gdg-section-desc">Designed and led by Abhijit Tathgir at TIET Patiala. Apply via WhatsApp to help curate notes, timetables, or UI features.</p>
+              <button type="button" class="gdg-cta-secondary" onclick="App.openModal('modal-contrib-pyq')" data-cursor="link">+ Apply to Contribute</button>
+            </div>
           </div>
 
-          <div class="filter-pills">
-            <button type="button" class="filter-pill team-filter-btn active" data-team-filter="all" onclick="App.setTeamFilter('all')">All Contributors</button>
-            <button type="button" class="filter-pill team-filter-btn" data-team-filter="code" onclick="App.setTeamFilter('code')">💻 Code &amp; Engineering</button>
-            <button type="button" class="filter-pill team-filter-btn" data-team-filter="resources" onclick="App.setTeamFilter('resources')">📚 Resources &amp; PYQ Curators</button>
-          </div>
-
-          <div class="tp-team-full-grid" id="team-full-grid"></div>
+          <div class="tp-team-grid" id="team-full-grid"></div>
         </section>
 
         <!-- ================================================================

@@ -4092,12 +4092,36 @@ const App = {
     this.renderFullTeamGrid();
   },
 
-  setTeamFilter(track) {
-    this.teamFilter = track;
-    document.querySelectorAll('.team-filter-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.teamFilter === track);
-    });
+  setTeamFilter() {
     this.renderFullTeamGrid();
+  },
+
+  _renderBauhausPortraitCard(opts) {
+    const initials = this._escapeHtml(opts.initials || 'AT');
+    const name = this._escapeHtml(opts.name || 'Abhijit Tathgir');
+    const sub = this._escapeHtml(opts.subtitle || 'LEAD');
+    const color = opts.color || '#4285F4';
+    const variant = opts.variant || 'gold-blue';
+    const cursorLabel = this._escapeHtml(opts.cursorLabel || 'Lead');
+    const onClick = opts.onClick || "App.openView('team')";
+
+    return `
+      <div class="tp-team-card" onclick="${onClick}" data-cursor="link" data-cursor-label="${cursorLabel}">
+        <div class="tp-bauhaus-art" data-variant="${variant}">
+          <div class="tp-bauhaus-bars" aria-hidden="true"></div>
+          <span class="tp-bauhaus-shape tp-shape-a" aria-hidden="true"></span>
+          <span class="tp-bauhaus-shape tp-shape-b" aria-hidden="true"></span>
+          <span class="tp-bauhaus-initials">${initials}</span>
+        </div>
+        <div class="tp-team-card-foot">
+          <div>
+            <h4>${name}</h4>
+            <span class="tp-team-role-sub">${sub}</span>
+          </div>
+          <span class="tp-team-foot-diamond" style="background: ${color};" aria-hidden="true"></span>
+        </div>
+      </div>
+    `;
   },
 
   renderHomeTeamPreview() {
@@ -4106,41 +4130,100 @@ const App = {
     const marquee2 = document.getElementById('home-team-marquee-2');
     const roadGrid = document.getElementById('home-roadmap-grid');
     const members = (window.THAPAR_DATA && window.THAPAR_DATA.teamMembers) || [];
+    const lead = members[0] || {
+      name: 'Abhijit Tathgir',
+      role: 'LEAD',
+      color: '#4285F4',
+      variant: 'gold-blue',
+      rollHint: 'TIET Patiala · CSE',
+      contrib: "Creator & Lead of ThaparPulse — built the @thapar.edu Google OAuth gateway, 502-batch timetable engine, 59 Pool A/B resources, 75% attendance protection, and interactive particle UI."
+    };
     const roadmaps = (window.THAPAR_DATA && window.THAPAR_DATA.roadmapItems) || [];
+    const ttGroups = (window.TimetableModule && Array.isArray(window.TimetableModule.allGroups) && window.TimetableModule.allGroups.length)
+      ? window.TimetableModule.allGroups.length
+      : 502;
+    const vaultCount = (window.THAPAR_DATA && Array.isArray(window.THAPAR_DATA.academicVault))
+      ? window.THAPAR_DATA.academicVault.length
+      : 59;
 
-    if (grid && members.length) {
-      grid.innerHTML = members.slice(0, 4).map(m => {
-        const initials = m.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-        return `
-          <div class="tp-team-card" onclick="App.openView('team')" data-cursor="link" data-cursor-label="Profile">
-            <div class="tp-team-art" style="--lead-accent: ${m.color};">
-              <div class="tp-team-monogram">${initials}</div>
-              <span class="tp-team-pill font-mono-label">${this._escapeHtml(m.badge)}</span>
+    if (grid) {
+      const initials = lead.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      const leadCardHtml = this._renderBauhausPortraitCard({
+        initials,
+        name: lead.name,
+        subtitle: 'LEAD',
+        color: lead.color || '#4285F4',
+        variant: lead.variant || 'gold-blue',
+        cursorLabel: 'Lead',
+        onClick: "App.openView('team')"
+      });
+
+      grid.innerHTML = `
+        ${leadCardHtml}
+        <div class="tp-lead-feature-panel">
+          <div class="tp-lead-panel-geo" aria-hidden="true">
+            <div class="tp-bauhaus-bars"></div>
+            <span class="tp-lead-geo-wedge"></span>
+            <span class="tp-lead-geo-orb"></span>
+          </div>
+          <div class="tp-lead-panel-inner">
+            <div>
+              <div class="gdg-eyebrow">
+                <span class="gdg-diamond" style="background: var(--g-blue);"></span>${this._escapeHtml(lead.rollHint || 'TIET PATIALA · LEAD')}
+              </div>
+              <h3 class="tp-lead-bio-title">${this._escapeHtml(lead.name)}</h3>
+              <p class="tp-lead-bio-copy" style="margin-top: 0.75rem;">${this._escapeHtml(lead.contrib)}</p>
             </div>
-            <div class="tp-team-body">
-              <h4>${this._escapeHtml(m.name)}</h4>
-              <p>${this._escapeHtml(m.role)}</p>
-              <span class="font-mono-label" style="font-size: 0.68rem; color: var(--muted);">${this._escapeHtml(m.rollHint)}</span>
+
+            <div class="tp-lead-specs-row">
+              <span class="tp-lead-spec-chip" data-stat="batches-groups">${ttGroups} Groups</span>
+              <span class="tp-lead-spec-chip">${vaultCount} Pool A/B Files</span>
+              <span class="tp-lead-spec-chip">@thapar.edu Google Auth</span>
+              <span class="tp-lead-spec-chip">75% Bunk Shield</span>
+            </div>
+
+            <div class="tp-lead-actions-row">
+              <button type="button" class="gdg-cta-primary" onclick="App.openModal('modal-contrib-pyq')" data-cursor="link">
+                <span>Apply to Contribute</span>
+                <span class="gdg-cta-arrow" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
+                </span>
+              </button>
+              <a href="https://www.linkedin.com/in/abhijit-tathgir-172379321/" target="_blank" rel="noopener noreferrer" class="gdg-cta-secondary" data-cursor="link">LinkedIn ↗</a>
+              <a href="https://www.instagram.com/abhii._228/" target="_blank" rel="noopener noreferrer" class="gdg-cta-secondary" data-cursor="link">Instagram ↗</a>
+              <button type="button" class="gdg-cta-secondary" onclick="App.openDiscordConnect()" data-cursor="link">Discord (@abhii_228)</button>
             </div>
           </div>
-        `;
-      }).join('');
+        </div>
+      `;
     }
 
-    const buildChips = (list) => list.map(m => `
-      <span class="tp-contrib-pill" onclick="App.openView('team')">
-        <span class="tp-contrib-dot" style="background: ${m.color};"></span>
-        <strong>${this._escapeHtml(m.name)}</strong>
-        <span style="color: var(--muted);">${this._escapeHtml(m.wing)}</span>
+    const marqueeItems = [
+      { label: lead.name, tag: 'Project Lead', color: '#4285F4', action: "App.openView('team')" },
+      { label: lead.name, tag: 'Systems & Particle UI', color: '#EA4335', action: "App.openView('about')" },
+      { label: 'ThaparConnect Archive', tag: `${vaultCount} Pool A/B Files`, color: '#FBBC04', action: "App.openView('resources', 'vault')" },
+      { label: 'tiet.pages.dev', tag: `${ttGroups} Batch Timetables`, color: '#34A853', action: "App.openView('timetable')" },
+      { label: 'Webkiosk 75% Rules', tag: 'Attendance Shield', color: '#4285F4', action: "App.openView('resources', 'dashboard')" },
+      { label: 'Apply to Contribute', tag: 'WhatsApp +91 7341177550', color: '#34A853', action: "App.openModal('modal-contrib-pyq')" }
+    ];
+
+    const buildChips = (list) => list.map(item => `
+      <span class="tp-contrib-pill" onclick="${item.action}">
+        <span class="tp-contrib-dot" style="background: ${item.color};"></span>
+        <strong>${this._escapeHtml(item.label)}</strong>
+        <span style="color: var(--muted);">${this._escapeHtml(item.tag)}</span>
       </span>
     `).join('');
 
-    if (marquee1 && members.length) {
-      const row = buildChips(members);
+    if (marquee1) {
+      const row = buildChips(marqueeItems);
       marquee1.innerHTML = row + row;
     }
-    if (marquee2 && members.length) {
-      const rev = buildChips([...members].reverse());
+    if (marquee2) {
+      const rev = buildChips([...marqueeItems].reverse());
       marquee2.innerHTML = rev + rev;
     }
 
@@ -4159,33 +4242,54 @@ const App = {
         </article>
       `).join('');
     }
+
+    if (typeof this.initMagneticButtons === 'function') {
+      this.initMagneticButtons();
+    }
   },
 
   renderFullTeamGrid() {
     const grid = document.getElementById('team-full-grid');
     if (!grid) return;
     const members = (window.THAPAR_DATA && window.THAPAR_DATA.teamMembers) || [];
-    const filtered = members.filter(m => this.teamFilter === 'all' || m.track === this.teamFilter);
+    const lead = members[0] || {
+      name: 'Abhijit Tathgir',
+      color: '#4285F4',
+      variant: 'gold-blue'
+    };
+    const slots = (window.THAPAR_DATA && window.THAPAR_DATA.openContributorSlots) || [];
 
-    grid.innerHTML = filtered.map(m => {
-      const initials = m.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-      return `
-        <div class="card tp-team-full-card">
-          <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-            <div class="tp-team-badge-avatar" style="background: ${m.color};">${initials}</div>
-            <div>
-              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                <h3 style="font-size: 1.15rem; font-weight: 700;">${this._escapeHtml(m.name)}</h3>
-                <span class="gdg-mono-chip" style="border-color: ${m.color}; color: ${m.color};">${this._escapeHtml(m.badge)}</span>
-              </div>
-              <p style="font-size: 0.84rem; color: var(--fg-soft); margin-top: 0.2rem;">${this._escapeHtml(m.role)}</p>
-              <span class="font-mono-label" style="font-size: 0.68rem; color: var(--muted);">${this._escapeHtml(m.rollHint)} · ${this._escapeHtml(m.wing)}</span>
-            </div>
-          </div>
-          <p style="font-size: 0.9rem; line-height: 1.65; color: var(--muted);">${this._escapeHtml(m.contrib)}</p>
-        </div>
-      `;
-    }).join('');
+    const initials = lead.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    const cards = [
+      this._renderBauhausPortraitCard({
+        initials,
+        name: lead.name,
+        subtitle: 'LEAD',
+        color: lead.color || '#4285F4',
+        variant: lead.variant || 'gold-blue',
+        cursorLabel: 'Connect',
+        onClick: "window.open('https://www.linkedin.com/in/abhijit-tathgir-172379321/', '_blank', 'noopener,noreferrer')"
+      }),
+      ...slots.map(s => this._renderBauhausPortraitCard({
+        initials: s.initials,
+        name: s.title,
+        subtitle: s.subtitle,
+        color: s.color,
+        variant: s.variant,
+        cursorLabel: 'Apply',
+        onClick: `App.openContributeTopic('${this._escapeHtml(s.topic)}')`
+      }))
+    ];
+
+    grid.innerHTML = cards.join('');
+  },
+
+  openContributeTopic(topic) {
+    this.openModal('modal-contrib-pyq');
+    const select = document.getElementById('contrib-topic-select');
+    if (select && topic) {
+      select.value = topic;
+    }
   },
 
   syncProfileView() {
