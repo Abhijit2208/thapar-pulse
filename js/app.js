@@ -897,8 +897,15 @@ const App = {
     const lockScreen = document.getElementById('lock-screen');
     const countdownOverlay = document.getElementById('countdown-overlay');
 
-    // Store pending data and immediately update visible profile UI for the signed-in account
+    // Store pending data and set exact active semester key before loadState runs
     this._pendingUnlock = { name, roll, branch, hostel, semester, group, email, needsOnboarding, targetAttendance };
+    const cleanSem = parseInt(semester, 10) || 1;
+    if (email && !needsOnboarding) {
+      const unlockSuffix = '_' + email.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+      if (!localStorage.getItem(`thapar_current_semester${unlockSuffix}`)) {
+        localStorage.setItem(`thapar_current_semester${unlockSuffix}`, String(cleanSem));
+      }
+    }
     window.THAPAR_DATA.userProfile = {
       ...window.THAPAR_DATA.userProfile,
       name,
@@ -2585,9 +2592,10 @@ const App = {
     }
 
     if (heroGroupBadge) {
+      const semLabel = `Sem ${p.semester || 1}`;
       heroGroupBadge.innerText = p.group
-        ? `TIET Patiala · Group ${p.group}`
-        : `TIET Patiala · ${hasNumericRoll ? p.rollNumber : (p.email || '@thapar.edu')}`;
+        ? `TIET Patiala · Group ${p.group} · ${semLabel}`
+        : `TIET Patiala · ${hasNumericRoll ? p.rollNumber + ' · ' : (p.email ? p.email + ' · ' : '')}${semLabel}`;
     }
 
     const contribBadge = document.getElementById('contrib-user-badge');
@@ -2687,24 +2695,41 @@ const App = {
   saveProfile(updated, silent = false, skipAttendanceSync = false) {
     const decoded = window.THAPAR_DATA.decodeRollNumber(updated.rollNumber || window.THAPAR_DATA.userProfile.rollNumber);
 
+    const semParsed = parseInt(updated.semester, 10);
+    const prevSem = parseInt(window.THAPAR_DATA.userProfile.semester, 10);
+
     window.THAPAR_DATA.userProfile = {
       ...window.THAPAR_DATA.userProfile,
       ...updated,
+      ...(semParsed >= 1 && semParsed <= 8 ? { semester: semParsed } : {}),
       branch: (decoded && (!updated.branch || updated.branch.includes('COE (Computer Engg)'))) ? decoded.branchName : (updated.branch || window.THAPAR_DATA.userProfile.branch)
     };
 
     localStorage.setItem('thapar_user_profile', JSON.stringify(window.THAPAR_DATA.userProfile));
     this.updateProfileUI();
+    if (typeof this.syncProfileView === 'function') {
+      this.syncProfileView();
+    }
 
-    if (!skipAttendanceSync) {
-      if (updated.semester && window.AttendanceModule && parseInt(updated.semester, 10) !== window.AttendanceModule.currentSemester) {
-        window.AttendanceModule.switchSemester(parseInt(updated.semester, 10));
-      } else if (updated.rollNumber && window.AttendanceModule) {
+    if (!skipAttendanceSync && window.AttendanceModule) {
+      if (updated.rollNumber) {
         window.AttendanceModule.detectBatchFromRoll(updated.rollNumber, true);
+      }
+      if (updated.group) {
+        window.AttendanceModule.syncBatchYearFromGroup(updated.group, true);
+      }
+
+      const targetSem = semParsed >= 1 && semParsed <= 8 ? semParsed : prevSem;
+      if (targetSem >= 1 && targetSem <= 8 && targetSem !== window.AttendanceModule.currentSemester) {
+        window.AttendanceModule.switchSemester(targetSem, true);
+      } else {
+        if (updated.group && typeof window.AttendanceModule.syncFromTimetableIfFresh === 'function') {
+          window.AttendanceModule.syncFromTimetableIfFresh(updated.group);
+        }
         window.AttendanceModule.render();
       }
 
-      if (updated.targetAttendance && window.AttendanceModule && parseInt(updated.targetAttendance, 10) !== window.AttendanceModule.targetPercentage) {
+      if (updated.targetAttendance && parseInt(updated.targetAttendance, 10) !== window.AttendanceModule.targetPercentage) {
         window.AttendanceModule.setTarget(parseInt(updated.targetAttendance, 10));
       }
     }
@@ -2938,6 +2963,9 @@ const App = {
 
     this.setActiveNavTab(isResourceView ? 'resources' : activeTabId);
 
+    if (activeTabId === 'dashboard' && window.AttendanceModule && typeof window.AttendanceModule.syncWithProfile === 'function') {
+      window.AttendanceModule.syncWithProfile();
+    }
     if (activeTabId === 'profile') this.syncProfileView();
     if (activeTabId === 'team') this.renderFullTeamGrid();
     if (activeTabId === 'timetable' && window.TimetableModule && typeof window.TimetableModule.render === 'function') {
@@ -3446,6 +3474,22 @@ const App = {
           targetAttendance: targetVal
         });
         this.closeModal('modal-user-profile');
+      });
+    }
+
+    // Live-sync Active Semester dropdown in #tab-profile immediately on selection
+    const pvSemSelect = document.getElementById('pv-input-sem');
+    if (pvSemSelect && !pvSemSelect.dataset.boundSemSync) {
+      pvSemSelect.dataset.boundSemSync = '1';
+      pvSemSelect.addEventListener('change', () => {
+        const semVal = parseInt(pvSemSelect.value, 10);
+        if (!semVal || semVal < 1 || semVal > 8) return;
+        const activeEmail = window.THAPAR_DATA.userProfile.email || '';
+        if (activeEmail) {
+          this.saveAccountOnboarding(activeEmail, undefined, undefined, { semester: semVal });
+        }
+        this.saveProfile({ semester: semVal }, true);
+        this.showToast(`Active semester set to Semester ${semVal} ⚡`, 'info');
       });
     }
 
@@ -4323,6 +4367,7 @@ const App = {
 
   syncProfileView() {
     const p = window.THAPAR_DATA.userProfile || {};
+    const semNum = parseInt(p.semester, 10) || (window.AttendanceModule ? window.AttendanceModule.currentSemester : 1) || 1;
     const initials = (p.name || 'TP').split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'TP';
     const normalizeHostel = (h) => {
       const s = String(h || '').trim().toUpperCase();
@@ -4344,7 +4389,7 @@ const App = {
     set('pv-roll-display', p.rollNumber || 'Not Assigned');
     set('pv-batch-display', p.group || 'Auto / General');
     set('pv-branch-display', p.branch || 'BE / B.Tech (TIET Patiala)');
-    set('pv-sem-display', `Semester ${p.semester || 1}`);
+    set('pv-sem-display', `Semester ${semNum}`);
     set('pv-hostel-display', hostelVal);
 
     setVal('pv-input-name', p.name || '');
@@ -4353,19 +4398,36 @@ const App = {
     setVal('pv-input-group', p.group || '');
     setVal('pv-input-branch', p.branch || '');
     setVal('pv-input-hostel', hostelVal);
-    setVal('pv-input-sem', p.semester || 1);
+    setVal('pv-input-sem', String(semNum));
   },
 
   saveProfilePageForm() {
     const g = (id) => (document.getElementById(id)?.value || '').trim();
+    const rawGroup = g('pv-input-group').toUpperCase();
+    const resolvedGroup = (window.TimetableModule && typeof window.TimetableModule.resolveGroup === 'function' && rawGroup
+      ? window.TimetableModule.resolveGroup(rawGroup)
+      : '') || rawGroup;
+    const semVal = parseInt(g('pv-input-sem'), 10) || window.THAPAR_DATA.userProfile.semester || 1;
     const updated = {
       name: g('pv-input-name') || window.THAPAR_DATA.userProfile.name,
       rollNumber: g('pv-input-roll') || window.THAPAR_DATA.userProfile.rollNumber,
-      group: g('pv-input-group').toUpperCase(),
+      ...(resolvedGroup ? { group: resolvedGroup } : {}),
       branch: g('pv-input-branch') || window.THAPAR_DATA.userProfile.branch,
       hostel: g('pv-input-hostel') || window.THAPAR_DATA.userProfile.hostel,
-      semester: parseInt(g('pv-input-sem'), 10) || window.THAPAR_DATA.userProfile.semester || 1
+      semester: semVal
     };
+    const activeEmail = window.THAPAR_DATA.userProfile.email || '';
+    if (activeEmail) {
+      this.saveAccountOnboarding(activeEmail, updated.name, resolvedGroup || window.THAPAR_DATA.userProfile.group || '', {
+        rollNumber: updated.rollNumber,
+        branch: updated.branch,
+        hostel: updated.hostel,
+        semester: semVal
+      });
+    }
+    if (window.TimetableModule && resolvedGroup) {
+      window.TimetableModule.selectGroup(resolvedGroup);
+    }
     this.saveProfile(updated);
     this.syncProfileView();
   },

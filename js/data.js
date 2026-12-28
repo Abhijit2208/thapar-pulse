@@ -83,7 +83,8 @@ const THAPAR_DATA = {
     let semester = 4;
     let yearName = "2nd Year (Sophomores)";
 
-    if (admYear >= 2025) { semester = 2; yearName = "1st Year (Freshers)"; }
+    if (admYear >= 2026) { semester = 1; yearName = "1st Year (Freshers)"; }
+    else if (admYear === 2025) { semester = 3; yearName = "2nd Year (Sophomores)"; }
     else if (admYear === 2024) { semester = 4; yearName = "2nd Year (Sophomores)"; }
     else if (admYear === 2023) { semester = 6; yearName = "3rd Year (Juniors)"; }
     else { semester = 8; yearName = "4th Year (Final Year)"; }

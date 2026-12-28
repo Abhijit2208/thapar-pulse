@@ -39,6 +39,54 @@ const AttendanceModule = {
     return Array.isArray(this.subjects) && this.subjects.some(s => (s.totalClasses || 0) > 0 || (s.attendedClasses || 0) > 0);
   },
 
+  getYearMetaForSemester(sem) {
+    const s = Math.max(1, Math.min(8, parseInt(sem, 10) || 1));
+    const yearNum = Math.ceil(s / 2);
+    const names = {
+      1: '1st Year (Freshers)',
+      2: '2nd Year (Sophomores)',
+      3: '3rd Year (Juniors)',
+      4: '4th Year (Final Year)'
+    };
+    return {
+      yearNum,
+      yearString: names[yearNum] || '1st Year (Freshers)',
+      estAdmYear: 2027 - yearNum
+    };
+  },
+
+  isStaleDemoSem4Leak(subjects, sem) {
+    if (parseInt(sem, 10) === 4) return false;
+    if (!Array.isArray(subjects) || subjects.length !== 6) return false;
+    const demoCodes = ['UCS415', 'UCS303', 'UCS405', 'UTA018', 'UHU003', 'UCS414'];
+    const demoPairs = [
+      [28, 32],
+      [22, 30],
+      [20, 28],
+      [31, 36],
+      [17, 24],
+      [18, 26]
+    ];
+    return subjects.every((sub, idx) =>
+      sub &&
+      sub.id === `sub-${idx + 1}` &&
+      sub.code === demoCodes[idx] &&
+      Number(sub.attendedClasses) === demoPairs[idx][0] &&
+      Number(sub.totalClasses) === demoPairs[idx][1]
+    );
+  },
+
+  groupMatchesSemester(group, sem) {
+    const clean = (group || '').trim().toUpperCase();
+    if (!clean) return false;
+    const semNum = parseInt(sem, 10) || 1;
+    // Timetable JSON (2026-27 Odd) contains Odd semester courses (Sem 1, 3, 5, 7)
+    if (semNum % 2 === 0) return false;
+    const groupYear = parseInt(clean.charAt(0), 10);
+    if (!groupYear || groupYear < 1 || groupYear > 4) return false;
+    return groupYear === Math.ceil(semNum / 2);
+  },
+
   syncBatchYearFromGroup(group, preserveSemester = false) {
     const clean = (group || '').trim().toUpperCase();
     if (!clean) return;
@@ -89,23 +137,38 @@ const AttendanceModule = {
     const suffix = this.getAccountKeySuffix();
     const semKey = `thapar_current_semester${suffix}`;
     const savedSem = localStorage.getItem(semKey);
-    const hasSavedSem = savedSem !== null && savedSem !== '';
+    const hasSavedSem = savedSem !== null && savedSem !== '' && !isNaN(parseInt(savedSem, 10));
+    const profileSemRaw = parseInt(window.THAPAR_DATA?.userProfile?.semester, 10);
+    const hasProfileSem = !isNaN(profileSemRaw) && profileSemRaw >= 1 && profileSemRaw <= 8;
+    const preserveSem = hasSavedSem || hasProfileSem;
 
-    this.detectBatchFromRoll(window.THAPAR_DATA.userProfile.rollNumber, hasSavedSem);
-    this.syncBatchYearFromGroup(window.THAPAR_DATA.userProfile.group, hasSavedSem);
+    this.detectBatchFromRoll(window.THAPAR_DATA.userProfile.rollNumber, preserveSem);
+    this.syncBatchYearFromGroup(window.THAPAR_DATA.userProfile.group, preserveSem);
 
-    if (hasSavedSem) {
+    if (hasProfileSem) {
+      this.currentSemester = profileSemRaw;
+    } else if (hasSavedSem) {
       this.currentSemester = parseInt(savedSem, 10) || this.currentSemester;
-      if (window.THAPAR_DATA?.userProfile) {
-        window.THAPAR_DATA.userProfile.semester = this.currentSemester;
-      }
+    }
+
+    if (window.THAPAR_DATA?.userProfile) {
+      window.THAPAR_DATA.userProfile.semester = this.currentSemester;
+    }
+    if (suffix && String(this.currentSemester) !== savedSem) {
+      localStorage.setItem(semKey, this.currentSemester.toString());
     }
 
     const subjKey = `thapar_attendance_subjects${suffix}_sem_${this.currentSemester}`;
     const saved = localStorage.getItem(subjKey);
     if (saved) {
       try {
-        this.subjects = JSON.parse(saved);
+        const parsedSubjects = JSON.parse(saved);
+        if (this.isStaleDemoSem4Leak(parsedSubjects, this.currentSemester)) {
+          this.loadZeroPresets(this.currentSemester, window.THAPAR_DATA?.userProfile?.group);
+          this.saveState();
+        } else {
+          this.subjects = parsedSubjects;
+        }
       } catch (e) {
         this.loadZeroPresets(this.currentSemester, window.THAPAR_DATA?.userProfile?.group);
       }
@@ -120,16 +183,18 @@ const AttendanceModule = {
   },
 
   loadZeroPresets(sem, group = '') {
-    const ttSubjects = (group && window.TimetableModule && typeof window.TimetableModule.getSubjectsForGroup === 'function')
+    const semNum = parseInt(sem, 10) || 1;
+    const canUseGroupTimetable = this.groupMatchesSemester(group, semNum);
+    const ttSubjects = (canUseGroupTimetable && window.TimetableModule && typeof window.TimetableModule.getSubjectsForGroup === 'function')
       ? window.TimetableModule.getSubjectsForGroup(group)
       : [];
     if (ttSubjects.length > 0) {
       this.subjects = ttSubjects;
       return;
     }
-    const base = (window.THAPAR_DATA.semesterPresets && window.THAPAR_DATA.semesterPresets[sem])
-      ? window.THAPAR_DATA.semesterPresets[sem]
-      : (window.THAPAR_DATA.attendanceSubjects || []);
+    const base = (window.THAPAR_DATA.semesterPresets && window.THAPAR_DATA.semesterPresets[semNum])
+      ? window.THAPAR_DATA.semesterPresets[semNum]
+      : (window.THAPAR_DATA.semesterPresets?.[1] || []);
     this.subjects = JSON.parse(JSON.stringify(base)).map(sub => ({
       ...sub,
       attendedClasses: 0,
@@ -138,11 +203,7 @@ const AttendanceModule = {
   },
 
   loadSemesterPresets(sem) {
-    if (window.THAPAR_DATA.semesterPresets && window.THAPAR_DATA.semesterPresets[sem]) {
-      this.subjects = JSON.parse(JSON.stringify(window.THAPAR_DATA.semesterPresets[sem]));
-    } else {
-      this.subjects = [...window.THAPAR_DATA.attendanceSubjects];
-    }
+    this.loadZeroPresets(sem, window.THAPAR_DATA?.userProfile?.group || '');
   },
 
   resetForFirstLogin(group = '') {
@@ -172,7 +233,8 @@ const AttendanceModule = {
       : group.trim().toUpperCase();
     if (!resolved) return;
 
-    // Never overwrite if the user already has recorded classes or customized their subjects
+    // Never overwrite if the user already has recorded classes, customized subjects, or is viewing a different semester year
+    if (!this.groupMatchesSemester(resolved, this.currentSemester)) return;
     if (this.hasRecordedClasses()) return;
     if (suffix && localStorage.getItem(`thapar_attendance_customized${suffix}`) === '1') return;
     if (suffix && localStorage.getItem(`thapar_attendance_tt_synced_group${suffix}`) === resolved) return;
@@ -190,24 +252,45 @@ const AttendanceModule = {
     }
   },
 
-  switchSemester(semNumber) {
-    this.currentSemester = parseInt(semNumber, 10) || 4;
+  syncWithProfile() {
+    const profileSem = parseInt(window.THAPAR_DATA?.userProfile?.semester, 10);
+    if (profileSem >= 1 && profileSem <= 8 && profileSem !== this.currentSemester) {
+      this.switchSemester(profileSem, true);
+      return;
+    }
+    this.render();
+  },
+
+  switchSemester(semNumber, silent = false) {
+    const parsedSem = parseInt(semNumber, 10);
+    this.currentSemester = (!isNaN(parsedSem) && parsedSem >= 1 && parsedSem <= 8) ? parsedSem : 1;
     const suffix = this.getAccountKeySuffix();
     localStorage.setItem(`thapar_current_semester${suffix}`, this.currentSemester.toString());
 
-    // Update user profile semester
+    // Update user profile semester & persisted account preferences
     if (window.THAPAR_DATA.userProfile) {
       window.THAPAR_DATA.userProfile.semester = this.currentSemester;
       try {
         localStorage.setItem('thapar_user_profile', JSON.stringify(window.THAPAR_DATA.userProfile));
       } catch (e) { }
+      if (window.App && typeof window.App.saveAccountOnboarding === 'function' && window.THAPAR_DATA.userProfile.email) {
+        window.App.saveAccountOnboarding(window.THAPAR_DATA.userProfile.email, undefined, undefined, {
+          semester: this.currentSemester
+        });
+      }
     }
 
     // Check if customized subjects exist for this account & sem, else start cleanly at 0
     const saved = localStorage.getItem(`thapar_attendance_subjects${suffix}_sem_${this.currentSemester}`);
     if (saved) {
       try {
-        this.subjects = JSON.parse(saved);
+        const parsedSubjects = JSON.parse(saved);
+        if (this.isStaleDemoSem4Leak(parsedSubjects, this.currentSemester)) {
+          this.loadZeroPresets(this.currentSemester, window.THAPAR_DATA?.userProfile?.group);
+          this.saveState();
+        } else {
+          this.subjects = parsedSubjects;
+        }
       } catch (e) {
         this.loadZeroPresets(this.currentSemester, window.THAPAR_DATA?.userProfile?.group);
       }
@@ -216,7 +299,11 @@ const AttendanceModule = {
     }
 
     this.render();
-    window.App.showToast(`Switched to Semester ${this.currentSemester} courses`, 'info');
+    if (window.App) {
+      if (typeof window.App.updateProfileUI === 'function') window.App.updateProfileUI();
+      if (typeof window.App.syncProfileView === 'function') window.App.syncProfileView();
+      if (!silent) window.App.showToast(`Switched to Semester ${this.currentSemester} courses`, 'info');
+    }
   },
 
   saveState() {
@@ -332,7 +419,14 @@ const AttendanceModule = {
     }
 
     if (batchTagEl) {
-      batchTagEl.innerText = `Batch of ${this.batchYear}-${String(this.batchGradYear).slice(2)} • ${this.yearString}`;
+      const semMeta = this.getYearMetaForSemester(this.currentSemester);
+      const hasRollOrGroup = !!(
+        (window.THAPAR_DATA?.userProfile?.rollNumber && /^\d{6,}$/.test(window.THAPAR_DATA.userProfile.rollNumber)) ||
+        (window.THAPAR_DATA?.userProfile?.group && /^[1-4]/.test(window.THAPAR_DATA.userProfile.group.trim()))
+      );
+      const batchStart = hasRollOrGroup ? this.batchYear : semMeta.estAdmYear;
+      const batchEnd = String(batchStart + 4).slice(2);
+      batchTagEl.innerText = `Batch of ${batchStart}-${batchEnd} • ${semMeta.yearString}`;
     }
 
     if (bunkHeadingEl) {
