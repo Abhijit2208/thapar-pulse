@@ -3338,7 +3338,7 @@
   box-shadow: 0 0 0 2px var(--bg);
   transform-origin: center center;
   pointer-events: none;
-  animation: gdgCursorSpin 2s linear infinite;
+  animation: gdgCursorSpin 1.25s linear infinite;
   will-change: transform;
   transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s ease, box-shadow 0.2s ease, scale 0.12s ease;
 }
@@ -3347,8 +3347,8 @@
   width: 46px;
   height: 46px;
   box-shadow: none;
-  -webkit-mask: radial-gradient(circle, transparent 0 calc(50% - 3px), #000 calc(50% - 2.5px));
-  mask: radial-gradient(circle, transparent 0 calc(50% - 3px), #000 calc(50% - 2.5px));
+  -webkit-mask: radial-gradient(circle, transparent 0 calc(50% - 4px), #000 calc(50% - 3.4px));
+  mask: radial-gradient(circle, transparent 0 calc(50% - 4px), #000 calc(50% - 3.4px));
 }
 
 .custom-cursor-ring.cursor-text-hover {

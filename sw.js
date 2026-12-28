@@ -1,4 +1,4 @@
-const CACHE_NAME = 'thapar-pulse-v58';
+const CACHE_NAME = 'thapar-pulse-v59';
 
 const APP_SHELL = [
   './',
@@ -72,7 +72,7 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request).then((cached) => {
+      .catch(() => caches.match(request, { ignoreSearch: true }).then((cached) => {
         if (cached) return cached;
         if (request.mode === 'navigate') return caches.match('./').then((r) => r || caches.match('./index.html'));
         return Response.error();
