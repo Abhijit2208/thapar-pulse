@@ -1441,8 +1441,8 @@ const App = {
     // Map manifesto icon index -> color index in DARK/LIGHT_COLOR_SHADES:
     // 0: archive (Blue=1), 1: sync (Green=2), 2: split (Red=0), 3: map (Yellow=3), 4: build (4-color gradient)
     const ICON_COLOR_MAP = [1, 2, 0, 3];
-    // Wave gradient order: Blue(1), Red(0), Yellow(3), Green(2)
-    const WAVE_COLOR_MAP = [1, 0, 3, 2];
+    // Wave gradient order matching GDG IIITA silk ribbon: Red(0) -> Blue(1) -> Green(2) -> Yellow(3)
+    const WAVE_COLOR_MAP = [0, 1, 2, 3];
 
     // Layered vibrant red palette for assets/tp-mark.png (high chroma, zero salmon washout)
     const TP_LOGO_DARK_RGB = [
@@ -1547,7 +1547,13 @@ const App = {
       const sRad = 6 + rand() * 5;
 
       const wFrac = i / TOTAL;
-      const wIdx = Math.min(3, Math.floor(wFrac * 4));
+      // Soft stardust cross-fade across Red -> Blue -> Green -> Yellow boundaries (no sharp vertical seam)
+      const wColorFrac = Math.max(0, Math.min(0.999, wFrac + (rand() - 0.5) * 0.14));
+      const wIdx = Math.min(3, Math.floor(wColorFrac * 4));
+      // Cluster ~32% near +-1 for bright silk ribbon contours, ~68% inside translucent twisted veil
+      const wv = rand() < 0.32
+        ? (rand() < 0.5 ? -1 : 1) * (0.86 + rand() * 0.14)
+        : (rand() * 2 - 1) * 0.86;
       particles.push({
         isDust,
         capIdx,
@@ -1555,6 +1561,8 @@ const App = {
         shadeIdx: Math.min(2, Math.floor(rand() * 3)),
         tpSpriteIdx: fb[2] ?? (i % TP_SPRITES_DARK.length),
         wIdx,
+        wu: (wFrac - 0.5) * 2.34,
+        wv,
         lx,
         ly,
         lz,
@@ -1563,8 +1571,8 @@ const App = {
         icons,
         hx: hPick[0],
         hy: hPick[1],
-        wx: (wFrac - 0.5) * 2.2,
-        wy: (rand() - 0.5) * 0.36,
+        wx: (wFrac - 0.5) * 2.34,
+        wy: (rand() - 0.5) * 0.055,
         wz: (rand() - 0.5) * 0.6,
         randVal: rand(),
         phase: rand() * Math.PI * 2,
@@ -1689,7 +1697,7 @@ const App = {
         state.targetOpacity = W >= 1024 ? 0.94 : 0.42;
       } else if (matched === 'wave') {
         state.targetMorph = 2;
-        state.targetOpacity = W >= 1024 ? 0.85 : 0.45;
+        state.targetOpacity = W >= 1024 ? 0.96 : 0.65;
       } else {
         state.targetOpacity = 0;
       }
@@ -1772,9 +1780,9 @@ const App = {
       const iconScale = desktop ? Math.min(W * 0.125, H * 0.175) : Math.min(W * 0.19, 95);
 
       const waveX = W * 0.5;
-      const waveY = H * 0.58;
-      const waveScaleX = W * 0.52;
-      const waveScaleY = Math.min(H * 0.25, 165);
+      const waveY = H * 0.54;
+      const waveScaleX = W * 0.53;
+      const waveScaleY = Math.min(H * 0.36, 260);
 
       let cx = (logoX * (1 - m1) + iconX * m1) * (1 - m2) + waveX * m2;
       let cy = (logoY * (1 - m1) + iconY * m1) * (1 - m2) + waveY * m2;
@@ -1783,8 +1791,8 @@ const App = {
         cy = cy * (1 - state.eggForm) + (H * 0.48) * state.eggForm;
       }
 
-      const yaw = state.pointerX * 0.36 * (1 - 0.5 * m2) + (m1 * (1 - m2) * Math.sin(t * 0.55) * 0.25);
-      const pitch = -state.pointerY * 0.22 * (1 - 0.5 * m2);
+      const yaw = state.pointerX * 0.36 * (1 - 0.72 * m2) + (m1 * (1 - m2) * Math.sin(t * 0.55) * 0.25);
+      const pitch = -state.pointerY * (0.22 + 0.10 * m2);
       const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
       const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
 
@@ -1819,15 +1827,26 @@ const App = {
         const ix = p.isDust ? (p.lx * logoScale * 0.9) : (ixNorm * iconScale + lift * (p.randVal - 0.5) * 0.16);
         const iy = p.isDust ? (p.ly * logoScale * 0.9) : (iyNorm * iconScale - lift * (1 + p.randVal * 0.25));
 
-        // Wave pos
-        const wx = p.isDust ? (p.lx * logoScale * 1.1) : (p.wx * waveScaleX);
-        const wy = p.isDust
-          ? (p.ly * logoScale * 0.7)
-          : ((Math.sin(p.wx * 3.1 + t * 0.9) * 0.38 + Math.cos(p.wz * 2.2 + t * 0.75) * 0.25 + p.wy) * waveScaleY);
+        // 3D twisted silk ribbon wave (billowing curtains + pinched crossover waists + luminous edges)
+        let wx, wy, wz = 0;
+        if (p.isDust) {
+          wx = p.lx * logoScale * 1.1;
+          wy = p.ly * logoScale * 0.7;
+          wz = p.lz * 48;
+        } else {
+          const u = p.wu;
+          const v = p.wv;
+          const spineY = Math.sin(u * 2.05 - t * 0.38) * 0.24 + Math.cos(u * 1.1 + t * 0.26) * 0.12;
+          const twist = u * 2.35 - t * 0.56;
+          const ribbonHalfW = 0.27 + 0.12 * Math.sin(u * 1.55 + t * 0.34);
+          wx = u * waveScaleX;
+          wy = (spineY + v * ribbonHalfW * Math.sin(twist + v * 0.22) + p.wy) * waveScaleY;
+          wz = v * ribbonHalfW * Math.cos(twist) * 145;
+        }
 
         let rx = (lx * (1 - pM1) + ix * pM1) * (1 - pM2) + wx * pM2;
         let ry = (ly * (1 - pM1) + iy * pM1) * (1 - pM2) + wy * pM2;
-        const rz = p.lz * 48;
+        const rz = (p.lz * 48) * (1 - pM2) + wz * pM2;
 
         // Easter egg target text morph
         if (state.eggForm > 0.01 && !p.isDust) {
@@ -1896,8 +1915,11 @@ const App = {
         const twinkle = p.isDust ? (0.65 + 0.35 * Math.sin(t * 2.0 + p.randVal * 40.0)) : 1;
         const darkSparkAlpha = isRocketSpark ? 0.64 : 0.86;
         const baseAlpha = p.isDust ? (isLight ? 0.34 : 0.40) * twinkle : (isLight ? 0.90 : darkSparkAlpha);
+        const ribbonContour = pM2 > 0.25 && !p.isDust
+          ? (Math.abs(p.wv) > 0.82 ? 1.0 : 0.60)
+          : 1;
         const waveFade = pM2 > 0.25 && !p.isDust
-          ? 0.44 + 0.56 * smoothstep(W * 0.08, W * 0.34, Math.abs(sx - cx))
+          ? (0.72 + 0.28 * smoothstep(W * 0.06, W * 0.30, Math.abs(sx - cx))) * ribbonContour
           : 1;
         const alpha = clamp01((baseAlpha * waveFade + glowBoost) * state.opacity * smoothstep(0, 0.25, itIntro));
         if (alpha <= 0.015) continue;

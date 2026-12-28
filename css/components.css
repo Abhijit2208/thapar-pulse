@@ -3068,8 +3068,8 @@
 .gdg-wave-inner::before {
   content: '';
   position: absolute;
-  inset: -12% -8%;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--bg) 72%, transparent) 0%, transparent 72%);
+  inset: -8% -4%;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--bg) 38%, transparent) 0%, transparent 64%);
   pointer-events: none;
   z-index: -1;
 }
