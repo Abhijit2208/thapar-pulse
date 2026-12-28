@@ -1999,22 +1999,24 @@ const App = {
       const isSticky = window.innerWidth >= 1024;
       let progress = 0;
       let launch = 0;
+      let litCount = 0;
       if (isSticky && rect.height > vh * 1.2) {
         const travel = Math.max(1, rect.height - vh);
-        const entryStart = vh * 0.62;
-        if (rect.top > 0) {
-          const entryFrac = Math.max(0, Math.min(1, (entryStart - rect.top) / Math.max(1, entryStart)));
-          progress = entryFrac * 0.24;
-          launch = 0;
-        } else {
-          const raw = Math.max(0, -rect.top / travel);
-          progress = Math.max(0, Math.min(1, 0.24 + raw));
-          launch = Math.max(0, Math.min(1, (raw - 0.76) / 0.24));
+        if (rect.top <= 0) {
+          const raw = Math.max(0, Math.min(1, -rect.top / travel));
+          progress = Math.min(1, raw / 0.84);
+          launch = Math.max(0, Math.min(1, (raw - 0.78) / 0.22));
+          litCount = Math.min(words.length, Math.max(1, Math.round(progress * words.length)));
         }
       } else {
-        progress = Math.max(0, Math.min(1, (vh * 0.82 - rect.top) / (vh * 0.38 + rect.height * 0.42)));
+        const textRect = textEl.getBoundingClientRect();
+        const startY = vh * 0.62;
+        const endY = vh * 0.14;
+        if (rect.top <= 0 || textRect.top <= startY) {
+          progress = Math.max(0, Math.min(1, (startY - textRect.top) / Math.max(120, startY - endY)));
+          litCount = Math.min(words.length, Math.round(progress * words.length));
+        }
       }
-      const litCount = Math.round(progress * words.length);
       let activeIcon = 0;
       words.forEach((w, idx) => {
         const lit = idx < litCount;
@@ -2885,7 +2887,8 @@ const App = {
       requestAnimationFrame(() => {
         const el = document.getElementById(secId);
         if (el) {
-          const y = el.getBoundingClientRect().top + window.pageYOffset - 84;
+          const offset = (secId === 'campus-manifesto' && window.innerWidth >= 1024) ? 12 : -84;
+          const y = el.getBoundingClientRect().top + window.pageYOffset + offset;
           window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
         }
         this.setActiveNavTab(clean);
