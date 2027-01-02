@@ -3917,31 +3917,55 @@
 }
 
 /* Responsive adjustments for Mobile Lock Screen & Hero */
+@media (max-width: 900px) {
+  .hero-bottom-bar {
+    display: none;
+  }
+
+  .tp-easter-pill {
+    bottom: calc(max(0.7rem, env(safe-area-inset-bottom)) + 74px);
+    max-width: calc(100vw - 1.5rem);
+  }
+}
+
 @media (max-width: 768px) {
+  .lock-screen-wrapper {
+    padding: max(0.85rem, env(safe-area-inset-top)) 0.85rem max(1rem, env(safe-area-inset-bottom));
+    align-items: center;
+  }
+
   .lock-card.lock-card-split {
     grid-template-columns: 1fr;
     max-width: 440px;
     min-height: auto;
+    border-radius: 24px;
   }
 
   .lock-illustration-side {
     border-right: none;
     border-bottom: 1px solid var(--line);
-    padding: 1.5rem 1rem 1rem;
+    padding: 1.35rem 1rem 0.9rem;
   }
 
   .lock-illustration-img {
-    max-width: 150px;
+    max-width: 136px;
   }
 
   .lock-form-side {
-    padding: 1.65rem 1.35rem;
+    padding: 1.45rem 1.2rem 1.65rem;
   }
 
-  @media (max-width: 900px) {
-    .hero-bottom-bar {
-      display: none;
-    }
+  .lock-theme-toggle-btn {
+    top: max(0.75rem, env(safe-area-inset-top));
+    right: 0.75rem;
+    width: 36px;
+    height: 36px;
+  }
+
+  .btn-google-pill {
+    min-height: 48px;
+    width: 100%;
+    justify-content: center;
   }
 
   .hero-showcase-container.full-page {
@@ -3978,12 +4002,27 @@
     margin-top: 1.25rem;
   }
 
+  .gdg-footer-grid {
+    gap: 2.15rem;
+    padding-block: 2.75rem 1.75rem;
+  }
+
+  .gdg-footer-cols {
+    gap: 1.5rem 1.25rem;
+  }
+
   .gdg-footer-wordmark {
-    font-size: clamp(3rem, 16.5vw, 5.2rem);
+    font-size: clamp(2.55rem, 15.2vw, 4.8rem);
+    padding-right: 0.16em;
+  }
+
+  .gdg-footer-bottom {
+    text-align: center;
+    padding-block: 1.35rem;
   }
 
   .gdg-footer {
-    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(5.8rem + env(safe-area-inset-bottom, 0px));
   }
 
   .attendance-grid,
@@ -3994,6 +4033,56 @@
   .bazaar-grid,
   .societies-grid {
     grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 720px) {
+  #tt-grid-container > div {
+    -webkit-overflow-scrolling: touch;
+    border-radius: 16px !important;
+  }
+
+  .tt-native-table {
+    min-width: 620px;
+  }
+
+  .tt-native-table th,
+  .tt-native-table td {
+    padding: 0.55rem 0.45rem;
+  }
+
+  .tt-native-table th:first-child,
+  .tt-time-col {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    box-shadow: 1px 0 0 var(--line);
+  }
+}
+
+@media (max-width: 640px) {
+  .vault-search-top-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vault-search-top-row .form-control {
+    width: 100%;
+  }
+
+  .vault-filter-row {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+
+  .vault-filter-row .filter-pills {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .lock-illustration-img {
+    max-width: 112px;
   }
 }
 
@@ -4017,6 +4106,13 @@ body[data-view="workspace"] .content-body {
   padding-top: calc(var(--top-bar-height, 64px) + 1.5rem);
   padding-bottom: 5rem;
   min-height: 75vh;
+}
+
+@media (max-width: 900px) {
+  body[data-view="workspace"] .content-body {
+    padding-top: calc(var(--top-bar-height, 58px) + 0.9rem);
+    padding-bottom: calc(6.4rem + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 body[data-view="workspace"] .workspace-tab-view {
@@ -6920,4 +7016,90 @@ code {
   font-size: 0.78rem;
   color: var(--fg-soft);
   margin: 0.25rem 0 0;
+}
+
+/* =========================================================================
+   MOBILE POLISH FOR MAP, VAULT, STUDIO, SGPA & PROFILE (CASCADE-FINAL)
+   ========================================================================= */
+@media (max-width: 768px) {
+  .tp-wing-studio-card {
+    min-height: auto;
+    padding: 1.35rem;
+    border-radius: 20px;
+  }
+
+  .tp-studio-art {
+    min-height: 140px;
+    margin: 0.65rem 0 0.9rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .tp-map-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .tp-gmaps-search-wrap,
+  .tp-gmaps-start-wrap {
+    min-width: 0;
+    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .tp-gmaps-start-wrap {
+    flex-wrap: wrap;
+  }
+
+  .tp-gmaps-start-select {
+    min-width: 0;
+    width: 100%;
+    min-height: 40px;
+  }
+
+  .tp-gmaps-gps-btn {
+    min-height: 40px;
+  }
+
+  .tp-map-3d-controls {
+    right: 0.65rem;
+    bottom: 0.75rem;
+  }
+
+  .tp-map-ctrl-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .tp-gmaps-iframe-wrap {
+    height: 215px;
+  }
+}
+
+@media (max-width: 640px) {
+  .vault-five-folders-row {
+    gap: 0.55rem;
+  }
+
+  .sgpa-course-row > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 420px) {
+  .tp-profile-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .tp-map-stage.tp-map-3d-stage,
+  .tp-campus-3d-canvas {
+    min-height: 340px;
+    height: 52svh;
+    max-height: 420px;
+  }
+
+  .vault-win-folder-label {
+    font-size: 0.7rem;
+  }
 }
