@@ -1804,6 +1804,16 @@ const App = {
     });
 
     const scanSceneMode = () => {
+      if (document.body.dataset.view === 'workspace') {
+        state.mode = 'off';
+        state.targetOpacity = 0;
+        if (state.eggTimer < 0) {
+          state.opacity = 0;
+          ctx.clearRect(0, 0, W, H);
+          rafRunning = false;
+        }
+        return;
+      }
       const midY = (window.innerHeight || 900) * 0.5;
       let matched = 'off';
       document.querySelectorAll('[data-scene]').forEach((sec) => {
@@ -1835,6 +1845,14 @@ const App = {
     let rafRunning = true;
     let lastTime = performance.now();
     const kickLoop = () => {
+      if (document.body.dataset.view === 'workspace' && state.eggTimer < 0) {
+        state.mode = 'off';
+        state.targetOpacity = 0;
+        state.opacity = 0;
+        ctx.clearRect(0, 0, W, H);
+        rafRunning = false;
+        return;
+      }
       if (!rafRunning) {
         rafRunning = true;
         lastTime = performance.now();
@@ -1842,6 +1860,7 @@ const App = {
       }
     };
     this._kickParticleLoop = kickLoop;
+    this._scanParticleScene = scanSceneMode;
     window.addEventListener('scroll', scanSceneMode, { passive: true });
     scanSceneMode();
 
@@ -1886,6 +1905,14 @@ const App = {
       state.smoothPtrY += ((state.pointerActive ? state.pointerY : 0) - state.smoothPtrY) * kPtr;
 
       ctx.clearRect(0, 0, W, H);
+
+      if (document.body.dataset.view === 'workspace' && state.eggTimer < 0) {
+        state.mode = 'off';
+        state.opacity = 0;
+        state.targetOpacity = 0;
+        rafRunning = false;
+        return;
+      }
 
       if (state.opacity <= 0.01 && state.targetOpacity <= 0.01 && state.eggTimer < 0) {
         rafRunning = false;
@@ -3009,6 +3036,9 @@ const App = {
       this.replayPanelItemsDownToUp(document.getElementById('main'));
       if (typeof this._updateFooterWordmark === 'function') this._updateFooterWordmark();
     });
+    if (this._scanParticleScene) {
+      this._scanParticleScene();
+    }
     if (this._kickParticleLoop) {
       setTimeout(() => this._kickParticleLoop(), 60);
     }
@@ -3078,6 +3108,9 @@ const App = {
     }
 
     document.body.dataset.view = 'workspace';
+    if (this._scanParticleScene) {
+      this._scanParticleScene();
+    }
     const isResourceView = clean === 'resources' || RESOURCE_SUBS.includes(clean);
     const activeTabId = clean === 'resources' ? (subResource || 'resources') : clean;
 

@@ -359,6 +359,13 @@ textarea {
   height: 100vh;
   pointer-events: none;
   z-index: 1;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+body[data-view="workspace"] .gdg-particle-canvas {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* ==========================================================================
