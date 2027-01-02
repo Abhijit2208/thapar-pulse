@@ -1348,7 +1348,7 @@ const App = {
     const phrases = [
       { word: 'attendance', color: 'var(--g-blue)' },
       { word: 'cab pools', color: 'var(--g-green)' },
-      { word: 'mess menus', color: 'var(--g-red)' },
+      { word: 'campus bazaar', color: 'var(--g-red)' },
       { word: 'past papers', color: 'var(--g-yellow-ink)' },
       { word: 'timetables', color: 'var(--g-green)' },
       { word: 'campus life', color: 'var(--g-red)' }
@@ -2350,7 +2350,7 @@ const App = {
     const ttGroups = (window.TimetableModule && Array.isArray(window.TimetableModule.allGroups) && window.TimetableModule.allGroups.length)
       ? window.TimetableModule.allGroups.length
       : 373;
-    const systemsCount = 10;
+    const systemsCount = 9;
 
     document.querySelectorAll('[data-stat="resources"]').forEach((el) => {
       el.dataset.countTarget = String(resourcesCount);
@@ -4105,7 +4105,7 @@ const App = {
     if (!sublineEl) return;
     const p = window.THAPAR_DATA?.userProfile;
     const groupText = p?.group ? `synced to Group ${p.group}` : 'verified with @thapar.edu';
-    sublineEl.textContent = `We're the student workspace of TIET Patiala — tracking 75% attendance, Rajpura cab pools, hostel mess menus, and PYQs ${groupText}.`;
+    sublineEl.textContent = `We're the student workspace of TIET Patiala — tracking 75% attendance, Rajpura cab pools, Campus Bazaar, and PYQs ${groupText}.`;
   },
 
   syncThemeUI(theme) {
