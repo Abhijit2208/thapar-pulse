@@ -76,8 +76,8 @@
     rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/index.css?v=77">
-  <link rel="stylesheet" href="css/components.css?v=77">
+  <link rel="stylesheet" href="css/index.css?v=78">
+  <link rel="stylesheet" href="css/components.css?v=78">
   <script>try { var t = localStorage.getItem('thapar_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); } catch (e) { }</script>
 
   <!-- PWA Manifest & Mobile App Capabilities -->
@@ -2309,67 +2309,80 @@
 
           <!-- Search & Filter Row -->
           <div class="vault-search-box">
-            <div class="search-input-wrapper" style="flex: 1; min-width: 240px;">
-              <span>🔍</span>
-              <input type="text" id="vault-search-input"
-                placeholder="Search by course code (e.g., UMA010, UCB008, UEE001), subject, or topic...">
+            <div class="vault-search-top-row">
+              <div class="search-input-wrapper" style="flex: 1; min-width: 220px;">
+                <span>🔍</span>
+                <input type="text" id="vault-search-input"
+                  placeholder="Search by course code (e.g., UMA010, UCB008, UEE001), subject, or topic...">
+              </div>
+
+              <select id="vault-subject-select" class="form-control"
+                style="max-width: 280px; min-width: 200px; border-radius: 9999px;" aria-label="Filter by Subject">
+                <option value="all">📚 All Subjects</option>
+              </select>
             </div>
 
-            <select id="vault-subject-select" class="form-control"
-              style="max-width: 280px; min-width: 210px; border-radius: 9999px;" aria-label="Filter by Subject">
-              <option value="all">📚 All Subjects</option>
-            </select>
+            <div class="vault-filter-rows">
+              <!-- Pool / Year Filter Row -->
+              <div class="vault-filter-row">
+                <span class="vault-filter-label">Pool</span>
+                <div class="filter-pills">
+                  <button class="filter-pill vault-pool-btn active" data-pool="all"
+                    onclick="AcademicModule.setPoolFilter('all')">🌐 <span>All Pools &amp; Years</span></button>
+                  <button class="filter-pill vault-pool-btn" data-pool="Pool A"
+                    onclick="AcademicModule.setPoolFilter('Pool A')"><span class="vault-pill-dot is-blue" aria-hidden="true"></span><span>Pool A · Sem 1</span></button>
+                  <button class="filter-pill vault-pool-btn" data-pool="Pool B"
+                    onclick="AcademicModule.setPoolFilter('Pool B')"><span class="vault-pill-dot is-red" aria-hidden="true"></span><span>Pool B · Sem 2</span></button>
+                  <button class="filter-pill vault-pool-btn" data-pool="2nd Year"
+                    onclick="AcademicModule.setPoolFilter('2nd Year')"><span class="vault-pill-dot is-green" aria-hidden="true"></span><span>2nd Year · Sem 3/4</span></button>
+                </div>
+              </div>
 
-            <!-- Pool / Year Filter Row -->
-            <div class="filter-pills" style="margin-bottom: 0; width: 100%;">
-              <button class="filter-pill vault-pool-btn active" data-pool="all"
-                onclick="AcademicModule.setPoolFilter('all')">🌐 All Pools &amp; Years</button>
-              <button class="filter-pill vault-pool-btn" data-pool="Pool A"
-                onclick="AcademicModule.setPoolFilter('Pool A')">🅰️ Pool A · Sem 1</button>
-              <button class="filter-pill vault-pool-btn" data-pool="Pool B"
-                onclick="AcademicModule.setPoolFilter('Pool B')">🅱️ Pool B · Sem 2</button>
-              <button class="filter-pill vault-pool-btn" data-pool="2nd Year"
-                onclick="AcademicModule.setPoolFilter('2nd Year')">2️⃣ 2nd Year · Sem 3/4</button>
-            </div>
+              <!-- Type / Format Filter Row -->
+              <div class="vault-filter-row">
+                <span class="vault-filter-label">Type</span>
+                <div class="filter-pills">
+                  <button class="filter-pill vault-type-btn active" data-type="all" title="All Materials"
+                    onclick="AcademicModule.setTypeFilter('all')">All Materials</button>
+                  <button class="filter-pill vault-type-btn" data-type="PYQs" title="PYQs Folder"
+                    onclick="AcademicModule.setTypeFilter('PYQs')">📑 PYQs</button>
+                  <button class="filter-pill vault-type-btn" data-type="MST" title="MST Papers"
+                    onclick="AcademicModule.setTypeFilter('MST')">📄 MST</button>
+                  <button class="filter-pill vault-type-btn" data-type="EST" title="EST Papers"
+                    onclick="AcademicModule.setTypeFilter('EST')">📄 EST</button>
+                  <button class="filter-pill vault-type-btn" data-type="Lectures" title="Lectures & Notes"
+                    onclick="AcademicModule.setTypeFilter('Lectures')">📝 Lectures</button>
+                  <button class="filter-pill vault-type-btn" data-type="Assignments" title="Assignments / Tutorials"
+                    onclick="AcademicModule.setTypeFilter('Assignments')">📋 Assignments</button>
+                  <button class="filter-pill vault-type-btn" data-type="Books" title="Books & Syllabus"
+                    onclick="AcademicModule.setTypeFilter('Books')">📕 Books</button>
+                  <button class="filter-pill vault-type-btn" data-type="Others" title="Others / Playlists / ZIP"
+                    onclick="AcademicModule.setTypeFilter('Others')">📦 Others / ZIP</button>
+                  <button class="filter-pill vault-type-btn vault-ppt-pill" data-type="PPT" title="PPT Slides"
+                    onclick="AcademicModule.setTypeFilter('PPT')">📊 PPT</button>
+                  <button class="filter-pill vault-type-btn" data-type="LINK" title="Video Links"
+                    onclick="AcademicModule.setTypeFilter('LINK')">🎥 Videos</button>
+                </div>
+              </div>
 
-            <!-- Type / Format Filter Row -->
-            <div class="filter-pills" style="margin-bottom: 0; width: 100%;">
-              <button class="filter-pill vault-type-btn active" data-type="all"
-                onclick="AcademicModule.setTypeFilter('all')">All Materials</button>
-              <button class="filter-pill vault-type-btn" data-type="PYQs"
-                onclick="AcademicModule.setTypeFilter('PYQs')">📑 PYQs Folder</button>
-              <button class="filter-pill vault-type-btn" data-type="MST"
-                onclick="AcademicModule.setTypeFilter('MST')">📄 MST Papers</button>
-              <button class="filter-pill vault-type-btn" data-type="EST"
-                onclick="AcademicModule.setTypeFilter('EST')">📄 EST Papers</button>
-              <button class="filter-pill vault-type-btn" data-type="Lectures"
-                onclick="AcademicModule.setTypeFilter('Lectures')">📝 Lectures &amp; Notes</button>
-              <button class="filter-pill vault-type-btn" data-type="Assignments"
-                onclick="AcademicModule.setTypeFilter('Assignments')">📋 Assignments / Tuts</button>
-              <button class="filter-pill vault-type-btn" data-type="Books"
-                onclick="AcademicModule.setTypeFilter('Books')">📕 Books &amp; Syllabus</button>
-              <button class="filter-pill vault-type-btn" data-type="Others"
-                onclick="AcademicModule.setTypeFilter('Others')">📦 Others / Playlists / ZIP</button>
-              <button class="filter-pill vault-type-btn vault-ppt-pill" data-type="PPT"
-                onclick="AcademicModule.setTypeFilter('PPT')">📊 PPT Slides</button>
-              <button class="filter-pill vault-type-btn" data-type="LINK"
-                onclick="AcademicModule.setTypeFilter('LINK')">🎥 Video Links</button>
-            </div>
-
-            <!-- Branch Filter Row -->
-            <div class="filter-pills" style="margin-bottom: 0;">
-              <button class="filter-pill vault-branch-btn active" data-branch="all"
-                onclick="AcademicModule.setBranchFilter('all')">🌐 All Branches</button>
-              <button class="filter-pill vault-branch-btn" data-branch="cs"
-                onclick="AcademicModule.setBranchFilter('cs')">🖥️ CS (COE/COPC/AIML)</button>
-              <button class="filter-pill vault-branch-btn" data-branch="ec"
-                onclick="AcademicModule.setBranchFilter('ec')">⚡ ECE / ENC / EE</button>
-              <button class="filter-pill vault-branch-btn" data-branch="me"
-                onclick="AcademicModule.setBranchFilter('me')">🔧 ME / CE</button>
-              <button class="filter-pill vault-branch-btn" data-branch="che"
-                onclick="AcademicModule.setBranchFilter('che')">🧪 CHE / BT / BME</button>
-              <button class="filter-pill vault-branch-btn" data-branch="common"
-                onclick="AcademicModule.setBranchFilter('common')">📚 1st Year Common</button>
+              <!-- Branch Filter Row -->
+              <div class="vault-filter-row">
+                <span class="vault-filter-label">Branch</span>
+                <div class="filter-pills">
+                  <button class="filter-pill vault-branch-btn active" data-branch="all"
+                    onclick="AcademicModule.setBranchFilter('all')">🌐 All Branches</button>
+                  <button class="filter-pill vault-branch-btn" data-branch="cs"
+                    onclick="AcademicModule.setBranchFilter('cs')">🖥️ CS (COE/COPC/AIML)</button>
+                  <button class="filter-pill vault-branch-btn" data-branch="ec"
+                    onclick="AcademicModule.setBranchFilter('ec')">⚡ ECE / ENC / EE</button>
+                  <button class="filter-pill vault-branch-btn" data-branch="me"
+                    onclick="AcademicModule.setBranchFilter('me')">🔧 ME / CE</button>
+                  <button class="filter-pill vault-branch-btn" data-branch="che"
+                    onclick="AcademicModule.setBranchFilter('che')">🧪 CHE / BT / BME</button>
+                  <button class="filter-pill vault-branch-btn" data-branch="common"
+                    onclick="AcademicModule.setBranchFilter('common')">📚 1st Year Common</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -3827,18 +3840,18 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts in dependency order -->
-  <script src="js/pool_resources.js?v=77"></script>
-  <script src="js/data.js?v=77"></script>
-  <script src="js/attendance.js?v=77"></script>
-  <script src="js/rideshare.js?v=77"></script>
-  <script src="js/mess.js?v=77"></script>
-  <script src="js/academic.js?v=77"></script>
-  <script src="js/marketplace.js?v=77"></script>
-  <script src="js/societies.js?v=77"></script>
-  <script src="js/feed.js?v=77"></script>
-  <script src="js/timetable.js?v=77"></script>
-  <script src="js/campus-map.js?v=77"></script>
-  <script src="js/app.js?v=77"></script>
+  <script src="js/pool_resources.js?v=78"></script>
+  <script src="js/data.js?v=78"></script>
+  <script src="js/attendance.js?v=78"></script>
+  <script src="js/rideshare.js?v=78"></script>
+  <script src="js/mess.js?v=78"></script>
+  <script src="js/academic.js?v=78"></script>
+  <script src="js/marketplace.js?v=78"></script>
+  <script src="js/societies.js?v=78"></script>
+  <script src="js/feed.js?v=78"></script>
+  <script src="js/timetable.js?v=78"></script>
+  <script src="js/campus-map.js?v=78"></script>
+  <script src="js/app.js?v=78"></script>
 
 </body>
 

@@ -2492,10 +2492,212 @@
    4. ACADEMIC VAULT (MST / EST PYQs & NOTES)
    -------------------------------------------------------------------------- */
 .vault-search-box {
+  position: relative;
+  overflow: hidden;
   display: flex;
-  gap: 0.85rem;
-  margin-bottom: 1.5rem;
+  flex-direction: column;
+  gap: 0.95rem;
+  margin-bottom: 1.75rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 26px;
+  background:
+    radial-gradient(90% 80% at 12% 0%, rgba(46, 126, 255, 0.08) 0%, transparent 56%),
+    radial-gradient(75% 80% at 92% 100%, rgba(251, 188, 4, 0.06) 0%, transparent 55%),
+    linear-gradient(155deg, rgba(22, 26, 38, 0.78) 0%, rgba(10, 12, 18, 0.86) 100%);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.34),
+    0 20px 44px -26px rgba(0, 0, 0, 0.85);
+}
+
+.vault-search-box::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 65% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+[data-theme="light"] .vault-search-box {
+  background:
+    radial-gradient(90% 80% at 12% 0%, rgba(24, 100, 255, 0.05) 0%, transparent 56%),
+    radial-gradient(75% 80% at 92% 100%, rgba(245, 158, 11, 0.05) 0%, transparent 55%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.88) 0%, rgba(245, 243, 238, 0.92) 100%);
+  border-color: rgba(12, 14, 19, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 16px 36px -22px rgba(12, 14, 19, 0.2);
+}
+
+.vault-search-top-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
   flex-wrap: wrap;
+}
+
+.vault-search-top-row .form-control {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="light"] .vault-search-top-row .form-control {
+  background: linear-gradient(180deg, #ffffff 0%, rgba(244, 242, 236, 0.9) 100%);
+  border-color: rgba(12, 14, 19, 0.14);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+.vault-filter-rows {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.vault-filter-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.vault-filter-label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.vault-filter-row .filter-pills {
+  margin-bottom: 0;
+  gap: 0.42rem;
+}
+
+.vault-filter-row .filter-pill {
+  padding: 0.4rem 0.78rem;
+  font-size: 0.755rem;
+}
+
+.vault-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.vault-pill-dot.is-blue {
+  background: var(--g-blue);
+  color: var(--g-blue);
+}
+
+.vault-pill-dot.is-red {
+  background: var(--g-red);
+  color: var(--g-red);
+}
+
+.vault-pill-dot.is-green {
+  background: var(--g-green);
+  color: var(--g-green);
+}
+
+.vault-pill-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 0.1rem 0.42rem;
+  margin-left: 0.1rem;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  line-height: 1.25;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--fg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.filter-pill.active .vault-pill-count {
+  background: rgba(12, 14, 19, 0.12);
+  color: #0b0e15;
+  border-color: rgba(12, 14, 19, 0.1);
+}
+
+[data-theme="light"] .vault-pill-count {
+  background: rgba(12, 14, 19, 0.07);
+  color: var(--fg);
+  border-color: rgba(12, 14, 19, 0.08);
+}
+
+[data-theme="light"] .filter-pill.active .vault-pill-count {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Subtle 4-color glossy accent glows on Vault filters */
+.vault-pool-btn[data-pool="Pool A"]:not(.active):hover,
+.vault-type-btn[data-type="MST"]:not(.active):hover,
+.vault-type-btn[data-type="Lectures"]:not(.active):hover,
+.vault-branch-btn[data-branch="cs"]:not(.active):hover {
+  border-color: color-mix(in srgb, var(--g-blue) 58%, rgba(255, 255, 255, 0.2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 18px -8px rgba(46, 126, 255, 0.45);
+}
+
+.vault-pool-btn[data-pool="Pool B"]:not(.active):hover,
+.vault-type-btn[data-type="EST"]:not(.active):hover,
+.vault-type-btn[data-type="Books"]:not(.active):hover,
+.vault-branch-btn[data-branch="ec"]:not(.active):hover {
+  border-color: color-mix(in srgb, var(--g-red) 58%, rgba(255, 255, 255, 0.2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 18px -8px rgba(255, 43, 34, 0.42);
+}
+
+.vault-pool-btn[data-pool="2nd Year"]:not(.active):hover,
+.vault-type-btn[data-type="Assignments"]:not(.active):hover,
+.vault-type-btn[data-type="LINK"]:not(.active):hover,
+.vault-branch-btn[data-branch="me"]:not(.active):hover {
+  border-color: color-mix(in srgb, var(--g-green) 58%, rgba(255, 255, 255, 0.2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 18px -8px rgba(31, 214, 90, 0.42);
+}
+
+.vault-type-btn[data-type="PYQs"]:not(.active):hover,
+.vault-type-btn[data-type="PPT"]:not(.active):hover,
+.vault-type-btn[data-type="Others"]:not(.active):hover,
+.vault-branch-btn[data-branch="common"]:not(.active):hover {
+  border-color: color-mix(in srgb, var(--g-yellow) 62%, rgba(255, 255, 255, 0.2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 18px -8px rgba(255, 179, 0, 0.44);
+}
+
+@media (max-width: 720px) {
+  .vault-search-box {
+    padding: 0.95rem 0.95rem;
+    border-radius: 22px;
+  }
+
+  .vault-filter-row {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
 }
 
 .vault-grid {
@@ -5363,6 +5565,7 @@ body[data-view="workspace"][data-workspace-group="resource-sub"] .workspace-reso
     opacity: 0;
     transform: translate3d(0, 32px, 0);
   }
+
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);

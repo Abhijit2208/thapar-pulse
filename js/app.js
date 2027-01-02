@@ -3737,24 +3737,39 @@ const App = {
 
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
+    toast.setAttribute('role', 'status');
 
-    let icon = 'ℹ️';
-    if (type === 'success') icon = '✅';
-    if (type === 'error') icon = '🚨';
+    let iconSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8h.01"></path><path d="M11 12h1v4h1"></path></svg>';
+    if (type === 'success') {
+      iconSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg>';
+    } else if (type === 'error') {
+      iconSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></svg>';
+    }
 
     toast.innerHTML = `
-      <span>${icon}</span>
-      <span>${message}</span>
+      <span class="toast-icon" aria-hidden="true">${iconSvg}</span>
+      <span class="toast-text">${message}</span>
+      <button type="button" class="toast-close" aria-label="Dismiss notification">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+      <span class="toast-progress" aria-hidden="true"></span>
     `;
 
-    container.appendChild(toast);
+    let closed = false;
+    let removeTimer = null;
+    const dismiss = () => {
+      if (closed) return;
+      closed = true;
+      if (removeTimer) clearTimeout(removeTimer);
+      toast.classList.add('is-leaving');
+      setTimeout(() => toast.remove(), 290);
+    };
 
-    setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateX(100%)';
-      toast.style.transition = 'all 0.3s ease';
-      setTimeout(() => toast.remove(), 300);
-    }, 3800);
+    const closeBtn = toast.querySelector('.toast-close');
+    if (closeBtn) closeBtn.addEventListener('click', dismiss);
+
+    container.appendChild(toast);
+    removeTimer = setTimeout(dismiss, 3800);
   },
 
   _runTypewriter(timerKey, el, items, { cursorClass = 'ticker-cursor', typeMs = 40, deleteMs = 20, pauseMs = 2200, gapMs = 350 } = {}) {

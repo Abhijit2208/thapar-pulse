@@ -116,12 +116,20 @@ const AcademicModule = {
     this.vaultItems.forEach(item => {
       if (item.pool && counts[item.pool] !== undefined) counts[item.pool]++;
     });
+    const labels = {
+      'all': { icon: '🌐', text: 'All Pools &amp; Years', dot: '' },
+      'Pool A': { icon: '', text: 'Pool A · Sem 1', dot: 'is-blue' },
+      'Pool B': { icon: '', text: 'Pool B · Sem 2', dot: 'is-red' },
+      '2nd Year': { icon: '', text: '2nd Year · Sem 3/4', dot: 'is-green' }
+    };
     document.querySelectorAll('.vault-pool-btn').forEach(btn => {
       const p = btn.dataset.pool;
-      if (p === 'all') btn.textContent = `🌐 All Pools & Years (${counts.all})`;
-      if (p === 'Pool A') btn.textContent = `🅰️ Pool A · Sem 1 (${counts['Pool A']})`;
-      if (p === 'Pool B') btn.textContent = `🅱️ Pool B · Sem 2 (${counts['Pool B']})`;
-      if (p === '2nd Year') btn.textContent = `2️⃣ 2nd Year · Sem 3/4 (${counts['2nd Year']})`;
+      const meta = labels[p];
+      if (!meta) return;
+      const lead = meta.dot
+        ? `<span class="vault-pill-dot ${meta.dot}" aria-hidden="true"></span>`
+        : `<span aria-hidden="true">${meta.icon}</span>`;
+      btn.innerHTML = `${lead}<span>${meta.text}</span><span class="vault-pill-count">${counts[p]}</span>`;
     });
   },
 
