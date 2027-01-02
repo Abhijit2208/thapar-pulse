@@ -1,9 +1,10 @@
-const CACHE_NAME = 'thapar-pulse-v73';
+const CACHE_NAME = 'thapar-pulse-v74';
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './data/timetable.json',
   './favicon.ico',
   './css/index.css',
   './css/components.css',

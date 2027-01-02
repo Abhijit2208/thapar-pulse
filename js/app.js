@@ -2192,7 +2192,7 @@ const App = {
     const semCount = td.semesterPresets ? Object.keys(td.semesterPresets).length : 8;
     const ttGroups = (window.TimetableModule && Array.isArray(window.TimetableModule.allGroups) && window.TimetableModule.allGroups.length)
       ? window.TimetableModule.allGroups.length
-      : 502;
+      : 373;
     const systemsCount = 10;
 
     document.querySelectorAll('[data-stat="resources"]').forEach((el) => {
@@ -2628,8 +2628,8 @@ const App = {
     const counsLink = document.getElementById('couns-card-group-link');
     if (counsLink) {
       counsLink.textContent = p.group
-        ? `📅 View Timetable UG & PG (2026-27 Odd) for Group ${p.group} ➔`
-        : '📅 View Timetable UG & PG (2026-27 Odd) ➔';
+        ? `📅 View Timetable UG & PG (2026-27 Even) for Group ${p.group} ➔`
+        : '📅 View Timetable UG & PG (2026-27 Even) ➔';
     }
 
     // Sync profile form values if modal open
@@ -4334,12 +4334,12 @@ const App = {
       color: '#4285F4',
       variant: 'gold-blue',
       rollHint: 'TIET Patiala · CSE',
-      contrib: "Creator & Lead of ThaparPulse — built the @thapar.edu Google OAuth gateway, 502-batch timetable engine, Pool A/B & PrepX resources, 75% attendance protection, and interactive particle UI."
+      contrib: "Creator & Lead of ThaparPulse — built the @thapar.edu Google OAuth gateway, 373-batch timetable engine, Pool A/B & PrepX resources, 75% attendance protection, and interactive particle UI."
     };
     const roadmaps = (window.THAPAR_DATA && window.THAPAR_DATA.roadmapItems) || [];
     const ttGroups = (window.TimetableModule && Array.isArray(window.TimetableModule.allGroups) && window.TimetableModule.allGroups.length)
       ? window.TimetableModule.allGroups.length
-      : 502;
+      : 373;
     const vaultCount = (window.THAPAR_DATA && Array.isArray(window.THAPAR_DATA.academicVault))
       ? window.THAPAR_DATA.academicVault.length
       : 216;
@@ -4403,7 +4403,7 @@ const App = {
       { label: lead.name, tag: 'Project Lead', color: '#4285F4', action: "App.openView('team')" },
       { label: lead.name, tag: 'Systems & Particle UI', color: '#EA4335', action: "App.openView('about')" },
       { label: 'Pool A/B & PrepX Vault', tag: `${vaultCount} Study Resources`, color: '#FBBC04', action: "App.openView('resources', 'vault')" },
-      { label: 'tiet.pages.dev', tag: `${ttGroups} Batch Timetables`, color: '#34A853', action: "App.openView('timetable')" },
+      { label: 'prepx.fun/timetable', tag: `${ttGroups} Batch Timetables`, color: '#34A853', action: "App.openView('timetable')" },
       { label: 'Webkiosk 75% Rules', tag: 'Attendance Shield', color: '#4285F4', action: "App.openView('resources', 'dashboard')" },
       { label: 'Apply to Contribute', tag: 'WhatsApp +91 7341177550', color: '#34A853', action: "App.openModal('modal-contrib-pyq')" }
     ];

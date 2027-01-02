@@ -3,8 +3,11 @@ const TimetableModule = {
   allGroups: [],
   selectedGroup: '',
 
-  TIME_SLOTS: ['08:00 AM', '08:50 AM', '09:40 AM', '10:30 AM', '11:20 AM', '12:10 PM', '01:00 PM', '01:50 PM', '02:40 PM', '03:30 PM', '04:20 PM'],
-  DAYS: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+  TIME_SLOTS: ['08:00 AM', '08:50 AM', '09:40 AM', '10:30 AM', '11:20 AM', '12:10 PM', '01:00 PM', '01:50 PM', '02:40 PM', '03:30 PM', '04:20 PM', '05:10 PM', '06:00 PM'],
+  BASE_TIME_SLOTS: ['08:00 AM', '08:50 AM', '09:40 AM', '10:30 AM', '11:20 AM', '12:10 PM', '01:00 PM', '01:50 PM', '02:40 PM', '03:30 PM', '04:20 PM'],
+  DAYS: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  PREPX_TIMETABLE_URL: 'https://www.prepx.fun/timetable/schedule.json',
+  LOCAL_TIMETABLE_URL: './data/timetable.json',
 
   async init() {
     this.bindEvents();
@@ -36,14 +39,69 @@ const TimetableModule = {
     }
   },
 
+  _normalizeTimeKey(rawKey) {
+    const str = String(rawKey || '').trim();
+    const m = str.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!m) return str;
+    const hh = String(parseInt(m[1], 10)).padStart(2, '0');
+    return `${hh}:${m[2]} ${m[3].toUpperCase()}`;
+  },
+
+  _normalizeSchedule(rawData) {
+    const normalized = {};
+    if (!rawData || typeof rawData !== 'object') return normalized;
+    Object.keys(rawData).forEach((groupKey) => {
+      if (!groupKey || groupKey === 'null' || !rawData[groupKey] || typeof rawData[groupKey] !== 'object') return;
+      const daysObj = {};
+      Object.entries(rawData[groupKey]).forEach(([day, slots]) => {
+        if (!slots || typeof slots !== 'object') return;
+        const cleanSlots = {};
+        Object.entries(slots).forEach(([timeKey, slotVal]) => {
+          cleanSlots[this._normalizeTimeKey(timeKey)] = slotVal;
+        });
+        daysObj[day] = cleanSlots;
+      });
+      normalized[groupKey] = daysObj;
+    });
+    return normalized;
+  },
+
   async fetchData() {
-    // If running locally, this might fail due to CORS depending on tiet.pages.dev config, but we try anyway.
-    const res = await fetch('https://tiet.pages.dev/timetable.json');
-    if (!res.ok) throw new Error('Failed to load timetable');
-    this.data = await res.json();
+    let rawJson = null;
+
+    // 1. Try live PrepX timetable schedule first
+    try {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+      const res = await fetch(this.PREPX_TIMETABLE_URL, {
+        cache: 'no-cache',
+        ...(ctrl ? { signal: ctrl.signal } : {})
+      });
+      if (timer) clearTimeout(timer);
+      if (res.ok) {
+        const parsed = await res.json();
+        if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 50) {
+          rawJson = parsed;
+        }
+      }
+    } catch (liveErr) {
+      // Fall back silently to bundled PrepX JSON snapshot
+    }
+
+    // 2. Same-origin bundled PrepX schedule.json fallback (instant & offline-ready)
+    if (!rawJson) {
+      const localRes = await fetch(this.LOCAL_TIMETABLE_URL);
+      if (!localRes.ok) throw new Error('Failed to load timetable');
+      rawJson = await localRes.json();
+    }
+
+    this.data = this._normalizeSchedule(rawJson);
     this.allGroups = Object.keys(this.data).sort();
     if (window.App && typeof window.App.syncRealStats === 'function') {
       window.App.syncRealStats();
+    }
+    if (window.App && typeof window.App.populateBatchDatalist === 'function') {
+      window.App.populateBatchDatalist();
     }
   },
 
@@ -91,12 +149,29 @@ const TimetableModule = {
     const compact = raw.replace(/\s+/g, '').toUpperCase();
     const alnum = raw.replace(/[^a-z0-9]/gi, '').toUpperCase();
 
-    return (
+    const direct = (
       this.allGroups.find(g => g.toUpperCase() === raw.toUpperCase()) ||
       this.allGroups.find(g => g.replace(/\s+/g, '').toUpperCase() === compact) ||
-      this.allGroups.find(g => g.replace(/[^a-z0-9]/gi, '').toUpperCase() === alnum) ||
-      ''
+      this.allGroups.find(g => g.replace(/[^a-z0-9]/gi, '').toUpperCase() === alnum)
     );
+    if (direct) return direct;
+
+    // Normalize legacy "2CO11" / "3CO15" input -> PrepX "2C11" / "3C15"
+    if (/^\dCO\d+$/i.test(alnum)) {
+      const noO = alnum.replace(/^(\d)CO/i, '$1C');
+      const matchNoO = this.allGroups.find(g => g.toUpperCase() === noO);
+      if (matchNoO) return matchNoO;
+    }
+
+    // Handle 1A1A -> 1A11 style letter suffixes
+    if (/^\d[A-Z]\d[A-I]$/i.test(alnum)) {
+      const digitIdx = 'ABCDEFGHI'.indexOf(alnum.slice(-1)) + 1;
+      const numericCode = alnum.slice(0, -1) + String(digitIdx);
+      const matchAlias = this.allGroups.find(g => g.toUpperCase() === numericCode);
+      if (matchAlias) return matchAlias;
+    }
+
+    return '';
   },
 
   getSubjectsForGroup(groupName) {
@@ -113,12 +188,13 @@ const TimetableModule = {
         if (!slot) return;
         const [code, , name, type] = slot;
         if (type === 'Elective' || !code) return;
-        const cleanCode = String(code).trim().toUpperCase();
-        if (!cleanCode || byCode.has(cleanCode)) return;
-        byCode.set(cleanCode, {
-          id: 'sub-tt-' + cleanCode.toLowerCase().replace(/[^a-z0-9]/g, ''),
-          code: cleanCode,
-          name: (name && String(name).trim()) || cleanCode,
+        const rawCode = String(code).trim().toUpperCase();
+        const baseCode = rawCode.replace(/^([A-Z]{2,4}\d{3})[LPT]$/, '$1');
+        if (!baseCode || byCode.has(baseCode)) return;
+        byCode.set(baseCode, {
+          id: 'sub-tt-' + baseCode.toLowerCase().replace(/[^a-z0-9]/g, ''),
+          code: baseCode,
+          name: (name && String(name).trim()) || baseCode,
           faculty: 'TIET Faculty',
           totalClasses: 0,
           attendedClasses: 0,
@@ -224,13 +300,13 @@ const TimetableModule = {
     if (display) {
       display.innerHTML = `
         <span class="selected-badge" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(52, 168, 83, 0.14); border: 1px solid rgba(52, 168, 83, 0.32); border-radius: 9999px; padding: 4px 12px; font-size: 0.78rem; font-weight: 600; color: var(--safe-emerald);">
-          ✓ Allotted Group: ${resolved} • ${this.yearLabel(resolved)} (UG 2026-27 Odd)
+          ✓ Allotted Group: ${resolved} • ${this.yearLabel(resolved)} (UG 2026-27 Even)
         </span>
       `;
     }
 
     if (titleEl) titleEl.innerText = `Live Schedule — Class Group ${resolved}`;
-    if (subEl) subEl.innerText = `Allotted Weekly Schedule (${this.yearLabel(resolved)}) • Session 2026-27 Odd`;
+    if (subEl) subEl.innerText = `Allotted Weekly Schedule (${this.yearLabel(resolved)}) • PrepX Even Sem (Jan–May 2027)`;
 
     this.renderTable(resolved);
   },
@@ -267,6 +343,12 @@ const TimetableModule = {
     if (!batchData) return;
 
     const selections = this.getSelections(groupName);
+    const hasSaturday = batchData.Saturday && Object.keys(batchData.Saturday).length > 0;
+    const activeDays = hasSaturday ? this.DAYS : this.DAYS.slice(0, 5);
+    const activeSlots = this.TIME_SLOTS.filter((time) => (
+      this.BASE_TIME_SLOTS.includes(time) ||
+      activeDays.some((day) => Boolean(batchData[day] && batchData[day][time]))
+    ));
 
     tableEl.innerHTML = '';
 
@@ -277,7 +359,7 @@ const TimetableModule = {
     timeTh.textContent = 'Time';
     headTr.appendChild(timeTh);
 
-    this.DAYS.forEach(day => {
+    activeDays.forEach(day => {
       const th = document.createElement('th');
       th.className = 'tt-header-col';
       th.textContent = day.slice(0, 3).toUpperCase();
@@ -286,7 +368,7 @@ const TimetableModule = {
     tableEl.appendChild(headTr);
 
     // Data Rows
-    this.TIME_SLOTS.forEach(time => {
+    activeSlots.forEach(time => {
       const tr = document.createElement('tr');
 
       const timeTd = document.createElement('td');
@@ -294,7 +376,7 @@ const TimetableModule = {
       timeTd.textContent = this.formatTime(time);
       tr.appendChild(timeTd);
 
-      this.DAYS.forEach(day => {
+      activeDays.forEach(day => {
         const slot = batchData[day]?.[time] ?? null;
         const selKey = `${day}|${time}`;
         const td = this.buildCell(slot, selKey, groupName, selections);
@@ -305,6 +387,9 @@ const TimetableModule = {
     });
 
     containerEl.style.display = 'block';
+    if (window.App && typeof window.App.triggerPageEnter === 'function') {
+      window.App.triggerPageEnter(containerEl);
+    }
   },
 
   buildCell(slot, selKey, batchId, selections) {

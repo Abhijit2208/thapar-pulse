@@ -80,10 +80,11 @@ const AttendanceModule = {
     const clean = (group || '').trim().toUpperCase();
     if (!clean) return false;
     const semNum = parseInt(sem, 10) || 1;
-    // Timetable JSON (2026-27 Odd) contains Odd semester courses (Sem 1, 3, 5, 7)
-    if (semNum % 2 === 0) return false;
     const groupYear = parseInt(clean.charAt(0), 10);
     if (!groupYear || groupYear < 1 || groupYear > 4) return false;
+    // PrepX schedule (Jan-May 2027) holds Even semesters (Sem 2, 4, 6, 8) + 1st-year Pool A/B batches
+    if (groupYear === 1) return semNum === 1 || semNum === 2;
+    if (semNum % 2 !== 0) return false;
     return groupYear === Math.ceil(semNum / 2);
   },
 
@@ -92,10 +93,10 @@ const AttendanceModule = {
     if (!clean) return;
     const digit = clean.charAt(0);
     const map = {
-      '1': { sem: 1, adm: 2026, year: '1st Year (Freshers)' },
-      '2': { sem: 3, adm: 2025, year: '2nd Year (Sophomores)' },
-      '3': { sem: 5, adm: 2024, year: '3rd Year (Juniors)' },
-      '4': { sem: 7, adm: 2023, year: '4th Year (Final Year)' }
+      '1': { sem: 2, adm: 2026, year: '1st Year (Freshers)' },
+      '2': { sem: 4, adm: 2025, year: '2nd Year (Sophomores)' },
+      '3': { sem: 6, adm: 2024, year: '3rd Year (Juniors)' },
+      '4': { sem: 8, adm: 2023, year: '4th Year (Final Year)' }
     };
     if (map[digit]) {
       this.batchYear = map[digit].adm;

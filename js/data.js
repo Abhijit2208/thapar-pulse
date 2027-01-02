@@ -137,7 +137,7 @@ const THAPAR_DATA = {
     "102401742": {
       name: "Aarav Sharma",
       emails: ["aarav.sharma@thapar.edu", "aaravsharma@thapar.edu", "102401742@thapar.edu"],
-      group: "2CO11",
+      group: "2C11",
       branch: "Computer Science & Engineering (COPC)",
       semester: 4,
       fatherName: "Rajesh Sharma",
@@ -146,7 +146,7 @@ const THAPAR_DATA = {
     "102103890": {
       name: "Kabir Malhotra",
       emails: ["kabir.malhotra@thapar.edu", "kabirmalhotra@thapar.edu", "102103890@thapar.edu"],
-      group: "4CO11",
+      group: "4A11",
       branch: "Computer Engineering (COE)",
       semester: 8,
       fatherName: "Sanjay Malhotra",
@@ -155,7 +155,7 @@ const THAPAR_DATA = {
     "102315022": {
       name: "Simran Kaur",
       emails: ["simran.kaur@thapar.edu", "simrankaur@thapar.edu", "102315022@thapar.edu"],
-      group: "3CO15",
+      group: "3C15",
       branch: "Computer Science & Business Systems (COBS)",
       semester: 6,
       fatherName: "Harpreet Singh",
@@ -1723,7 +1723,7 @@ const THAPAR_DATA = {
       color: "#4285F4",
       variant: "gold-blue",
       rollHint: "TIET Patiala · CSE",
-      contrib: "Creator & Lead of ThaparPulse — built the @thapar.edu Google OAuth gateway, 502-batch timetable engine, 216 Pool A/B & PrepX resources, 75% attendance protection, and interactive particle UI."
+      contrib: "Creator & Lead of ThaparPulse — built the @thapar.edu Google OAuth gateway, 373-batch timetable engine, 216 Pool A/B & PrepX resources, 75% attendance protection, and interactive particle UI."
     }
   ],
 
