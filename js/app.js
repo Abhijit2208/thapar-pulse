@@ -2098,25 +2098,51 @@ const App = {
     if (!wordmark || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const footer = wordmark.closest('.gdg-footer');
     const chars = Array.from(wordmark.querySelectorAll('.tp-wm-ch'));
+    const submark = wordmark.querySelector('.gdg-footer-submark');
+    const subdot = wordmark.querySelector('.gdg-footer-subdot');
     if (!footer || !chars.length) return;
 
     const update = () => {
       const rect = footer.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      const p = Math.max(0, Math.min(1, (vh - rect.top) / Math.max(260, rect.height * 0.72)));
-      wordmark.style.transform = `translate3d(0, ${((1 - p) * 32).toFixed(1)}%, 0)`;
+      const span = Math.max(220, Math.min(rect.height * 0.78, vh * 0.68));
+      const p = Math.max(0, Math.min(1, (vh - rect.top) / span));
+
+      wordmark.style.transform = `translate3d(0, ${((1 - p) * 38).toFixed(1)}%, 0)`;
+
       chars.forEach((ch, idx) => {
-        const start = idx * 0.08;
-        const cp = Math.max(0, Math.min(1, (p - start) / 0.42));
-        const topInset = ((1 - cp) * 100).toFixed(1);
-        const yOff = ((1 - cp) * 12).toFixed(1);
+        const start = idx * 0.085;
+        const cp = Math.max(0, Math.min(1, (p - start) / 0.44));
+        const eased = 1 - Math.pow(1 - cp, 3);
+        const topInset = ((1 - eased) * 100).toFixed(1);
+        const yOff = ((1 - eased) * 38).toFixed(1);
         ch.style.clipPath = `inset(${topInset}% 0% 0% 0%)`;
         ch.style.transform = `translate3d(0, ${yOff}%, 0)`;
       });
+
+      if (submark) {
+        const sp = Math.max(0, Math.min(1, (p - 0.32) / 0.46));
+        const sEased = 1 - Math.pow(1 - sp, 3);
+        const sTop = ((1 - sEased) * 100).toFixed(1);
+        const sY = ((1 - sEased) * 48).toFixed(1);
+        submark.style.clipPath = `inset(${sTop}% -45% -25% 0%)`;
+        submark.style.transform = `translate3d(0, ${sY}%, 0)`;
+        submark.style.opacity = sEased.toFixed(3);
+      }
+
+      if (subdot) {
+        const dp = Math.max(0, Math.min(1, (p - 0.62) / 0.34));
+        const dEased = 1 - Math.pow(1 - dp, 3);
+        const dY = ((1 - dEased) * 140).toFixed(1);
+        subdot.style.transform = `translate3d(0, ${dY}%, 0) scale(${(0.35 + dEased * 0.65).toFixed(3)})`;
+        subdot.style.opacity = dEased.toFixed(3);
+      }
     };
 
+    this._updateFooterWordmark = update;
     update();
     window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
   },
 
   syncRealStats() {
@@ -2809,7 +2835,10 @@ const App = {
       }
     }
     this.triggerPageEnter(document.querySelector('.hero-split-grid'));
-    requestAnimationFrame(() => this.replayPanelItemsDownToUp(document.getElementById('main')));
+    requestAnimationFrame(() => {
+      this.replayPanelItemsDownToUp(document.getElementById('main'));
+      if (typeof this._updateFooterWordmark === 'function') this._updateFooterWordmark();
+    });
     if (this._kickParticleLoop) {
       setTimeout(() => this._kickParticleLoop(), 60);
     }
@@ -2952,6 +2981,13 @@ const App = {
     if (matchedView) {
       requestAnimationFrame(() => this.replayPanelItemsDownToUp(matchedView));
     }
+    const footerEl = document.querySelector('.gdg-footer');
+    if (footerEl) {
+      requestAnimationFrame(() => {
+        this.replayPanelItemsDownToUp(footerEl);
+        if (typeof this._updateFooterWordmark === 'function') this._updateFooterWordmark();
+      });
+    }
   },
 
   scrollToSection(targetId) {
@@ -3078,7 +3114,15 @@ const App = {
       '.tp-map-quick-chip',
       '#cgpa-target-panel .form-row',
       '#cgpa-target-panel button[type="submit"]',
-      '.sgpa-course-row'
+      '.sgpa-course-row',
+      // Footer brand, socials, links & bottom bar
+      '.gdg-footer-grid > div:first-child > div:first-child',
+      '.gdg-footer-grid > div:first-child > p',
+      '.tp-footer-socials > *',
+      '.gdg-footer-cols .gdg-footer-heading',
+      '.gdg-footer-cols address',
+      '.gdg-footer-links li',
+      '.gdg-footer-bottom > *'
     ].join(', ');
     this._revealPopSelectors = POP_SELECTORS;
 

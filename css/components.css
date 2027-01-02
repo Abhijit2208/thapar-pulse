@@ -1170,6 +1170,7 @@
 .tp-wm-ch {
   display: inline-block;
   will-change: clip-path, transform;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .text-pressure-title span[data-char] {
@@ -3416,6 +3417,7 @@
   padding-right: 0.14em;
   user-select: none;
   gap: 0.1em;
+  will-change: transform;
 }
 
 .gdg-wordmark-letters {
@@ -3432,6 +3434,9 @@
   letter-spacing: -0.03em;
   color: var(--fg);
   flex-shrink: 0;
+  display: inline-block;
+  will-change: clip-path, transform, opacity;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
 }
 
 .tp-easter-pill {
@@ -3475,6 +3480,20 @@
   height: 0.22em;
   border-radius: 50%;
   background: var(--g-green);
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gdg-footer-wordmark,
+  .tp-wm-ch,
+  .gdg-footer-submark,
+  .gdg-footer-subdot {
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
 }
 
 .gdg-footer-bottom {
