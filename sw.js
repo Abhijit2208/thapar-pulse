@@ -1,4 +1,4 @@
-const CACHE_NAME = 'thapar-pulse-v74';
+const CACHE_NAME = 'thapar-pulse-v75';
 
 const APP_SHELL = [
   './',

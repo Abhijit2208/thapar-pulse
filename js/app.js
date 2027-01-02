@@ -3871,25 +3871,17 @@ const App = {
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f6f5f1' : '#06070b');
 
-    const lockIcon = document.getElementById('lock-theme-icon');
-    const lockLabel = document.getElementById('lock-theme-label');
-    if (lockIcon) lockIcon.textContent = isLight ? '🌙' : '☀️';
-    if (lockLabel) lockLabel.textContent = isLight ? 'Dark' : 'Light';
+    const titleText = isLight ? 'Switch to dark theme' : 'Switch to light theme';
+    const lockBtn = document.getElementById('lock-theme-toggle-btn');
+    if (lockBtn) lockBtn.title = titleText;
 
-    const navIcon = document.getElementById('nav-theme-icon');
-    const navLabel = document.getElementById('nav-theme-label');
-    if (navIcon) navIcon.textContent = isLight ? '🌙' : '☀️';
-    if (navLabel) navLabel.textContent = isLight ? 'Dark' : 'Light';
+    const headerBtn = document.getElementById('theme-toggle-btn');
+    if (headerBtn) headerBtn.title = titleText;
 
     const mobileIcon = document.getElementById('mobile-theme-icon');
     const mobileLabel = document.getElementById('mobile-theme-label');
     if (mobileIcon) mobileIcon.textContent = isLight ? '🌙' : '☀️';
     if (mobileLabel) mobileLabel.textContent = isLight ? 'Dark' : 'Light';
-
-    const headerBtn = document.getElementById('theme-toggle-btn');
-    if (headerBtn) {
-      headerBtn.title = isLight ? 'Switch to dark theme' : 'Switch to light theme';
-    }
 
     this.syncHeroDustTheme();
     if (typeof this.renderGoogleSignInButton === 'function') {
@@ -3906,12 +3898,17 @@ const App = {
       this.syncThemeUI(next);
     };
 
+    const headerBtn = document.getElementById('theme-toggle-btn');
+    const lockBtn = document.getElementById('lock-theme-toggle-btn');
+    const activeBtn = (ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect)
+      ? ev.currentTarget
+      : ((lockBtn && lockBtn.offsetParent !== null) ? lockBtn : headerBtn);
+
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!document.startViewTransition || reduced) {
       apply();
     } else {
-      const btn = document.getElementById('theme-toggle-btn');
-      const rect = btn ? btn.getBoundingClientRect() : null;
+      const rect = activeBtn ? activeBtn.getBoundingClientRect() : null;
       const x = (ev && typeof ev.clientX === 'number' && ev.clientX > 0)
         ? ev.clientX
         : (rect ? rect.left + rect.width / 2 : window.innerWidth - 40);
@@ -3930,12 +3927,12 @@ const App = {
       }
     }
 
-    const headerBtn = document.getElementById('theme-toggle-btn');
-    if (headerBtn) {
-      headerBtn.classList.remove('spinning');
-      void headerBtn.offsetWidth;
-      headerBtn.classList.add('spinning');
-    }
+    [headerBtn, lockBtn].forEach((b) => {
+      if (!b) return;
+      b.classList.remove('spinning');
+      void b.offsetWidth;
+      b.classList.add('spinning');
+    });
 
     this.showToast(`Switched to ${next} mode`, 'info');
   },

@@ -76,8 +76,8 @@
     rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/index.css?v=74">
-  <link rel="stylesheet" href="css/components.css?v=74">
+  <link rel="stylesheet" href="css/index.css?v=75">
+  <link rel="stylesheet" href="css/components.css?v=75">
   <script>try { var t = localStorage.getItem('thapar_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); } catch (e) { }</script>
 
   <!-- PWA Manifest & Mobile App Capabilities -->
@@ -122,10 +122,28 @@
     <div class="lock-grain-overlay"></div>
 
     <div class="lock-card lock-card-split">
-      <button type="button" class="lock-theme-toggle-btn" id="lock-theme-toggle-btn" onclick="App.toggleTheme()"
-        title="Toggle Light/Dark Mode">
-        <span id="lock-theme-icon">☀️</span>
-        <span id="lock-theme-label">Light</span>
+      <button type="button" class="bar-icon-btn lock-theme-toggle-btn" id="lock-theme-toggle-btn"
+        onclick="App.toggleTheme(event)" title="Switch to light theme" data-cursor="link"
+        aria-label="Toggle Dark/Light Mode">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" aria-hidden="true">
+          <g class="gdg-sun-rays">
+            <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(0 12 12)"></line>
+            <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(45 12 12)"></line>
+            <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(90 12 12)"></line>
+            <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(135 12 12)"></line>
+            <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(180 12 12)"></line>
+            <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(225 12 12)"></line>
+            <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(270 12 12)"></line>
+            <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(315 12 12)"></line>
+          </g>
+          <mask id="lock-moon-mask">
+            <rect width="24" height="24" fill="white"></rect>
+            <circle class="tp-moon-cutout" id="lock-moon-cutout" cx="16.5" cy="8" r="6" fill="black"></circle>
+          </mask>
+          <circle class="tp-moon-core" id="lock-moon-core" cx="12" cy="12" r="7.5" fill="currentColor" stroke="none"
+            mask="url(#lock-moon-mask)"></circle>
+        </svg>
       </button>
 
       <!-- Left Column: Animated Doorway Vector Scene -->
@@ -355,10 +373,27 @@
           </svg>
         </button>
 
-        <button type="button" class="nav-theme-pill" id="theme-toggle-btn" title="Switch to light theme"
+        <button type="button" class="bar-icon-btn" id="theme-toggle-btn" title="Switch to light theme"
           data-cursor="link" aria-label="Toggle Dark/Light Mode">
-          <span class="nav-theme-icon" id="nav-theme-icon">☀️</span>
-          <span class="nav-theme-label" id="nav-theme-label">Light</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" aria-hidden="true">
+            <g class="gdg-sun-rays">
+              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(0 12 12)"></line>
+              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(45 12 12)"></line>
+              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(90 12 12)"></line>
+              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(135 12 12)"></line>
+              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(180 12 12)"></line>
+              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(225 12 12)"></line>
+              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(270 12 12)"></line>
+              <line x1="12" y1="2.5" x2="12" y2="4.6" transform="rotate(315 12 12)"></line>
+            </g>
+            <mask id="nav-moon-mask">
+              <rect width="24" height="24" fill="white"></rect>
+              <circle class="tp-moon-cutout" id="nav-moon-cutout" cx="16.5" cy="8" r="6" fill="black"></circle>
+            </mask>
+            <circle class="tp-moon-core" id="nav-moon-core" cx="12" cy="12" r="7.5" fill="currentColor" stroke="none"
+              mask="url(#nav-moon-mask)"></circle>
+          </svg>
         </button>
 
         <div class="user-menu-wrap" id="user-menu-wrap">
@@ -3793,18 +3828,18 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts in dependency order -->
-  <script src="js/pool_resources.js?v=74"></script>
-  <script src="js/data.js?v=74"></script>
-  <script src="js/attendance.js?v=74"></script>
-  <script src="js/rideshare.js?v=74"></script>
-  <script src="js/mess.js?v=74"></script>
-  <script src="js/academic.js?v=74"></script>
-  <script src="js/marketplace.js?v=74"></script>
-  <script src="js/societies.js?v=74"></script>
-  <script src="js/feed.js?v=74"></script>
-  <script src="js/timetable.js?v=74"></script>
-  <script src="js/campus-map.js?v=74"></script>
-  <script src="js/app.js?v=74"></script>
+  <script src="js/pool_resources.js?v=75"></script>
+  <script src="js/data.js?v=75"></script>
+  <script src="js/attendance.js?v=75"></script>
+  <script src="js/rideshare.js?v=75"></script>
+  <script src="js/mess.js?v=75"></script>
+  <script src="js/academic.js?v=75"></script>
+  <script src="js/marketplace.js?v=75"></script>
+  <script src="js/societies.js?v=75"></script>
+  <script src="js/feed.js?v=75"></script>
+  <script src="js/timetable.js?v=75"></script>
+  <script src="js/campus-map.js?v=75"></script>
+  <script src="js/app.js?v=75"></script>
 
 </body>
 
