@@ -77,8 +77,8 @@
     rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/index.css?v=86">
-  <link rel="stylesheet" href="css/components.css?v=86">
+  <link rel="stylesheet" href="css/index.css?v=87">
+  <link rel="stylesheet" href="css/components.css?v=87">
   <script>try { var t = localStorage.getItem('thapar_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); } catch (e) { }</script>
 
   <!-- PWA Manifest & Mobile App Capabilities -->
@@ -362,8 +362,18 @@
         </div>
       </nav>
 
-      <!-- Clean Right Controls (Search, Theme Toggle Morph, Primary Pill CTA, Lock) -->
+      <!-- Clean Right Controls (Download, Search, Theme Toggle Morph, User Menu) -->
       <div class="bar-actions-group">
+        <button type="button" class="bar-icon-btn bar-download-btn" id="nav-download-btn"
+          data-install-trigger onclick="App.triggerInstall()"
+          title="Download / Install App" data-cursor="link" aria-label="Download Thapar Pulse App">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path class="bar-dl-arrow" d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5"></path>
+            <path d="M5 19h14"></path>
+          </svg>
+        </button>
+
         <button type="button" class="bar-icon-btn bar-search-btn" id="global-search-trigger"
           title="Quick Search (Ctrl + K)" data-cursor="link" aria-label="Quick Search">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
@@ -3910,18 +3920,18 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts in dependency order -->
-  <script src="js/pool_resources.js?v=86"></script>
-  <script src="js/data.js?v=86"></script>
-  <script src="js/attendance.js?v=86"></script>
-  <script src="js/rideshare.js?v=86"></script>
-  <script src="js/mess.js?v=86"></script>
-  <script src="js/academic.js?v=86"></script>
-  <script src="js/marketplace.js?v=86"></script>
-  <script src="js/societies.js?v=86"></script>
-  <script src="js/feed.js?v=86"></script>
-  <script src="js/timetable.js?v=86"></script>
-  <script src="js/campus-map.js?v=86"></script>
-  <script src="js/app.js?v=86"></script>
+  <script src="js/pool_resources.js?v=87"></script>
+  <script src="js/data.js?v=87"></script>
+  <script src="js/attendance.js?v=87"></script>
+  <script src="js/rideshare.js?v=87"></script>
+  <script src="js/mess.js?v=87"></script>
+  <script src="js/academic.js?v=87"></script>
+  <script src="js/marketplace.js?v=87"></script>
+  <script src="js/societies.js?v=87"></script>
+  <script src="js/feed.js?v=87"></script>
+  <script src="js/timetable.js?v=87"></script>
+  <script src="js/campus-map.js?v=87"></script>
+  <script src="js/app.js?v=87"></script>
 
 </body>
 
