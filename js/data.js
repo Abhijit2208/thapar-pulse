@@ -405,10 +405,11 @@ const THAPAR_DATA = {
     { id: "sub-6", code: "UCS414", name: "Computer Networks & Security", faculty: "Dr. Harpreet Singh", totalClasses: 26, attendedClasses: 18, credits: 3.5 }
   ],
 
-  // Rideshare Cab Pool Listings
+  // Rideshare Cab Pool Listings (Example templates — click any card to post your own)
   rideshares: [
     {
       id: "ride-1",
+      isExample: true,
       creatorName: "Kabir Malhotra",
       creatorRoll: "102103890",
       creatorPhone: "9876543210",
@@ -426,6 +427,7 @@ const THAPAR_DATA = {
     },
     {
       id: "ride-2",
+      isExample: true,
       creatorName: "Simran Kaur",
       creatorRoll: "102315022",
       creatorPhone: "9812345678",
@@ -443,6 +445,7 @@ const THAPAR_DATA = {
     },
     {
       id: "ride-3",
+      isExample: true,
       creatorName: "Rohan Singla",
       creatorRoll: "102208112",
       creatorPhone: "9988776655",
@@ -460,6 +463,7 @@ const THAPAR_DATA = {
     },
     {
       id: "ride-4",
+      isExample: true,
       creatorName: "Ananya Gupta",
       creatorRoll: "102203119",
       creatorPhone: "9776655443",
@@ -884,10 +888,11 @@ const THAPAR_DATA = {
     ...(window.THAPAR_POOL_RESOURCES || [])
   ],
 
-  // Campus Marketplace & Lost & Found
+  // Campus Marketplace & Lost & Found (Example templates — click any card to post your own)
   marketplaceItems: [
     {
       id: "item-1",
+      isExample: true,
       title: "Hero Sprint Pro 21-Speed Gear Bicycle",
       category: "Bicycles",
       price: 3400,
@@ -902,6 +907,7 @@ const THAPAR_DATA = {
     },
     {
       id: "item-2",
+      isExample: true,
       title: "Omega Engineering Drafter + T-Scale + Tube Container",
       category: "Engineering Tools",
       price: 450,
@@ -916,6 +922,7 @@ const THAPAR_DATA = {
     },
     {
       id: "item-3",
+      isExample: true,
       title: "Havells 1.2L Electric Kettle (Hostel Approved)",
       category: "Room Appliances",
       price: 650,
@@ -930,6 +937,7 @@ const THAPAR_DATA = {
     },
     {
       id: "item-4",
+      isExample: true,
       title: "White Chemistry Lab Coat (Size L, TIET Verified)",
       category: "Apparel & Books",
       price: 200,
@@ -944,6 +952,7 @@ const THAPAR_DATA = {
     },
     {
       id: "item-5",
+      isExample: true,
       title: "Bajaj Personal Room Desert Cooler 24L",
       category: "Room Appliances",
       price: 1800,
@@ -958,10 +967,11 @@ const THAPAR_DATA = {
     }
   ],
 
-  // Lost & Found Items
+  // Lost & Found Items (Example templates — click any card to post your own)
   lostAndFound: [
     {
       id: "lf-1",
+      isExample: true,
       type: "Found",
       title: "Boat Airdopes 141 (Black Case)",
       location: "Central Library - 2nd Floor Reading Hall",
@@ -972,6 +982,7 @@ const THAPAR_DATA = {
     },
     {
       id: "lf-2",
+      isExample: true,
       type: "Lost",
       title: "Casio fx-991EX ClassWiz Calculator",
       location: "LP-104 (Lecture Hall)",
@@ -982,6 +993,7 @@ const THAPAR_DATA = {
     },
     {
       id: "lf-3",
+      isExample: true,
       type: "Found",
       title: "Hostel Cycle Lock Keys (Set of 2 on Adidas Lanyard)",
       location: "COS Food Court Bench",

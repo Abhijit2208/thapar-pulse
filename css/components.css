@@ -7103,3 +7103,128 @@ code {
     font-size: 0.7rem;
   }
 }
+
+/* =========================================================================
+   EXAMPLE LISTING CARDS (CAB POOL, CAMPUS BAZAAR & LOST/FOUND)
+   ========================================================================= */
+.tp-example-banner {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  padding: 0.78rem 1rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(251, 188, 4, 0.12), rgba(66, 133, 244, 0.08));
+  border: 1px dashed rgba(251, 188, 4, 0.42);
+  color: var(--fg-soft);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.tp-example-banner strong {
+  color: var(--fg);
+}
+
+.tp-example-banner-cta {
+  padding: 0.42rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.tp-example-banner-cta:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.is-example-card {
+  border-style: dashed !important;
+  border-color: rgba(251, 188, 4, 0.36) !important;
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.is-example-card:hover {
+  border-style: solid !important;
+  border-color: var(--g-yellow) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px -18px rgba(251, 188, 4, 0.45);
+}
+
+.tp-example-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.tp-example-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.56rem;
+  border-radius: 9999px;
+  background: rgba(251, 188, 4, 0.16);
+  border: 1px solid rgba(251, 188, 4, 0.48);
+  color: var(--g-yellow);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+[data-theme="light"] .tp-example-badge {
+  color: #92400e;
+  background: rgba(251, 188, 4, 0.22);
+}
+
+.tp-example-badge-float {
+  position: absolute;
+  top: 0.72rem;
+  left: 0.72rem;
+  z-index: 2;
+  backdrop-filter: blur(8px);
+}
+
+.tp-example-hint {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.btn-post-example {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.58rem 1rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #ffffff;
+  color: #0b0e15;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-post-example:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -10px rgba(255, 255, 255, 0.45);
+  opacity: 0.94;
+}
+
+[data-theme="light"] .btn-post-example {
+  background: #0b0e15;
+  border-color: #0b0e15;
+  color: #ffffff;
+}

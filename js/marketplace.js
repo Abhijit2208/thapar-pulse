@@ -8,11 +8,71 @@ const MarketplaceModule = {
   lostFoundItems: [],
   currentTab: 'market', // 'market' | 'lostfound'
   categoryFilter: 'all',
+  EXAMPLE_ITEM_IDS: new Set(['item-1', 'item-2', 'item-3', 'item-4', 'item-5']),
+  EXAMPLE_LF_IDS: new Set(['lf-1', 'lf-2', 'lf-3']),
 
   init() {
     this.loadState();
     this.render();
     this.bindEvents();
+  },
+
+  _isExampleItem(item) {
+    return Boolean(item && (item.isExample || this.EXAMPLE_ITEM_IDS.has(item.id)));
+  },
+
+  _isExampleLF(item) {
+    return Boolean(item && (item.isExample || this.EXAMPLE_LF_IDS.has(item.id)));
+  },
+
+  openSellFromExample(itemId) {
+    const item = this.items.find(i => i.id === itemId);
+    const titleEl = document.getElementById('bazaar-title-input');
+    const catEl = document.getElementById('bazaar-cat-input');
+    const priceEl = document.getElementById('bazaar-price-input');
+    const condEl = document.getElementById('bazaar-cond-input');
+    const hostelEl = document.getElementById('bazaar-hostel-input');
+    const phoneEl = document.getElementById('bazaar-phone-input');
+    const descEl = document.getElementById('bazaar-desc-input');
+
+    if (item) {
+      if (titleEl) titleEl.value = item.title || '';
+      if (catEl) catEl.value = item.category || '';
+      if (priceEl) priceEl.value = item.price || '';
+      if (condEl) condEl.value = item.condition || 'Like New';
+      if (hostelEl) hostelEl.value = window.THAPAR_DATA?.userProfile?.hostel || item.sellerHostel || '';
+      if (phoneEl) phoneEl.value = '';
+      if (descEl) descEl.value = item.description || '';
+    }
+
+    if (window.App && typeof window.App.openModal === 'function') {
+      window.App.openModal('modal-post-bazaar');
+      window.App.showToast('Example loaded — edit details & enter your WhatsApp to sell!', 'info');
+    }
+    setTimeout(() => { if (titleEl) titleEl.focus(); }, 220);
+  },
+
+  openLostFoundFromExample(lfId) {
+    const item = this.lostFoundItems.find(i => i.id === lfId);
+    const typeEl = document.getElementById('lf-type-input');
+    const titleEl = document.getElementById('lf-title-input');
+    const locEl = document.getElementById('lf-loc-input');
+    const detailsEl = document.getElementById('lf-details-input');
+    const contactEl = document.getElementById('lf-contact-input');
+
+    if (item) {
+      if (typeEl) typeEl.value = item.type || 'Lost';
+      if (titleEl) titleEl.value = item.title || '';
+      if (locEl) locEl.value = item.location || '';
+      if (detailsEl) detailsEl.value = item.details || '';
+      if (contactEl) contactEl.value = '';
+    }
+
+    if (window.App && typeof window.App.openModal === 'function') {
+      window.App.openModal('modal-post-lostfound');
+      window.App.showToast('Example loaded — update details & contact info to post!', 'info');
+    }
+    setTimeout(() => { if (contactEl) contactEl.focus(); }, 220);
   },
 
   loadState() {
@@ -154,15 +214,26 @@ const MarketplaceModule = {
       return;
     }
 
-    container.innerHTML = filtered.map(item => {
+    const hasExamples = filtered.some(i => this._isExampleItem(i));
+    const bannerHtml = hasExamples ? `
+      <div class="tp-example-banner">
+        <span>✨ Cards marked <strong>EXAMPLE</strong> are sample listings — click any example or <strong>+ Sell Item</strong> to post your own item.</span>
+        <button type="button" class="tp-example-banner-cta" onclick="App.openModal('modal-post-bazaar')">+ Sell Item</button>
+      </div>
+    ` : '';
+
+    container.innerHTML = bannerHtml + filtered.map(item => {
+      const isExample = this._isExampleItem(item);
+      const safeId = this._escapeHtml(item.id).replace(/'/g, "\\'");
       const whatsappMsg = encodeURIComponent(
         `Hi ${item.sellerName}, I am interested in buying your "${item.title}" listed on ThaparPulse for ₹${item.price}. Is it still available for pickup at ${item.sellerHostel}?`
       );
       const whatsappUrl = `https://api.whatsapp.com/send?phone=+91${String(item.sellerPhone || '').replace(/\D/g, '')}&text=${whatsappMsg}`;
 
       return `
-        <div class="item-card">
+        <div class="item-card${isExample ? ' is-example-card' : ''}"${isExample ? ` role="button" tabindex="0" onclick="MarketplaceModule.openSellFromExample('${safeId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();MarketplaceModule.openSellFromExample('${safeId}');}" title="Click to sell an item using this example"` : ''}>
           <div class="item-img-placeholder">
+            ${isExample ? `<span class="tp-example-badge tp-example-badge-float">EXAMPLE</span>` : ''}
             <span>${this._escapeHtml(item.iconEmoji || this._pickEmoji(item.category, item.title))}</span>
             <span class="item-price-tag">₹${this._escapeHtml(item.price)}</span>
           </div>
@@ -171,7 +242,7 @@ const MarketplaceModule = {
             <div>
               <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.25rem; gap: 0.5rem;">
                 <span>${this._escapeHtml(item.category || 'General')}</span>
-                <span>${this._escapeHtml(item.postedDate)}</span>
+                <span>${isExample ? 'Click to post yours →' : this._escapeHtml(item.postedDate)}</span>
               </div>
               <h3 class="item-title">${this._escapeHtml(item.title)}</h3>
               <p style="font-size: 0.78rem; color: var(--safe-emerald); font-weight: 600; margin-top: 0.2rem;">✨ Condition: ${this._escapeHtml(item.condition)}</p>
@@ -189,9 +260,10 @@ const MarketplaceModule = {
               </div>
 
               <div style="margin-top: 0.75rem;">
-                <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-join" style="width: 100%; justify-content: center;">
-                  <span>💬</span> Contact Seller on WhatsApp
-                </a>
+                ${isExample
+                  ? `<button type="button" class="btn-post-example" style="width: 100%; justify-content: center;" onclick="event.stopPropagation(); MarketplaceModule.openSellFromExample('${safeId}')"><span>+</span> Post Your Item Like This</button>`
+                  : `<a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-join" style="width: 100%; justify-content: center;"><span>💬</span> Contact Seller on WhatsApp</a>`
+                }
               </div>
             </div>
           </div>
@@ -213,29 +285,48 @@ const MarketplaceModule = {
       return;
     }
 
-    container.innerHTML = this.lostFoundItems.map(item => `
-      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;">
+    const hasExamples = this.lostFoundItems.some(i => this._isExampleLF(i));
+    const bannerHtml = hasExamples ? `
+      <div class="tp-example-banner">
+        <span>✨ Cards marked <strong>EXAMPLE</strong> show sample reports — click any example or <strong>Report Lost/Found</strong> to post yours.</span>
+        <button type="button" class="tp-example-banner-cta" onclick="App.openModal('modal-post-lostfound')">+ Report Item</button>
+      </div>
+    ` : '';
+
+    container.innerHTML = bannerHtml + this.lostFoundItems.map(item => {
+      const isExample = this._isExampleLF(item);
+      const safeId = this._escapeHtml(item.id).replace(/'/g, "\\'");
+      return `
+      <div class="card${isExample ? ' is-example-card' : ''}"${isExample ? ` role="button" tabindex="0" onclick="MarketplaceModule.openLostFoundFromExample('${safeId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();MarketplaceModule.openLostFoundFromExample('${safeId}');}" title="Click to report a lost/found item using this example"` : ''} style="display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;">
         <div>
+          ${isExample ? `
+            <div class="tp-example-row">
+              <span class="tp-example-badge">EXAMPLE</span>
+              <span class="tp-example-hint">Click to post yours →</span>
+            </div>
+          ` : ''}
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
             <span class="spot-status ${item.type === 'Found' ? 'open' : 'crowded'}" style="font-size: 0.75rem;">
               ${item.type === 'Found' ? '🟢 Found Item' : '🚨 Lost Item'}
             </span>
-            <span style="font-size: 0.75rem; color: var(--text-muted);">${item.date}</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">${this._escapeHtml(item.date)}</span>
           </div>
 
-          <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem;">${item.title}</h3>
-          <p style="font-size: 0.8rem; color: var(--tiet-gold); font-weight: 600;">📍 Location: ${item.location}</p>
-          <p style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 0.5rem; line-height: 1.4;">${item.details}</p>
+          <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem;">${this._escapeHtml(item.title)}</h3>
+          <p style="font-size: 0.8rem; color: var(--tiet-gold); font-weight: 600;">📍 Location: ${this._escapeHtml(item.location)}</p>
+          <p style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 0.5rem; line-height: 1.4;">${this._escapeHtml(item.details)}</p>
         </div>
 
-        <div style="border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 0.78rem; color: var(--text-muted);">Contact: <strong>${item.contactPerson}</strong></span>
-          <button class="header-action-btn" onclick="MarketplaceModule.claimLostItem('${item.id}')" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;">
-            <span>🛡️</span> ${item.type === 'Found' ? 'Claim This' : 'Found It?'}
-          </button>
+        <div style="border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Contact: <strong>${this._escapeHtml(item.contactPerson)}</strong></span>
+          ${isExample
+            ? `<button type="button" class="btn-post-example" onclick="event.stopPropagation(); MarketplaceModule.openLostFoundFromExample('${safeId}')"><span>+</span> Post Report</button>`
+            : `<button class="header-action-btn" onclick="MarketplaceModule.claimLostItem('${safeId}')" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;"><span>🛡️</span> ${item.type === 'Found' ? 'Claim This' : 'Found It?'}</button>`
+          }
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
   },
 
   claimLostItem(id) {
@@ -247,6 +338,7 @@ const MarketplaceModule = {
   addItem(newItem) {
     this.items.unshift({
       id: 'item-' + Date.now(),
+      isExample: false,
       postedDate: 'Just now',
       ...newItem
     });
@@ -258,6 +350,7 @@ const MarketplaceModule = {
   addLostFound(newLF) {
     this.lostFoundItems.unshift({
       id: 'lf-' + Date.now(),
+      isExample: false,
       status: 'Active',
       ...newLF
     });
