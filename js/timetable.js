@@ -8,6 +8,13 @@ const TimetableModule = {
   DAYS: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
   PREPX_TIMETABLE_URL: 'https://www.prepx.fun/timetable/schedule.json',
   LOCAL_TIMETABLE_URL: './data/timetable.json',
+  LIVE_CACHE_KEY: 'thapar_live_timetable_v1',
+  LIVE_META_KEY: 'thapar_live_timetable_meta_v1',
+  SYNC_INTERVAL_MS: 120000,
+  _syncTimer: null,
+  _syncInFlight: false,
+  _lastAttemptAt: 0,
+  _syncState: { source: 'bundled', lastSync: 0, batchCount: 0 },
 
   async init() {
     this.bindEvents();
@@ -30,12 +37,97 @@ const TimetableModule = {
       if (window.AttendanceModule && typeof window.AttendanceModule.syncFromTimetableIfFresh === 'function') {
         window.AttendanceModule.syncFromTimetableIfFresh(targetGroup);
       }
+
+      this.startLiveSync();
     } catch (err) {
       console.error(err);
       const loadEl = document.getElementById('tt-loading-state');
       const errEl = document.getElementById('tt-error-state');
       if (loadEl) loadEl.style.display = 'none';
       if (errEl) errEl.style.display = 'block';
+    }
+  },
+
+  _loadCachedSchedule() {
+    try {
+      const raw = localStorage.getItem(this.LIVE_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? this._normalizeSchedule(parsed) : null;
+    } catch {
+      return null;
+    }
+  },
+
+  _saveCachedSchedule(schedule, meta) {
+    try {
+      localStorage.setItem(this.LIVE_CACHE_KEY, JSON.stringify(schedule));
+      localStorage.setItem(this.LIVE_META_KEY, JSON.stringify(meta));
+    } catch {
+      // Storage quota full — keep merged schedule in memory
+    }
+  },
+
+  _loadMeta() {
+    try {
+      const raw = localStorage.getItem(this.LIVE_META_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  },
+
+  _mergeSchedules(baseSchedule, incomingSchedule) {
+    // Additive merge: update changed batches & add new ones, never delete previously cached batches
+    const merged = { ...(baseSchedule || {}) };
+    let added = 0;
+    let updated = 0;
+    Object.keys(incomingSchedule || {}).forEach((groupKey) => {
+      const nextGroup = incomingSchedule[groupKey];
+      if (!nextGroup || typeof nextGroup !== 'object') return;
+      if (!merged[groupKey]) {
+        merged[groupKey] = nextGroup;
+        added++;
+      } else if (JSON.stringify(merged[groupKey]) !== JSON.stringify(nextGroup)) {
+        merged[groupKey] = nextGroup;
+        updated++;
+      }
+    });
+    return { merged, added, updated };
+  },
+
+  _formatSyncTime(ts) {
+    if (!ts) return '';
+    try {
+      return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch {
+      return '';
+    }
+  },
+
+  updateSyncBadge(status = 'idle') {
+    const badge = document.getElementById('tt-live-sync-status');
+    const btn = document.getElementById('tt-live-sync-btn');
+    if (btn) {
+      btn.classList.toggle('is-syncing', status === 'syncing');
+      btn.disabled = status === 'syncing';
+    }
+    if (!badge) return;
+    badge.classList.remove('is-live', 'is-syncing', 'is-offline');
+    const count = this.allGroups.length || this._syncState.batchCount || 0;
+    const tStr = this._formatSyncTime(this._syncState.lastSync);
+    if (status === 'syncing') {
+      badge.classList.add('is-syncing');
+      badge.textContent = 'Syncing PrepX...';
+    } else if (this._syncState.source === 'prepx-live') {
+      badge.classList.add('is-live');
+      badge.textContent = `Live · PrepX · ${count} batches${tStr ? ` · ${tStr}` : ''}`;
+    } else if (this._syncState.source === 'cache') {
+      badge.classList.add('is-offline');
+      badge.textContent = `Cached · ${count} batches${tStr ? ` · ${tStr}` : ''}`;
+    } else {
+      badge.classList.add('is-offline');
+      badge.textContent = `Snapshot · ${count} batches`;
     }
   },
 
@@ -67,42 +159,139 @@ const TimetableModule = {
   },
 
   async fetchData() {
-    let rawJson = null;
-
-    // 1. Try live PrepX timetable schedule first
+    // 1. Load bundled snapshot & any previously saved live cache immediately so UI stays fast & zero-loss
+    let bundled = {};
     try {
-      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
-      const res = await fetch(this.PREPX_TIMETABLE_URL, {
-        cache: 'no-cache',
-        ...(ctrl ? { signal: ctrl.signal } : {})
-      });
-      if (timer) clearTimeout(timer);
-      if (res.ok) {
-        const parsed = await res.json();
-        if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 50) {
-          rawJson = parsed;
-        }
-      }
-    } catch (liveErr) {
-      // Fall back silently to bundled PrepX JSON snapshot
-    }
-
-    // 2. Same-origin bundled PrepX schedule.json fallback (instant & offline-ready)
-    if (!rawJson) {
       const localRes = await fetch(this.LOCAL_TIMETABLE_URL);
-      if (!localRes.ok) throw new Error('Failed to load timetable');
-      rawJson = await localRes.json();
+      if (localRes.ok) {
+        bundled = this._normalizeSchedule(await localRes.json());
+      }
+    } catch {
+      // Continue with local cache if bundled fetch fails
     }
 
-    this.data = this._normalizeSchedule(rawJson);
+    const cached = this._loadCachedSchedule();
+    const cachedMeta = this._loadMeta();
+    const { merged } = this._mergeSchedules(bundled, cached || {});
+
+    if (!Object.keys(merged).length) {
+      throw new Error('Failed to load timetable');
+    }
+
+    this.data = merged;
     this.allGroups = Object.keys(this.data).sort();
+    this._syncState = {
+      source: cached ? 'cache' : 'bundled',
+      lastSync: cachedMeta?.lastSync || 0,
+      batchCount: this.allGroups.length
+    };
+    this.updateSyncBadge('idle');
     if (window.App && typeof window.App.syncRealStats === 'function') {
       window.App.syncRealStats();
     }
     if (window.App && typeof window.App.populateBatchDatalist === 'function') {
       window.App.populateBatchDatalist();
     }
+  },
+
+  async syncFromPrepX({ silent = true, force = false } = {}) {
+    if (this._syncInFlight) return { ok: false, reason: 'in-flight' };
+    const now = Date.now();
+    if (!force && now - this._lastAttemptAt < 15000) {
+      return { ok: false, reason: 'cooldown' };
+    }
+    this._lastAttemptAt = now;
+    this._syncInFlight = true;
+    this.updateSyncBadge('syncing');
+
+    try {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+      const url = `${this.PREPX_TIMETABLE_URL}?_t=${now}`;
+      const res = await fetch(url, {
+        cache: 'no-cache',
+        ...(ctrl ? { signal: ctrl.signal } : {})
+      });
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const parsed = await res.json();
+      if (!parsed || typeof parsed !== 'object' || Object.keys(parsed).length < 50) {
+        throw new Error('Invalid timetable payload');
+      }
+
+      const incoming = this._normalizeSchedule(parsed);
+      const prevSelectedSnapshot = this.selectedGroup && this.data ? JSON.stringify(this.data[this.selectedGroup] || null) : null;
+      const { merged, added, updated } = this._mergeSchedules(this.data || {}, incoming);
+
+      this.data = merged;
+      this.allGroups = Object.keys(this.data).sort();
+      const meta = {
+        source: 'prepx-live',
+        lastSync: Date.now(),
+        batchCount: this.allGroups.length
+      };
+      this._syncState = meta;
+      this._saveCachedSchedule(this.data, meta);
+      this.updateSyncBadge('idle');
+
+      if (window.App && typeof window.App.syncRealStats === 'function') {
+        window.App.syncRealStats();
+      }
+      if (window.App && typeof window.App.populateBatchDatalist === 'function') {
+        window.App.populateBatchDatalist();
+      }
+
+      const totalChanges = added + updated;
+      if (totalChanges > 0) {
+        const nextSelectedSnapshot = this.selectedGroup && this.data ? JSON.stringify(this.data[this.selectedGroup] || null) : null;
+        if (this.selectedGroup && prevSelectedSnapshot !== nextSelectedSnapshot) {
+          this.renderTable(this.selectedGroup);
+        }
+        if (window.AttendanceModule && typeof window.AttendanceModule.syncFromTimetableIfFresh === 'function' && this.selectedGroup) {
+          window.AttendanceModule.syncFromTimetableIfFresh(this.selectedGroup);
+        }
+        if (window.App && typeof window.App.showToast === 'function') {
+          window.App.showToast(`Timetable updated live from PrepX (${added ? `${added} new, ` : ''}${updated} updated) ⚡`, 'success');
+        }
+      } else if (!silent && window.App && typeof window.App.showToast === 'function') {
+        window.App.showToast('Timetable synced with PrepX — already up to date.', 'info');
+      }
+
+      return { ok: true, added, updated };
+    } catch (err) {
+      this.updateSyncBadge('idle');
+      if (!silent && window.App && typeof window.App.showToast === 'function') {
+        window.App.showToast('Could not reach PrepX live — keeping cached timetable.', 'info');
+      }
+      return { ok: false, reason: 'network' };
+    } finally {
+      this._syncInFlight = false;
+    }
+  },
+
+  startLiveSync() {
+    if (this._syncTimer) return;
+    // Kick off immediate live sync in background after bundled/cache paint
+    this.syncFromPrepX({ silent: true, force: true });
+
+    this._syncTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        this.syncFromPrepX({ silent: true });
+      }
+    }, this.SYNC_INTERVAL_MS);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        this.syncFromPrepX({ silent: true });
+      }
+    });
+    window.addEventListener('online', () => {
+      this.syncFromPrepX({ silent: true, force: true });
+    });
+    window.addEventListener('focus', () => {
+      this.syncFromPrepX({ silent: true });
+    });
   },
 
   render() {

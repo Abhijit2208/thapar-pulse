@@ -42,14 +42,411 @@ const AcademicModule = {
     'Sustainable Green Computing'
   ],
 
+  PREPX_HOME_URL: 'https://www.prepx.fun/',
+  LIVE_RESOURCES_KEY: 'thapar_live_prepx_resources_v1',
+  LIVE_META_KEY: 'thapar_live_prepx_meta_v1',
+  SYNC_INTERVAL_MS: 120000,
+  _syncTimer: null,
+  _syncInFlight: false,
+  _lastAttemptAt: 0,
+  _syncState: { source: 'bundled', lastSync: 0, addedTotal: 0 },
+
+  SUBJECT_ALIASES: {
+    'energy and environment': 'Energy & Environment',
+    'electrical & electronics engineering': 'Electrical & Electronic Engineering',
+    'electrical and electronics engineering': 'Electrical & Electronic Engineering',
+    'manufacturing processes': 'Manufacturing Process',
+    'differential equations and linear algebra': 'Differential Equations & Linear Algebra',
+    'object-oriented programming': 'Object-Oriented Programming',
+    'object oriented programming': 'Object-Oriented Programming',
+    'operating systems': 'Operating Systems',
+    'introduction to sustainable green computing': 'Sustainable Green Computing',
+    'design and analysis of algorithms': 'Design & Analysis of Algorithms',
+    'engineering design project - i': 'Engineering Design Project – I',
+    'engineering design project - ii': 'Engineering Design Project – II'
+  },
+
   init() {
-    this.vaultItems = [...window.THAPAR_DATA.academicVault];
+    this._baseCount = Array.isArray(window.THAPAR_DATA.academicVault) ? window.THAPAR_DATA.academicVault.length : 0;
+    const persisted = this._loadPersistedResources();
+    this.vaultItems = this._mergeAdditiveResources(window.THAPAR_DATA.academicVault || [], persisted).merged;
+    this._syncAcademicVaultRef();
+
+    const meta = this._loadSyncMeta();
+    this._syncState = {
+      source: meta?.source || (persisted.length ? 'cache' : 'bundled'),
+      lastSync: meta?.lastSync || 0,
+      addedTotal: Math.max(0, this.vaultItems.length - this._baseCount)
+    };
+
     this.populateSubjectSelect();
     this.updatePoolButtons();
+    this.updateSyncBadge('idle');
     this.renderFolderGrid();
     this.render();
     this.bindEvents();
     this.bindDropzone();
+    this.startLiveSync();
+  },
+
+  _loadPersistedResources() {
+    try {
+      const raw = localStorage.getItem(this.LIVE_RESOURCES_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  },
+
+  _savePersistedResources(items) {
+    try {
+      localStorage.setItem(this.LIVE_RESOURCES_KEY, JSON.stringify(items));
+    } catch {
+      // Storage full — keep merged resources in memory
+    }
+  },
+
+  _loadSyncMeta() {
+    try {
+      const raw = localStorage.getItem(this.LIVE_META_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  },
+
+  _saveSyncMeta(meta) {
+    try {
+      localStorage.setItem(this.LIVE_META_KEY, JSON.stringify(meta));
+    } catch { }
+  },
+
+  _extractDriveId(url) {
+    if (!url || typeof url !== 'string') return '';
+    const m = url.match(/\/(?:drive\/folders|file\/d|document\/d|presentation\/d|spreadsheets\/d)\/([a-zA-Z0-9_-]{10,})/)
+      || url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+    return m ? m[1] : '';
+  },
+
+  _dedupeKeyForItem(item) {
+    if (!item) return '';
+    if (item.url) {
+      const driveId = this._extractDriveId(item.url);
+      if (driveId) return `drive:${driveId}`;
+      return `url:${String(item.url).trim().toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '')}`;
+    }
+    const subj = this.getSubjectTitle(item).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const title = String(item.shortTitle || item.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const fmt = String(item.format || item.type || '').toLowerCase().trim();
+    return `meta:${subj}|${title}|${fmt}`;
+  },
+
+  _mergeAdditiveResources(existingList, incomingList) {
+    const merged = [...(existingList || [])];
+    const seen = new Set();
+    const seenIds = new Set();
+    merged.forEach((item) => {
+      if (!item) return;
+      if (item.id) seenIds.add(item.id);
+      const k = this._dedupeKeyForItem(item);
+      if (k) seen.add(k);
+    });
+
+    const added = [];
+    (incomingList || []).forEach((item) => {
+      if (!item) return;
+      const k = this._dedupeKeyForItem(item);
+      if (k && seen.has(k)) return;
+      if (item.id && seenIds.has(item.id)) return;
+      if (k) seen.add(k);
+      if (item.id) seenIds.add(item.id);
+      merged.push(item);
+      added.push(item);
+    });
+
+    return { merged, added };
+  },
+
+  _syncAcademicVaultRef() {
+    if (window.THAPAR_DATA) {
+      window.THAPAR_DATA.academicVault = [...this.vaultItems];
+    }
+    if (window.App && typeof window.App.syncRealStats === 'function') {
+      window.App.syncRealStats();
+    }
+  },
+
+  _normalizeSubjectName(rawTitle) {
+    const clean = String(rawTitle || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return 'General Study Material';
+    const alias = this.SUBJECT_ALIASES[clean.toLowerCase()];
+    return alias || clean;
+  },
+
+  _parsePoolAndSem(semLabel, yearLabel) {
+    const hay = `${semLabel || ''} ${yearLabel || ''}`.toLowerCase();
+    const semMatch = hay.match(/semester\s*(\d+)/i);
+    const sem = semMatch ? parseInt(semMatch[1], 10) : 0;
+    if (hay.includes('pool a') || sem === 1) return { pool: 'Pool A', semester: 1, branch: '1st Year Common (Pool A)' };
+    if (hay.includes('pool b') || sem === 2) return { pool: 'Pool B', semester: 2, branch: '1st Year Common (Pool B)' };
+    if (sem === 3 || sem === 4 || hay.includes('year 2') || hay.includes('sophomore')) {
+      return { pool: '2nd Year', semester: sem || 3, branch: '2nd Year (TIET)' };
+    }
+    if (sem >= 5 || hay.includes('year 3') || hay.includes('year 4')) {
+      return { pool: '2nd Year', semester: sem || 5, branch: `${sem ? `Semester ${sem}` : 'Senior Year'} (TIET)` };
+    }
+    return { pool: '2nd Year', semester: sem || 3, branch: 'TIET Common' };
+  },
+
+  _extractOpenLinkUrl(btnEl) {
+    if (!btnEl) return '';
+    const onclick = btnEl.getAttribute('onclick') || '';
+    const m = onclick.match(/openLink\(\s*['"]([^'"]+)['"]/i);
+    if (m) return m[1].trim();
+    const href = btnEl.getAttribute('href') || '';
+    if (/^https?:\/\//i.test(href)) return href.trim();
+    return '';
+  },
+
+  _parsePrepXResources(htmlText) {
+    const items = [];
+    if (!htmlText || typeof DOMParser === 'undefined') return items;
+    const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+    const nowTag = new Date().getFullYear() + '-' + String((new Date().getFullYear() + 1) % 100).padStart(2, '0');
+
+    const yearCards = doc.querySelectorAll('.year-card');
+    if (yearCards.length) {
+      yearCards.forEach((yearCard) => {
+        const yearLabel = yearCard.querySelector('.year-header span')?.textContent?.trim() || '';
+        const semBlocks = yearCard.querySelectorAll('.semester-block');
+        semBlocks.forEach((semBlock) => {
+          const semLabel = semBlock.querySelector('.sem-label')?.textContent?.trim() || '';
+          const meta = this._parsePoolAndSem(semLabel, yearLabel);
+          semBlock.querySelectorAll('.note-card').forEach((card) => {
+            const rawTitle = card.querySelector('.note-title')?.textContent?.trim() || '';
+            const courseCode = card.querySelector('.note-prof')?.textContent?.trim() || 'TIET';
+            if (!rawTitle) return;
+            const subject = this._normalizeSubjectName(rawTitle);
+
+            const viewBtn = card.querySelector('.view-btn');
+            const dlBtn = card.querySelector('.dl-btn');
+            const viewUrl = this._extractOpenLinkUrl(viewBtn);
+            const dlUrl = this._extractOpenLinkUrl(dlBtn);
+
+            if (viewUrl) {
+              const idKey = this._extractDriveId(viewUrl) || `${courseCode}-${rawTitle}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+              const isFolder = viewUrl.includes('/folders/');
+              items.push({
+                id: `prepx-live-view-${idKey}`,
+                courseCode,
+                title: `${subject} — Complete PrepX Drive Folder`,
+                shortTitle: isFolder ? 'Complete Drive Folder' : rawTitle,
+                subject,
+                pool: meta.pool,
+                category: isFolder ? 'Others' : this.normalizeItemFolder({ title: rawTitle }),
+                type: isFolder ? 'Drive Folder' : 'PDF',
+                format: isFolder ? 'FOLDER' : 'PDF',
+                branch: meta.branch,
+                branchCode: 'Common',
+                semester: meta.semester,
+                year: nowTag,
+                fileSize: isFolder ? 'Drive Folder' : 'PDF / Drive',
+                uploader: `PrepX Live • ${meta.pool}`,
+                rating: 4.9,
+                downloads: 1,
+                isLiveAdded: true,
+                tags: ['PrepX Live', meta.pool, subject, isFolder ? 'Drive Folder' : 'Resource'],
+                url: viewUrl
+              });
+            }
+
+            if (dlUrl && this._extractDriveId(dlUrl) !== this._extractDriveId(viewUrl)) {
+              const idKey = this._extractDriveId(dlUrl) || `${courseCode}-${rawTitle}-dl`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+              const isFolder = dlUrl.includes('/folders/');
+              items.push({
+                id: `prepx-live-dl-${idKey}`,
+                courseCode,
+                title: `${subject} — Complete Subject Archive (.zip)`,
+                shortTitle: isFolder ? 'Resource Folder' : 'All Resources (.zip)',
+                subject,
+                pool: meta.pool,
+                category: 'Others',
+                type: isFolder ? 'Drive Folder' : 'ZIP Bundle',
+                format: isFolder ? 'FOLDER' : 'ZIP',
+                branch: meta.branch,
+                branchCode: 'Common',
+                semester: meta.semester,
+                year: nowTag,
+                fileSize: isFolder ? 'Drive Folder' : 'Full ZIP Bundle',
+                uploader: `PrepX Live • ${meta.pool}`,
+                rating: 4.9,
+                downloads: 1,
+                isLiveAdded: true,
+                tags: ['PrepX Live', meta.pool, subject, isFolder ? 'Drive Folder' : 'ZIP Download'],
+                url: dlUrl
+              });
+            }
+          });
+        });
+      });
+    }
+
+    // Fallback scan for any new standalone Drive links PrepX might add outside .note-card
+    const seenFallback = new Set(items.map(i => this._extractDriveId(i.url) || i.url));
+    const rawLinks = htmlText.match(/https:\/\/drive\.google\.com\/(?:drive\/folders|file\/d)\/[a-zA-Z0-9_-]{12,}(?:\?[^'"<>\s)]*)?/g) || [];
+    rawLinks.forEach((rawUrl) => {
+      const id = this._extractDriveId(rawUrl);
+      if (!id || seenFallback.has(id)) return;
+      seenFallback.add(id);
+      const isFolder = rawUrl.includes('/folders/');
+      items.push({
+        id: `prepx-live-extra-${id}`,
+        courseCode: 'PREPX',
+        title: isFolder ? 'PrepX Live — Added Study Folder' : 'PrepX Live — Added Study Pack',
+        shortTitle: isFolder ? 'Added Drive Folder' : 'Added Study File',
+        subject: 'PrepX Live Updates',
+        pool: '2nd Year',
+        category: 'Others',
+        type: isFolder ? 'Drive Folder' : 'ZIP Bundle',
+        format: isFolder ? 'FOLDER' : 'PDF',
+        branch: 'All TIET Branches',
+        branchCode: 'Common',
+        semester: 1,
+        year: nowTag,
+        fileSize: isFolder ? 'Drive Folder' : 'PDF / Drive',
+        uploader: 'PrepX Live • Auto-Synced',
+        rating: 4.9,
+        downloads: 1,
+        isLiveAdded: true,
+        tags: ['PrepX Live', 'New Addition'],
+        url: rawUrl
+      });
+    });
+
+    return items;
+  },
+
+  _formatSyncTime(ts) {
+    if (!ts) return '';
+    try {
+      return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch {
+      return '';
+    }
+  },
+
+  updateSyncBadge(status = 'idle') {
+    const badge = document.getElementById('vault-live-sync-status');
+    const btn = document.getElementById('vault-live-sync-btn');
+    if (btn) {
+      btn.classList.toggle('is-syncing', status === 'syncing');
+      btn.disabled = status === 'syncing';
+    }
+    if (!badge) return;
+    badge.classList.remove('is-live', 'is-syncing', 'is-offline');
+    const total = this.vaultItems.length || 0;
+    const tStr = this._formatSyncTime(this._syncState.lastSync);
+    if (status === 'syncing') {
+      badge.classList.add('is-syncing');
+      badge.textContent = 'Syncing PrepX...';
+    } else if (this._syncState.source === 'prepx-live') {
+      badge.classList.add('is-live');
+      badge.textContent = `Live · PrepX · ${total} items${tStr ? ` · ${tStr}` : ''}`;
+    } else if (this._syncState.source === 'cache') {
+      badge.classList.add('is-offline');
+      badge.textContent = `Cached · ${total} items${tStr ? ` · ${tStr}` : ''}`;
+    } else {
+      badge.classList.add('is-offline');
+      badge.textContent = `Vault · ${total} items`;
+    }
+  },
+
+  async syncFromPrepX({ silent = true, force = false } = {}) {
+    if (this._syncInFlight) return { ok: false, reason: 'in-flight' };
+    const now = Date.now();
+    if (!force && now - this._lastAttemptAt < 15000) {
+      return { ok: false, reason: 'cooldown' };
+    }
+    this._lastAttemptAt = now;
+    this._syncInFlight = true;
+    this.updateSyncBadge('syncing');
+
+    try {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+      const res = await fetch(`${this.PREPX_HOME_URL}?_t=${now}`, {
+        cache: 'no-cache',
+        ...(ctrl ? { signal: ctrl.signal } : {})
+      });
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const htmlText = await res.text();
+      const parsedItems = this._parsePrepXResources(htmlText);
+      const { merged, added } = this._mergeAdditiveResources(this.vaultItems, parsedItems);
+
+      if (added.length > 0) {
+        this.vaultItems = merged;
+        const persisted = this._loadPersistedResources();
+        const updatedPersisted = this._mergeAdditiveResources(persisted, added).merged;
+        this._savePersistedResources(updatedPersisted);
+        this._syncAcademicVaultRef();
+        this.populateSubjectSelect();
+        this.updatePoolButtons();
+        this.renderFolderGrid();
+        this.render();
+      }
+
+      const meta = {
+        source: 'prepx-live',
+        lastSync: Date.now(),
+        addedTotal: Math.max(0, this.vaultItems.length - (this._baseCount || 0))
+      };
+      this._syncState = meta;
+      this._saveSyncMeta(meta);
+      this.updateSyncBadge('idle');
+
+      if (added.length > 0 && window.App && typeof window.App.showToast === 'function') {
+        window.App.showToast(`${added.length} new resource${added.length === 1 ? '' : 's'} synced live from PrepX! ⚡`, 'success');
+      } else if (!silent && window.App && typeof window.App.showToast === 'function') {
+        window.App.showToast('Resources synced with PrepX — all previous items kept.', 'info');
+      }
+
+      return { ok: true, added: added.length };
+    } catch {
+      this.updateSyncBadge('idle');
+      if (!silent && window.App && typeof window.App.showToast === 'function') {
+        window.App.showToast('Could not reach PrepX live — all saved resources stay available.', 'info');
+      }
+      return { ok: false, reason: 'network' };
+    } finally {
+      this._syncInFlight = false;
+    }
+  },
+
+  startLiveSync() {
+    if (this._syncTimer) return;
+    this.syncFromPrepX({ silent: true, force: true });
+
+    this._syncTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        this.syncFromPrepX({ silent: true });
+      }
+    }, this.SYNC_INTERVAL_MS);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        this.syncFromPrepX({ silent: true });
+      }
+    });
+    window.addEventListener('online', () => {
+      this.syncFromPrepX({ silent: true, force: true });
+    });
+    window.addEventListener('focus', () => {
+      this.syncFromPrepX({ silent: true });
+    });
   },
 
   normalizeItemFolder(item) {
@@ -859,14 +1256,20 @@ Downloaded from ThaparPulse Academic Portal.
   },
 
   addContribution(newItem) {
-    this.vaultItems.unshift({
+    const entry = {
       id: 'pyq-' + Date.now(),
       rating: 5.0,
       downloads: 1,
       ...newItem
-    });
+    };
+    this.vaultItems.unshift(entry);
+    const persisted = this._loadPersistedResources();
+    persisted.unshift(entry);
+    this._savePersistedResources(persisted);
+    this._syncAcademicVaultRef();
     this.populateSubjectSelect();
     this.updatePoolButtons();
+    this.updateSyncBadge('idle');
     this.renderFolderGrid();
     this.render();
     window.App.showToast('Thank you for contributing to TIET Academic Vault! 🎉', 'success');

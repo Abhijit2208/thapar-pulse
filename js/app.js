@@ -2356,6 +2356,9 @@ const App = {
       el.dataset.countTarget = String(resourcesCount);
       el.textContent = String(resourcesCount);
     });
+    document.querySelectorAll('[data-stat="resources-label"]').forEach((el) => {
+      el.textContent = `${resourcesCount} PYQs`;
+    });
     document.querySelectorAll('[data-stat="batches"]').forEach((el) => {
       el.dataset.countTarget = String(ttGroups);
       el.textContent = String(ttGroups);
@@ -3170,13 +3173,15 @@ const App = {
       this.renderSGPACourses();
       this.computeCourseSGPA();
     }
-    if (activeTabId === 'timetable' && window.TimetableModule && typeof window.TimetableModule.render === 'function') {
-      window.TimetableModule.render();
+    if (activeTabId === 'timetable' && window.TimetableModule) {
+      if (typeof window.TimetableModule.render === 'function') window.TimetableModule.render();
+      if (typeof window.TimetableModule.syncFromPrepX === 'function') window.TimetableModule.syncFromPrepX({ silent: true });
     }
-    if (activeTabId === 'vault' && window.AcademicModule && typeof window.AcademicModule.render === 'function') {
+    if (activeTabId === 'vault' && window.AcademicModule) {
       if (typeof window.AcademicModule.updatePoolButtons === 'function') window.AcademicModule.updatePoolButtons();
       if (typeof window.AcademicModule.renderFolderGrid === 'function') window.AcademicModule.renderFolderGrid();
-      window.AcademicModule.render();
+      if (typeof window.AcademicModule.render === 'function') window.AcademicModule.render();
+      if (typeof window.AcademicModule.syncFromPrepX === 'function') window.AcademicModule.syncFromPrepX({ silent: true });
     }
 
     window.scrollTo(0, 0);

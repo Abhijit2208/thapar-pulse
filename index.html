@@ -77,8 +77,8 @@
     rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/index.css?v=88">
-  <link rel="stylesheet" href="css/components.css?v=88">
+  <link rel="stylesheet" href="css/index.css?v=89">
+  <link rel="stylesheet" href="css/components.css?v=89">
   <script>try { var t = localStorage.getItem('thapar_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); } catch (e) { }</script>
 
   <!-- PWA Manifest & Mobile App Capabilities -->
@@ -2312,9 +2312,26 @@
             <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 0.85rem;">
               <p class="gdg-section-desc">Handwritten topper notes, past 5 years MST/EST question papers, PPT slides,
                 and Pool A / Pool B packs.</p>
-              <button class="header-action-btn primary" onclick="App.openModal('modal-contrib-pyq')" data-cursor="link">
-                <span>+</span> Apply to Contribute
-              </button>
+              <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+                <button class="header-action-btn primary" onclick="App.openModal('modal-contrib-pyq')" data-cursor="link">
+                  <span>+</span> Apply to Contribute
+                </button>
+                <div class="prepx-live-pill" id="vault-live-sync-pill">
+                  <span class="prepx-live-status" id="vault-live-sync-status">Vault · 216 items</span>
+                  <button type="button" class="prepx-sync-btn" id="vault-live-sync-btn"
+                    onclick="AcademicModule.syncFromPrepX({ silent: false, force: true })"
+                    title="Sync new resources from PrepX (keeps all existing items)"
+                    aria-label="Sync resources from PrepX">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                      <path d="M3 3v5h5"></path>
+                      <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                      <path d="M16 16h5v5"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -2423,9 +2440,26 @@
             <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 0.85rem;">
               <p class="gdg-section-desc">Instantly inspect lecture, lab &amp; tutorial slots for your TIET class group
                 — switch batches anytime.</p>
-              <button class="header-action-btn" onclick="App.openModal('modal-counselling-status')" data-cursor="link">
-                🏛️ View Official Allotment Card
-              </button>
+              <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+                <button class="header-action-btn" onclick="App.openModal('modal-counselling-status')" data-cursor="link">
+                  🏛️ View Official Allotment Card
+                </button>
+                <div class="prepx-live-pill" id="tt-live-sync-pill">
+                  <span class="prepx-live-status" id="tt-live-sync-status">Snapshot · 373 batches</span>
+                  <button type="button" class="prepx-sync-btn" id="tt-live-sync-btn"
+                    onclick="TimetableModule.syncFromPrepX({ silent: false, force: true })"
+                    title="Sync live timetable changes from PrepX"
+                    aria-label="Sync timetable from PrepX">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                      <path d="M3 3v5h5"></path>
+                      <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                      <path d="M16 16h5v5"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -3839,7 +3873,7 @@
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
         </span>
         <span class="mobile-sheet-label">Folder Vault</span>
-        <span class="mobile-sheet-sub">216 PYQs</span>
+        <span class="mobile-sheet-sub" data-stat="resources-label">216 PYQs</span>
       </button>
       <button type="button" class="mobile-sheet-item" data-tab-target="mess" data-accent="red" style="--i:9" onclick="App.selectMobileSheetTab('mess')">
         <span class="mobile-sheet-icon" aria-hidden="true">
@@ -3920,18 +3954,18 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts in dependency order -->
-  <script src="js/pool_resources.js?v=88"></script>
-  <script src="js/data.js?v=88"></script>
-  <script src="js/attendance.js?v=88"></script>
-  <script src="js/rideshare.js?v=88"></script>
-  <script src="js/mess.js?v=88"></script>
-  <script src="js/academic.js?v=88"></script>
-  <script src="js/marketplace.js?v=88"></script>
-  <script src="js/societies.js?v=88"></script>
-  <script src="js/feed.js?v=88"></script>
-  <script src="js/timetable.js?v=88"></script>
-  <script src="js/campus-map.js?v=88"></script>
-  <script src="js/app.js?v=88"></script>
+  <script src="js/pool_resources.js?v=89"></script>
+  <script src="js/data.js?v=89"></script>
+  <script src="js/attendance.js?v=89"></script>
+  <script src="js/rideshare.js?v=89"></script>
+  <script src="js/mess.js?v=89"></script>
+  <script src="js/academic.js?v=89"></script>
+  <script src="js/marketplace.js?v=89"></script>
+  <script src="js/societies.js?v=89"></script>
+  <script src="js/feed.js?v=89"></script>
+  <script src="js/timetable.js?v=89"></script>
+  <script src="js/campus-map.js?v=89"></script>
+  <script src="js/app.js?v=89"></script>
 
 </body>
 
