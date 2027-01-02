@@ -558,15 +558,163 @@ const App = {
     return window.THAPAR_GOOGLE_CLIENT_ID || this.googleClientId;
   },
 
-  setGoogleBtnBusy(isBusy) {
+  setGoogleBtnBusy(isBusy, label = 'Opening Google...') {
     const googleBtn = document.getElementById('btn-google-signin');
     if (!googleBtn) return;
     googleBtn.disabled = !!isBusy;
     googleBtn.style.opacity = isBusy ? '0.78' : '1';
     const labelSpan = googleBtn.querySelector('span');
     if (labelSpan) {
-      labelSpan.textContent = isBusy ? 'Opening Google...' : 'Sign in with Google';
+      labelSpan.textContent = isBusy ? label : 'Sign in with Google';
     }
+  },
+
+  getGoogleRedirectUri() {
+    // Verified authorized OAuth redirect URI on Google Cloud Console (no trailing slash)
+    if (window.location.origin === 'https://thapar-pulse.vercel.app') {
+      return 'https://thapar-pulse.vercel.app';
+    }
+    return null;
+  },
+
+  _generateOAuthState() {
+    try {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (e) { }
+    return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
+  },
+
+  _revokeGoogleAccessToken(accessToken) {
+    if (!accessToken) return;
+    try {
+      if (window.google?.accounts?.oauth2?.revoke) {
+        window.google.accounts.oauth2.revoke(accessToken, () => { });
+      }
+    } catch (e) { }
+    try {
+      fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(accessToken)}`, {
+        method: 'POST',
+        mode: 'no-cors'
+      }).catch(() => { });
+    } catch (e) { }
+  },
+
+  async _verifyGoogleAccessToken(accessToken) {
+    if (!accessToken) {
+      this.showLockAlert('Google sign-in did not return an access token. Please try again with your @thapar.edu account.');
+      this.showToast('❌ Google sign-in failed. Please try again.', 'error');
+      return false;
+    }
+
+    try {
+      const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      if (!res.ok) throw new Error('UserInfo fetch failed');
+      const profile = await res.json();
+      const email = (profile.email || '').trim().toLowerCase();
+      const emailVerified = profile.email_verified !== false && profile.verified_email !== false;
+
+      if (!email || !emailVerified || !window.THAPAR_DATA.isThaparEmail(email)) {
+        this._revokeGoogleAccessToken(accessToken);
+        const errMsg = !emailVerified
+          ? `Access Denied: '${email || 'selected account'}' is not verified by Google. Only verified @thapar.edu Google accounts are permitted.`
+          : `Access Denied: '${email || 'selected account'}' does not end with @thapar.edu. Only @thapar.edu Google accounts are permitted.`;
+        this.showLockAlert(errMsg);
+        this.showToast('❌ Only @thapar.edu Google accounts are permitted.', 'error');
+        return false;
+      }
+
+      const googleFullName = (profile.name || [profile.given_name, profile.family_name].filter(Boolean).join(' ') || '').trim();
+      return this.signInWithCampusEmail(email, googleFullName, true);
+    } catch (err) {
+      this.showLockAlert('Unable to verify your Google account. Please try again.');
+      this.showToast('❌ Unable to verify Google account', 'error');
+      return false;
+    }
+  },
+
+  startGoogleRedirectOAuth() {
+    const clientId = this.getGoogleClientId();
+    const redirectUri = this.getGoogleRedirectUri();
+    if (!clientId || !redirectUri) return false;
+
+    const state = this._generateOAuthState();
+    try {
+      sessionStorage.setItem('thapar_oauth_state', state);
+    } catch (e) {
+      return false;
+    }
+
+    const params = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      response_type: 'token',
+      scope: 'openid email profile',
+      include_granted_scopes: 'true',
+      prompt: 'select_account',
+      hd: 'thapar.edu',
+      state
+    });
+
+    this.setGoogleBtnBusy(true, 'Redirecting to Google...');
+    window.location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+    return true;
+  },
+
+  handleGoogleRedirectCallback() {
+    const rawHash = window.location.hash ? window.location.hash.slice(1) : '';
+    if (!rawHash || (!rawHash.includes('access_token=') && !rawHash.includes('error='))) {
+      return 'none';
+    }
+
+    const hashParams = new URLSearchParams(rawHash);
+    const accessToken = hashParams.get('access_token') || '';
+    const oauthError = hashParams.get('error') || '';
+    const returnedState = hashParams.get('state') || '';
+
+    let expectedState = '';
+    try {
+      expectedState = sessionStorage.getItem('thapar_oauth_state') || '';
+      sessionStorage.removeItem('thapar_oauth_state');
+    } catch (e) { }
+
+    // Always strip OAuth tokens/errors from URL bar immediately
+    try {
+      window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+    } catch (e) { }
+
+    if (!expectedState || returnedState !== expectedState) {
+      this.showLockAlert('Sign-in session expired or did not match. Please tap Sign in with Google again using your @thapar.edu email.');
+      this.showToast('⚠ Sign-in session expired. Please try again.', 'info');
+      return 'error';
+    }
+
+    if (oauthError) {
+      const msg = oauthError === 'access_denied'
+        ? 'Google sign-in was cancelled. Please select a @thapar.edu account.'
+        : 'Google sign-in failed. Only @thapar.edu Google accounts are permitted.';
+      this.showLockAlert(msg);
+      this.showToast(`❌ ${msg}`, 'error');
+      return 'error';
+    }
+
+    if (accessToken) {
+      this.clearLockAlert();
+      this.setGoogleBtnBusy(true, 'Verifying @thapar.edu...');
+      this._verifyGoogleAccessToken(accessToken).finally(() => {
+        if (localStorage.getItem('thapar_is_authenticated') !== 'true') {
+          this.setGoogleBtnBusy(false);
+        }
+      });
+      return 'pending';
+    }
+
+    return 'none';
   },
 
   decodeJwtPayload(token) {
@@ -623,15 +771,20 @@ const App = {
   triggerGooglePopup() {
     this.clearLockAlert();
 
-    // Ensure Google OAuth2 Token Client is initialized synchronously if the SDK already loaded
-    if (window.google && window.google.accounts && !this._googleTokenClient) {
+    // Primary on production: direct same-tab accounts.google.com OAuth2 chooser
+    // (works even when popup blockers or ad-blockers block accounts.google.com/gsi/client)
+    if (this.getGoogleRedirectUri() && this.startGoogleRedirectOAuth()) {
+      return;
+    }
+
+    // Secondary (localhost / preview origins): Google OAuth2 Token Client popup
+    if (window.google && window.google.accounts && window.google.accounts.oauth2 && !this._googleTokenClient) {
       this.initGoogleAuthIntegration(this.getGoogleClientId());
     }
 
-    // Always open the full accounts.google.com "Choose an account" OAuth2 flow (no FedCM sheet)
     if (this._googleTokenClient) {
       try {
-        this.setGoogleBtnBusy(true);
+        this.setGoogleBtnBusy(true, 'Opening Google...');
         if (this._googleBusySafetyTimer) clearTimeout(this._googleBusySafetyTimer);
         this._googleBusySafetyTimer = setTimeout(() => {
           const btn = document.getElementById('btn-google-signin');
@@ -640,16 +793,29 @@ const App = {
         this._googleTokenClient.requestAccessToken({ prompt: 'select_account' });
         return;
       } catch (e) {
+        if (this._googleBusySafetyTimer) clearTimeout(this._googleBusySafetyTimer);
         this.setGoogleBtnBusy(false);
+        this.showLockAlert(`Google Sign-In could not open (${e && e.message ? e.message : 'browser restriction'}). Please allow accounts.google.com popups and try again using your @thapar.edu email.`);
+        this.showToast('⚠ Google Sign-In could not open. Please try again.', 'info');
+        return;
       }
     }
 
-    // SDK still loading or blocked: never fall back to FedCM or bypass Google OAuth
-    this.showLockAlert('Google Sign-In is still loading or blocked. Please allow accounts.google.com popups and tap Sign in with Google again using your @thapar.edu email.');
-    this.showToast('⚠ Please allow accounts.google.com popups and try again.', 'info');
+    // Retry loading GIS script if it previously failed or hasn't finished yet
+    if (this._gsiLoadFailed) {
+      this._gsiLoadFailed = false;
+      this.initGoogleAuthIntegration(this.getGoogleClientId(), true);
+      this.showLockAlert('Google Sign-In script was blocked or failed to load. Please disable ad-blockers for accounts.google.com, allow popups, and tap Sign in with Google again using your @thapar.edu email.');
+      this.showToast('⚠ Retrying Google Sign-In SDK...', 'info');
+      return;
+    }
+
+    this.initGoogleAuthIntegration(this.getGoogleClientId());
+    this.showLockAlert('Google Sign-In is still loading or blocked. Please wait a second, allow accounts.google.com popups, and tap Sign in with Google again using your @thapar.edu email.');
+    this.showToast('⚠ Please wait a moment and tap Sign in with Google again.', 'info');
   },
 
-  initGoogleAuthIntegration(clientId) {
+  initGoogleAuthIntegration(clientId, forceReload = false) {
     if (!clientId) return;
     const scriptId = 'google-gsi-sdk';
 
@@ -657,66 +823,44 @@ const App = {
       if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) return false;
 
       if (!this._googleTokenClient) {
-        this._googleTokenClient = window.google.accounts.oauth2.initTokenClient({
-          client_id: clientId,
-          scope: 'openid email profile',
-          hd: 'thapar.edu',
-          callback: async (tokenResponse) => {
-            if (this._googleBusySafetyTimer) clearTimeout(this._googleBusySafetyTimer);
-            this.setGoogleBtnBusy(false);
-            if (!tokenResponse || tokenResponse.error) {
-              const msg = tokenResponse?.error === 'access_denied'
-                ? 'Google sign-in was cancelled. Please select a @thapar.edu account.'
-                : 'Google sign-in failed. Only @thapar.edu Google accounts are permitted.';
-              this.showLockAlert(msg);
-              this.showToast(`❌ ${msg}`, 'error');
-              return;
-            }
-
-            try {
-              const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
-              });
-              if (!res.ok) throw new Error('UserInfo fetch failed');
-              const profile = await res.json();
-              const email = (profile.email || '').trim().toLowerCase();
-              const emailVerified = profile.email_verified !== false && profile.verified_email !== false;
-
-              if (!email || !emailVerified || !window.THAPAR_DATA.isThaparEmail(email)) {
-                try {
-                  if (window.google?.accounts?.oauth2?.revoke) {
-                    window.google.accounts.oauth2.revoke(tokenResponse.access_token, () => { });
-                  }
-                } catch (e) { }
-                const errMsg = !emailVerified
-                  ? `Access Denied: '${email || 'selected account'}' is not verified by Google. Only verified @thapar.edu Google accounts are permitted.`
-                  : `Access Denied: '${email || 'selected account'}' does not end with @thapar.edu. Only @thapar.edu Google accounts are permitted.`;
-                this.showLockAlert(errMsg);
-                this.showToast('❌ Only @thapar.edu Google accounts are permitted.', 'error');
+        try {
+          this._googleTokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'openid email profile',
+            hd: 'thapar.edu',
+            callback: async (tokenResponse) => {
+              if (this._googleBusySafetyTimer) clearTimeout(this._googleBusySafetyTimer);
+              this.setGoogleBtnBusy(false);
+              if (!tokenResponse || tokenResponse.error) {
+                const msg = tokenResponse?.error === 'access_denied'
+                  ? 'Google sign-in was cancelled. Please select a @thapar.edu account.'
+                  : 'Google sign-in failed. Only @thapar.edu Google accounts are permitted.';
+                this.showLockAlert(msg);
+                this.showToast(`❌ ${msg}`, 'error');
                 return;
               }
-
-              const googleFullName = (profile.name || [profile.given_name, profile.family_name].filter(Boolean).join(' ') || '').trim();
-              this.signInWithCampusEmail(email, googleFullName, true);
-            } catch (err) {
-              this.showLockAlert('Unable to verify your Google account. Please try again.');
-              this.showToast('❌ Unable to verify Google account', 'error');
+              await this._verifyGoogleAccessToken(tokenResponse.access_token);
+            },
+            error_callback: (err) => {
+              if (this._googleBusySafetyTimer) clearTimeout(this._googleBusySafetyTimer);
+              this.setGoogleBtnBusy(false);
+              if (err && err.type === 'popup_closed') return;
+              if (err && err.type === 'popup_failed_to_open') {
+                if (this.getGoogleRedirectUri() && this.startGoogleRedirectOAuth()) return;
+                this.showLockAlert('Popup blocked by browser. Please allow popups for this site and click Sign in with Google again using your @thapar.edu ID.');
+                this.showToast('⚠ Browser blocked popup — allow popups for accounts.google.com', 'info');
+                return;
+              }
+              this.showLockAlert('Google Sign-In window could not open. Only verified @thapar.edu Google accounts are permitted.');
             }
-          },
-          error_callback: (err) => {
-            if (this._googleBusySafetyTimer) clearTimeout(this._googleBusySafetyTimer);
-            this.setGoogleBtnBusy(false);
-            if (err && err.type === 'popup_closed') return;
-            if (err && err.type === 'popup_failed_to_open') {
-              this.showLockAlert('Popup blocked by browser. Please allow popups for this site and click Sign in with Google again using your @thapar.edu ID.');
-              this.showToast('⚠ Browser blocked popup — allow popups for accounts.google.com', 'info');
-              return;
-            }
-            this.showLockAlert('Google Sign-In window could not open. Only verified @thapar.edu Google accounts are permitted.');
-          }
-        });
+          });
+        } catch (e) {
+          this._googleTokenClient = null;
+          return false;
+        }
       }
 
+      this._gsiLoadFailed = false;
       return !!this._googleTokenClient;
     };
 
@@ -729,7 +873,7 @@ const App = {
       let attempts = 0;
       this._gsiPollTimer = setInterval(() => {
         attempts++;
-        if (setupGsi() || attempts >= 30) {
+        if (setupGsi() || attempts >= 40) {
           clearInterval(this._gsiPollTimer);
           this._gsiPollTimer = null;
         }
@@ -737,18 +881,24 @@ const App = {
     };
 
     const existingScript = document.getElementById(scriptId);
-    if (existingScript) {
+    if (existingScript && !forceReload) {
       existingScript.addEventListener('load', setupGsi, { once: true });
+      existingScript.addEventListener('error', () => { this._gsiLoadFailed = true; }, { once: true });
       scheduleGsiPoll();
       return;
     }
 
     const existingGlobalGsi = document.querySelector('script[src*="accounts.google.com/gsi/client"]');
-    if (existingGlobalGsi) {
+    if (existingGlobalGsi && !forceReload) {
       existingGlobalGsi.addEventListener('load', setupGsi, { once: true });
+      existingGlobalGsi.addEventListener('error', () => { this._gsiLoadFailed = true; }, { once: true });
       window.addEventListener('load', setupGsi, { once: true });
       scheduleGsiPoll();
       return;
+    }
+
+    if (forceReload && existingScript) {
+      existingScript.remove();
     }
 
     const s = document.createElement('script');
@@ -756,6 +906,7 @@ const App = {
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
     s.onload = setupGsi;
+    s.onerror = () => { this._gsiLoadFailed = true; };
     document.head.appendChild(s);
     scheduleGsiPoll();
   },
@@ -764,6 +915,27 @@ const App = {
     let isAuth = localStorage.getItem('thapar_is_authenticated');
     const lockScreen = document.getElementById('lock-screen');
     const googleBtn = document.getElementById('btn-google-signin');
+
+    // Reset button state when navigating back via browser bfcache
+    if (!this._pageshowAuthBound) {
+      this._pageshowAuthBound = true;
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted) {
+          if (this._googleBusySafetyTimer) clearTimeout(this._googleBusySafetyTimer);
+          this.setGoogleBtnBusy(false);
+        }
+      });
+    }
+
+    // Ensure lock view is set before redirect callback so OAuth alerts are never cleared
+    this.setLockView('google');
+
+    // Handle direct accounts.google.com OAuth redirect return (#access_token=... or #error=...)
+    const redirectResult = this.handleGoogleRedirectCallback();
+    if (redirectResult === 'pending' || redirectResult === 'error') {
+      isAuth = 'false';
+      localStorage.setItem('thapar_is_authenticated', 'false');
+    }
 
     // Enforce strict @thapar.edu Google session & auto-heal any stale legacy profile mismatches
     const savedProfileRaw = localStorage.getItem('thapar_user_profile');
@@ -823,8 +995,6 @@ const App = {
     } else if (lockScreen) {
       lockScreen.classList.remove('unlocked');
     }
-
-    this.setLockView('google');
   },
 
   unlockPortal(name, roll, branch, hostel, semester = 1, group = '', email = '', needsOnboarding = false, targetAttendance = 75) {
