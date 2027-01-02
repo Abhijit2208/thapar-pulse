@@ -4103,14 +4103,14 @@ body[data-view="workspace"] .home-only-band {
 
 body[data-view="workspace"] .content-body {
   display: block !important;
-  padding-top: calc(var(--top-bar-height, 64px) + 1.5rem);
+  padding-top: calc(0.75rem + var(--top-bar-height, 56px) + 2rem);
   padding-bottom: 5rem;
   min-height: 75vh;
 }
 
 @media (max-width: 900px) {
   body[data-view="workspace"] .content-body {
-    padding-top: calc(var(--top-bar-height, 58px) + 0.9rem);
+    padding-top: calc(max(0.5rem, env(safe-area-inset-top)) + 54px + 1.5rem);
     padding-bottom: calc(6.4rem + env(safe-area-inset-bottom, 0px));
   }
 }
