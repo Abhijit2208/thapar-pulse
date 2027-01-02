@@ -3054,59 +3054,105 @@ const App = {
     sections.forEach(sec => observer.observe(sec));
   },
 
+  triggerPanelUp(el) {
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (el._panelUpTimer) {
+      clearTimeout(el._panelUpTimer);
+      el._panelUpTimer = null;
+    }
+    el.classList.remove('panel-up-entering');
+    void el.offsetWidth;
+    el.classList.add('panel-up-entering');
+    if (!el.dataset.panelUpBound) {
+      el.dataset.panelUpBound = '1';
+      el.addEventListener('animationend', (e) => {
+        if (e.animationName === 'tpPanelSlideUp') {
+          el.classList.remove('panel-up-entering');
+          if (el._panelUpTimer) {
+            clearTimeout(el._panelUpTimer);
+            el._panelUpTimer = null;
+          }
+        }
+      });
+    }
+    el._panelUpTimer = setTimeout(() => {
+      el.classList.remove('panel-up-entering');
+      el._panelUpTimer = null;
+    }, 560);
+  },
+
   initScrollReveal() {
     if (typeof IntersectionObserver === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const POP_SELECTORS = [
-      // Home sections & cards
+      // Home sections & panels
+      '.home-only-band .gdg-section-head',
       '.gdg-wing-card',
       '.gdg-stat-cell',
+      '.tp-stack-left',
+      '.tp-team-card',
       '.tp-lead-feature-panel',
+      '.tp-contrib-marquee-wrap',
       '.tp-roadmap-card',
-      '#join-campus-cta .container-x > *',
-      // About page sections & items
+      '#join-campus-cta .gdg-wave-inner > *',
+      // About page panels
       '.tp-about-hero',
       '.tp-about-intro-grid',
       '.tp-about-stats-band',
       '.tp-verb-card',
       '.tp-story-item',
       '.tp-ledger-row',
+      '.tp-org-head',
       '.tp-org-node',
       '.tp-org-leaf',
-      // Resources Hub studio cards
+      '.tp-mentor-card',
+      // Resources Hub studio panels
       '.tp-wing-studio-card',
       // Shared workspace headers, filters & cards
       '.content-body .workspace-tab-view .gdg-section-head',
       '.content-body .workspace-tab-view .filter-pills',
+      '.content-body .workspace-tab-view .hostel-tabs',
       '.content-body .tab-view > .card',
       '.content-body .tab-view > .dashboard-hero > .card',
       '.content-body .workspace-tab-view > .card',
       // Attendance panel items
       '.stat-overview-card',
+      '.metric-box',
       '.bunk-visualizer-card',
       '.subject-card',
       // Rideshare, Mess, Academic Vault & Timetable panels
       '.ride-card',
-      '.hostel-tabs',
       '.meal-card',
+      '#tab-mess .card-header',
       '.spot-card',
       '.vault-search-box',
       '.vault-subject-head',
       '.vault-win-folder-btn',
       '.paper-card',
+      '.vault-pagination-bar',
       '#tt-grid-container',
+      '#tt-native-table tr',
       // Bazaar, Societies, Feed & Polls panels
       '.item-card',
       '#lostfound-items-grid > .card',
       '.society-card',
+      '.tp-polls-head',
       '#campus-polls-grid > .card',
+      '#create-poll-form',
       '.create-post-card',
       '.feed-post-card',
-      // Team, Profile, Map & CGPA panels
-      '.tp-team-card',
+      // Profile, Map & CGPA panels
       '#tab-profile .tp-profile-grid > .card',
+      '#tab-profile .tp-pf-box',
+      '.tp-map-toolbar',
+      '.tp-map-cat-row',
+      '.tp-map-stage',
       '#tab-map .card',
+      '#map-inspector-card .tp-map-metric',
+      '.tp-map-quick-chip',
+      '#cgpa-target-panel .form-row',
+      '#cgpa-target-panel button[type="submit"]',
       '.sgpa-course-row'
     ].join(', ');
     this._revealPopSelectors = POP_SELECTORS;
@@ -3137,7 +3183,7 @@ const App = {
         if (el.classList.contains('pop-animating')) {
           settleElement(el);
         }
-      }, 650 + delayMs);
+      }, 720 + delayMs);
     };
 
     const isElementInActiveView = (el) => {
@@ -3159,7 +3205,7 @@ const App = {
         const el = entry.target;
         if (!isElementInActiveView(el)) return;
         if (entry.isIntersecting) {
-          const delayMs = Math.min(batchIndex, 8) * 45;
+          const delayMs = Math.min(batchIndex, 10) * 55;
           batchIndex++;
           revealElement(el, delayMs);
         } else if (entry.boundingClientRect.bottom < 0 && !el.classList.contains('in-view') && !el.classList.contains('pop-animating')) {
@@ -3167,8 +3213,8 @@ const App = {
         }
       });
     }, {
-      rootMargin: '40px 0px 80px 0px',
-      threshold: 0.01
+      rootMargin: '40px 0px -18px 0px',
+      threshold: 0.02
     });
     this._revealObserver = observer;
 
@@ -3181,8 +3227,8 @@ const App = {
         if (rect.height <= 0) return;
         if (rect.bottom < -40) {
           settleElement(el);
-        } else if (rect.top <= vh + 40) {
-          const delayMs = Math.min(sweepIdx, 8) * 45;
+        } else if (rect.top <= vh - 10) {
+          const delayMs = Math.min(sweepIdx, 10) * 55;
           sweepIdx++;
           revealElement(el, delayMs);
         }
@@ -3205,8 +3251,8 @@ const App = {
 
         if (isDynamicUpdate && isElementInActiveView(el)) {
           const rect = el.getBoundingClientRect();
-          if (rect.height > 0 && rect.top <= vh + 30 && rect.bottom >= 0) {
-            const delayMs = Math.min(dynamicIdx, 8) * 42;
+          if (rect.height > 0 && rect.top <= vh - 10 && rect.bottom >= 0) {
+            const delayMs = Math.min(dynamicIdx, 10) * 55;
             dynamicIdx++;
             revealElement(el, delayMs);
           } else if (rect.height > 0 && rect.bottom < 0) {
@@ -3218,7 +3264,7 @@ const App = {
         const siblingIndex = el.parentElement
           ? Array.from(el.parentElement.children).indexOf(el)
           : idx;
-        el.style.setProperty('--pop-delay', `${Math.min(Math.max(siblingIndex, 0), 8) * 50}ms`);
+        el.style.setProperty('--pop-delay', `${Math.min(Math.max(siblingIndex, 0), 8) * 55}ms`);
       });
     };
     this._registerRevealTargets = registerTargets;
@@ -3239,7 +3285,11 @@ const App = {
     if (typeof this._registerRevealTargets === 'function') {
       this._registerRevealTargets(false, root);
     }
-    const items = Array.from(root.querySelectorAll('.scroll-pop')).filter((el) => (
+    const candidates = [
+      ...(root.matches && root.matches('.scroll-pop') ? [root] : []),
+      ...root.querySelectorAll('.scroll-pop')
+    ];
+    const items = candidates.filter((el) => (
       typeof this._isElementInActiveView === 'function' ? this._isElementInActiveView(el) : true
     ));
     if (!items.length) return;
@@ -3261,7 +3311,7 @@ const App = {
       if (rect.bottom < -40) {
         if (typeof this._settleRevealElement === 'function') this._settleRevealElement(el);
       } else if (rect.top <= vh + 50) {
-        const delayMs = Math.min(visIdx, 10) * 45;
+        const delayMs = Math.min(visIdx, 12) * 55;
         visIdx++;
         if (typeof this._revealElement === 'function') this._revealElement(el, delayMs);
       } else if (this._revealObserver) {
@@ -4570,6 +4620,10 @@ const App = {
     const sgpaBox = document.getElementById('cgpa-course-panel');
     if (targetBox) targetBox.style.display = mode === 'target' ? '' : 'none';
     if (sgpaBox) sgpaBox.style.display = mode === 'sgpa' ? '' : 'none';
+    const activePanel = mode === 'target' ? targetBox : sgpaBox;
+    if (activePanel) {
+      requestAnimationFrame(() => this.replayPanelItemsDownToUp(activePanel));
+    }
   },
 
   initCourseSGPACalculator() {
@@ -4682,6 +4736,7 @@ const App = {
         </div>
       `;
     }
+    this.triggerPanelUp(resultBox);
   }
 };
 

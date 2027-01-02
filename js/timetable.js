@@ -387,8 +387,8 @@ const TimetableModule = {
     });
 
     containerEl.style.display = 'block';
-    if (window.App && typeof window.App.triggerPageEnter === 'function') {
-      window.App.triggerPageEnter(containerEl);
+    if (window.App && typeof window.App.replayPanelItemsDownToUp === 'function') {
+      requestAnimationFrame(() => window.App.replayPanelItemsDownToUp(containerEl));
     }
   },
 

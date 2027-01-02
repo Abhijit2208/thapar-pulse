@@ -702,16 +702,16 @@ textarea {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateY(-8px) scale(0.96);
-  transform-origin: top right;
-  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
+  transform: translate3d(0, 14px, 0) scale(0.96);
+  transform-origin: bottom right;
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
 }
 
 .user-menu-wrap.is-open .user-profile-dropdown {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: translateY(0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .user-dropdown-header {
@@ -1065,12 +1065,12 @@ body[data-view="workspace"] .tab-view.active-tab {
 /* Scroll-Triggered & Panel Down-to-Up Entrance Animation */
 .scroll-pop:not(.in-view) {
   opacity: 0;
-  transform: translate3d(0, 34px, 0) scale(0.985);
+  transform: translate3d(0, 46px, 0) scale(0.975);
   will-change: opacity, transform;
 }
 
 .scroll-pop.pop-animating {
-  animation: scrollPopUp 0.54s cubic-bezier(0.22, 1, 0.36, 1) var(--pop-delay, 0ms) both;
+  animation: scrollPopUp 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--pop-delay, 0ms) both;
 }
 
 .scroll-pop.in-view {
@@ -1080,7 +1080,7 @@ body[data-view="workspace"] .tab-view.active-tab {
 @keyframes scrollPopUp {
   0% {
     opacity: 0;
-    transform: translate3d(0, 34px, 0) scale(0.985);
+    transform: translate3d(0, 46px, 0) scale(0.975);
   }
 
   100% {
@@ -1090,19 +1090,33 @@ body[data-view="workspace"] .tab-view.active-tab {
 }
 
 .page-entering {
-  animation: tpPageSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: opacity, transform;
+  animation: tpPageSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes tpPageSlideUp {
   0% {
-    opacity: 0;
-    transform: translate3d(0, 30px, 0);
+    opacity: 0.35;
   }
 
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+  }
+}
+
+.panel-up-entering {
+  animation: tpPanelSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+@keyframes tpPanelSlideUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0) scale(0.98);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -1111,7 +1125,8 @@ body[data-view="workspace"] .tab-view.active-tab {
   .scroll-pop,
   .scroll-pop:not(.in-view),
   .scroll-pop.pop-animating,
-  .page-entering {
+  .page-entering,
+  .panel-up-entering {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
@@ -1229,13 +1244,15 @@ body[data-view="workspace"] .tab-view.active-tab {
   overflow-y: auto;
   padding: 2rem;
   box-shadow: var(--shadow-lg);
-  transform: scale(0.96);
-  transition: transform var(--transition-fast);
+  opacity: 0;
+  transform: translate3d(0, 44px, 0) scale(0.97);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
   position: relative;
 }
 
 .modal-backdrop.active .modal-card {
-  transform: scale(1);
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .modal-close-btn {
