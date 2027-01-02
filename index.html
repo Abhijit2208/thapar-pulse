@@ -77,8 +77,8 @@
     rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/index.css?v=85">
-  <link rel="stylesheet" href="css/components.css?v=85">
+  <link rel="stylesheet" href="css/index.css?v=86">
+  <link rel="stylesheet" href="css/components.css?v=86">
   <script>try { var t = localStorage.getItem('thapar_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); } catch (e) { }</script>
 
   <!-- PWA Manifest & Mobile App Capabilities -->
@@ -3748,75 +3748,123 @@
     aria-hidden="true"></div>
   <section id="mobile-more-sheet" class="mobile-more-sheet" role="dialog" aria-modal="true"
     aria-label="More Campus Sections" aria-hidden="true">
+    <div class="mobile-sheet-rainbow" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
     <div class="mobile-sheet-handle" aria-hidden="true"></div>
     <div class="mobile-sheet-header">
       <div class="mobile-sheet-title-group">
-        <span class="mobile-sheet-badge" id="mobile-sheet-badge">TIET · CAMPUS</span>
-        <h3>Explore Campus</h3>
+        <span class="mobile-sheet-badge-row">
+          <span class="mobile-sheet-pulse-dot" aria-hidden="true"></span>
+          <span class="mobile-sheet-badge" id="mobile-sheet-badge">TIET · CAMPUS</span>
+        </span>
+        <h3>Explore <span class="font-serif-italic">Campus.</span></h3>
       </div>
       <button type="button" class="mobile-sheet-close" onclick="App.toggleMobileMoreSheet(true)"
-        aria-label="Close menu">✕</button>
+        aria-label="Close menu">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
     </div>
     <div class="mobile-sheet-grid">
-      <button type="button" class="mobile-sheet-item" data-tab-target="home" onclick="App.selectMobileSheetTab('home')">
-        <span class="mobile-sheet-icon">🏠</span>
+      <button type="button" class="mobile-sheet-item" data-tab-target="home" data-accent="blue" style="--i:0" onclick="App.selectMobileSheetTab('home')">
+        <span class="mobile-sheet-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+        </span>
         <span class="mobile-sheet-label">Home</span>
+        <span class="mobile-sheet-sub">Overview</span>
       </button>
-      <button type="button" class="mobile-sheet-item" data-tab-target="about" onclick="App.selectMobileSheetTab('about')">
-        <span class="mobile-sheet-icon">ℹ️</span>
+      <button type="button" class="mobile-sheet-item" data-tab-target="about" data-accent="red" style="--i:1" onclick="App.selectMobileSheetTab('about')">
+        <span class="mobile-sheet-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+        </span>
         <span class="mobile-sheet-label">About</span>
+        <span class="mobile-sheet-sub">Our Story</span>
       </button>
-      <button type="button" class="mobile-sheet-item" data-tab-target="resources" onclick="App.selectMobileSheetTab('resources')">
-        <span class="mobile-sheet-icon">🧰</span>
+      <button type="button" class="mobile-sheet-item" data-tab-target="resources" data-accent="yellow" style="--i:2" onclick="App.selectMobileSheetTab('resources')">
+        <span class="mobile-sheet-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg>
+        </span>
         <span class="mobile-sheet-label">Resources</span>
+        <span class="mobile-sheet-sub">7 Modules</span>
       </button>
-      <button type="button" class="mobile-sheet-item" data-tab-target="timetable"
-        onclick="App.selectMobileSheetTab('timetable')">
-        <span class="mobile-sheet-icon">📅</span>
+      <button type="button" class="mobile-sheet-item" data-tab-target="timetable" data-accent="green" style="--i:3" onclick="App.selectMobileSheetTab('timetable')">
+        <span class="mobile-sheet-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9h18M8 14h2M14 14h2M8 18h2"/></svg>
+        </span>
         <span class="mobile-sheet-label">Timetable</span>
+        <span class="mobile-sheet-sub">Live Batch</span>
       </button>
-      <button type="button" class="mobile-sheet-item" data-tab-target="team" onclick="App.selectMobileSheetTab('team')">
-        <span class="mobile-sheet-icon">👥</span>
+      <button type="button" class="mobile-sheet-item" data-tab-target="team" data-accent="blue" style="--i:4" onclick="App.selectMobileSheetTab('team')">
+        <span class="mobile-sheet-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a3.5 3.5 0 0 1 0 6.74"/></svg>
+        </span>
         <span class="mobile-sheet-label">Team</span>
+        <span class="mobile-sheet-sub">Creators</span>
       </button>
-      <button type="button" class="mobile-sheet-item" data-tab-target="profile" onclick="App.selectMobileSheetTab('profile')">
-        <span class="mobile-sheet-icon">🪪</span>
+      <button type="button" class="mobile-sheet-item" data-tab-target="profile" data-accent="green" style="--i:5" onclick="App.selectMobileSheetTab('profile')">
+        <span class="mobile-sheet-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16a3 3 0 0 1 6 0M14 10h4M14 14h3"/></svg>
+        </span>
         <span class="mobile-sheet-label">Profile</span>
+        <span class="mobile-sheet-sub">ID &amp; Batch</span>
       </button>
-      <button type="button" class="mobile-sheet-item" data-tab-target="map" onclick="App.selectMobileSheetTab('map')">
-        <span class="mobile-sheet-icon">🗺️</span>
+      <button type="button" class="mobile-sheet-item" data-tab-target="map" data-accent="red" style="--i:6" onclick="App.selectMobileSheetTab('map')">
+        <span class="mobile-sheet-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
+        </span>
         <span class="mobile-sheet-label">TIET Map</span>
+        <span class="mobile-sheet-sub">3D Campus</span>
       </button>
-      <button type="button" class="mobile-sheet-item" data-tab-target="cgpa" onclick="App.selectMobileSheetTab('cgpa')">
-        <span class="mobile-sheet-icon">🎓</span>
+      <button type="button" class="mobile-sheet-item" data-tab-target="cgpa" data-accent="yellow" style="--i:7" onclick="App.selectMobileSheetTab('cgpa')">
+        <span class="mobile-sheet-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 10v6"/></svg>
+        </span>
         <span class="mobile-sheet-label">CGPA Calc</span>
+        <span class="mobile-sheet-sub">Simulator</span>
       </button>
-      <button type="button" class="mobile-sheet-item" data-tab-target="vault" onclick="App.selectMobileSheetTab('vault')">
-        <span class="mobile-sheet-icon">📁</span>
+      <button type="button" class="mobile-sheet-item" data-tab-target="vault" data-accent="yellow" style="--i:8" onclick="App.selectMobileSheetTab('vault')">
+        <span class="mobile-sheet-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+        </span>
         <span class="mobile-sheet-label">Folder Vault</span>
+        <span class="mobile-sheet-sub">216 PYQs</span>
       </button>
-      <button type="button" class="mobile-sheet-item" data-tab-target="mess" onclick="App.selectMobileSheetTab('mess')">
-        <span class="mobile-sheet-icon">🍛</span>
+      <button type="button" class="mobile-sheet-item" data-tab-target="mess" data-accent="red" style="--i:9" onclick="App.selectMobileSheetTab('mess')">
+        <span class="mobile-sheet-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-8 8 8 8 0 0 1-8-8Z"/><path d="M8 7c0-1 1-1.5 1-2.5M12 7c0-1 1-1.5 1-2.5M16 7c0-1 1-1.5 1-2.5"/></svg>
+        </span>
         <span class="mobile-sheet-label">Mess Menus</span>
+        <span class="mobile-sheet-sub">Hostel Food</span>
       </button>
-      <button type="button" class="mobile-sheet-item" data-tab-target="feed" onclick="App.selectMobileSheetTab('feed')">
-        <span class="mobile-sheet-icon">🗳️</span>
+      <button type="button" class="mobile-sheet-item" data-tab-target="feed" data-accent="blue" style="--i:10" onclick="App.selectMobileSheetTab('feed')">
+        <span class="mobile-sheet-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-4M12 16V8M17 16v-7"/></svg>
+        </span>
         <span class="mobile-sheet-label">Feed &amp; Polls</span>
+        <span class="mobile-sheet-sub">Live Vote</span>
       </button>
-      <button type="button" class="mobile-sheet-item"
-        onclick="App.toggleMobileMoreSheet(true); App.openCommandPalette()">
-        <span class="mobile-sheet-icon">🔍</span>
+      <button type="button" class="mobile-sheet-item" data-accent="green" style="--i:11" onclick="App.toggleMobileMoreSheet(true); App.openCommandPalette()">
+        <span class="mobile-sheet-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </span>
         <span class="mobile-sheet-label">Quick Search</span>
+        <span class="mobile-sheet-sub">Jump Fast</span>
       </button>
     </div>
     <div class="mobile-sheet-utils">
-      <button type="button" class="mobile-sheet-util-btn" onclick="App.toggleTheme(); App.toggleMobileMoreSheet(true)">
-        <span id="mobile-theme-icon">☀️</span>
-        <span id="mobile-theme-label">Light</span>
+      <button type="button" class="mobile-sheet-util-btn mobile-sheet-util-theme" onclick="App.toggleTheme(); App.toggleMobileMoreSheet(true)">
+        <span class="mobile-util-svg" id="mobile-theme-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </span>
+        <span id="mobile-theme-label">Light Mode</span>
       </button>
       <button type="button" class="mobile-sheet-util-btn mobile-sheet-util-danger"
         onclick="App.toggleMobileMoreSheet(true); App.lockPortal()">
-        <span>🚪</span>
+        <span class="mobile-util-svg" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </span>
         <span>Sign Out</span>
       </button>
     </div>
@@ -3826,24 +3874,34 @@
   <nav id="mobile-bottom-bar" class="mobile-bottom-bar" aria-label="Mobile Navigation">
     <div id="mobile-nav-active-pill" class="mobile-nav-active-pill" aria-hidden="true"></div>
     <button type="button" class="mobile-nav-btn active" data-tab-target="home" aria-label="Home">
-      <span class="mobile-nav-icon">🏠</span>
+      <span class="mobile-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+      </span>
       <span class="mobile-nav-label">Home</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-tab-target="resources" aria-label="Resources">
-      <span class="mobile-nav-icon">🧰</span>
+      <span class="mobile-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg>
+      </span>
       <span class="mobile-nav-label">Resources</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-tab-target="timetable" aria-label="Timetable">
-      <span class="mobile-nav-icon">📅</span>
+      <span class="mobile-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9h18M8 14h2M14 14h2"/></svg>
+      </span>
       <span class="mobile-nav-label">Timetable</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-tab-target="map" aria-label="Map">
-      <span class="mobile-nav-icon">🗺️</span>
+      <span class="mobile-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
+      </span>
       <span class="mobile-nav-label">Map</span>
     </button>
     <button type="button" id="mobile-more-btn" class="mobile-nav-btn" onclick="App.toggleMobileMoreSheet()"
       aria-label="More sections" aria-expanded="false" aria-controls="mobile-more-sheet">
-      <span class="mobile-nav-icon">✨</span>
+      <span class="mobile-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>
+      </span>
       <span class="mobile-nav-label">More</span>
     </button>
   </nav>
@@ -3852,18 +3910,18 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts in dependency order -->
-  <script src="js/pool_resources.js?v=85"></script>
-  <script src="js/data.js?v=85"></script>
-  <script src="js/attendance.js?v=85"></script>
-  <script src="js/rideshare.js?v=85"></script>
-  <script src="js/mess.js?v=85"></script>
-  <script src="js/academic.js?v=85"></script>
-  <script src="js/marketplace.js?v=85"></script>
-  <script src="js/societies.js?v=85"></script>
-  <script src="js/feed.js?v=85"></script>
-  <script src="js/timetable.js?v=85"></script>
-  <script src="js/campus-map.js?v=85"></script>
-  <script src="js/app.js?v=85"></script>
+  <script src="js/pool_resources.js?v=86"></script>
+  <script src="js/data.js?v=86"></script>
+  <script src="js/attendance.js?v=86"></script>
+  <script src="js/rideshare.js?v=86"></script>
+  <script src="js/mess.js?v=86"></script>
+  <script src="js/academic.js?v=86"></script>
+  <script src="js/marketplace.js?v=86"></script>
+  <script src="js/societies.js?v=86"></script>
+  <script src="js/feed.js?v=86"></script>
+  <script src="js/timetable.js?v=86"></script>
+  <script src="js/campus-map.js?v=86"></script>
+  <script src="js/app.js?v=86"></script>
 
 </body>
 
