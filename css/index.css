@@ -1094,39 +1094,56 @@ body[data-view="workspace"] .tab-view.active-tab {
   display: block !important;
 }
 
-/* Scroll-Triggered Pop-Up Animation */
-.scroll-pop {
+/* Scroll-Triggered & Panel Down-to-Up Entrance Animation */
+.scroll-pop:not(.in-view) {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translate3d(0, 34px, 0) scale(0.985);
   will-change: opacity, transform;
 }
 
 .scroll-pop.pop-animating {
-  animation: scrollPopUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) var(--pop-delay, 0ms) both;
+  animation: scrollPopUp 0.54s cubic-bezier(0.22, 1, 0.36, 1) var(--pop-delay, 0ms) both;
 }
 
 .scroll-pop.in-view {
-  opacity: 1;
-  transform: none;
   will-change: auto;
 }
 
 @keyframes scrollPopUp {
   0% {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0, 34px, 0) scale(0.985);
   }
 
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.page-entering {
+  animation: tpPageSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+@keyframes tpPageSlideUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 30px, 0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
 
   .scroll-pop,
-  .scroll-pop.pop-animating {
+  .scroll-pop:not(.in-view),
+  .scroll-pop.pop-animating,
+  .page-entering {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;

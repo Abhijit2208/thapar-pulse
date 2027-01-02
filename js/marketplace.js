@@ -46,6 +46,9 @@ const MarketplaceModule = {
     document.getElementById('bazaar-lostfound-view').style.display = tab === 'lostfound' ? 'block' : 'none';
     
     this.render();
+    if (window.App && typeof window.App.replayPanelItemsDownToUp === 'function') {
+      requestAnimationFrame(() => window.App.replayPanelItemsDownToUp(document.getElementById('tab-bazaar')));
+    }
   },
 
   setCategory(category) {

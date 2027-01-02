@@ -5370,11 +5370,11 @@ body[data-view="workspace"][data-workspace-group="resource-sub"] .workspace-reso
 @keyframes vaultDrawerReveal {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translate3d(0, 22px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 

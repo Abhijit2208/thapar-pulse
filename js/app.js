@@ -2871,17 +2871,51 @@ const App = {
   },
 
   goHome(scrollToTop = true) {
+    const wasWorkspace = document.body.dataset.view === 'workspace';
     delete document.body.dataset.view;
     delete document.body.dataset.workspaceGroup;
-    document.querySelectorAll('.workspace-tab-view').forEach(v => v.classList.remove('is-active-view'));
+    document.querySelectorAll('.workspace-tab-view').forEach(v => v.classList.remove('is-active-view', 'page-entering'));
     this.setActiveNavTab('home');
     if (scrollToTop) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (wasWorkspace) {
+        window.scrollTo(0, 0);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
+    this.triggerPageEnter(document.querySelector('.hero-split-grid'));
+    requestAnimationFrame(() => this.replayPanelItemsDownToUp(document.getElementById('main')));
     if (this._kickParticleLoop) {
       setTimeout(() => this._kickParticleLoop(), 60);
     }
     setTimeout(() => window.dispatchEvent(new Event('scroll')), 100);
+  },
+
+  triggerPageEnter(el) {
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (el._pageEnterTimer) {
+      clearTimeout(el._pageEnterTimer);
+      el._pageEnterTimer = null;
+    }
+    el.classList.remove('page-entering');
+    void el.offsetWidth;
+    el.classList.add('page-entering');
+    if (!el.dataset.pageEnterBound) {
+      el.dataset.pageEnterBound = '1';
+      el.addEventListener('animationend', (e) => {
+        if (e.animationName === 'tpPageSlideUp') {
+          el.classList.remove('page-entering');
+          if (el._pageEnterTimer) {
+            clearTimeout(el._pageEnterTimer);
+            el._pageEnterTimer = null;
+          }
+        }
+      });
+    }
+    el._pageEnterTimer = setTimeout(() => {
+      el.classList.remove('page-entering');
+      el._pageEnterTimer = null;
+    }, 560);
   },
 
   openView(targetId, subResource = null) {
@@ -2930,15 +2964,16 @@ const App = {
       delete document.body.dataset.workspaceGroup;
     }
 
+    let matchedView = null;
     document.querySelectorAll('.workspace-tab-view').forEach(v => {
       const match = v.id === `tab-${activeTabId}`;
       v.classList.toggle('is-active-view', match);
       if (match) {
-        v.querySelectorAll('.scroll-pop').forEach(el => {
-          el.classList.remove('pop-animating');
-          el.classList.add('in-view');
-        });
+        matchedView = v;
+        this.triggerPageEnter(v);
         v.querySelectorAll('.tp-split-inner').forEach(s => s.classList.add('is-revealed'));
+      } else {
+        v.classList.remove('page-entering');
       }
     });
 
@@ -2987,7 +3022,11 @@ const App = {
       window.AcademicModule.render();
     }
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
+
+    if (matchedView) {
+      requestAnimationFrame(() => this.replayPanelItemsDownToUp(matchedView));
+    }
   },
 
   scrollToSection(targetId) {
@@ -3020,27 +3059,57 @@ const App = {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const POP_SELECTORS = [
+      // Home sections & cards
       '.gdg-wing-card',
       '.gdg-stat-cell',
+      '.tp-lead-feature-panel',
+      '.tp-roadmap-card',
+      '#join-campus-cta .container-x > *',
+      // About page sections & items
+      '.tp-about-hero',
+      '.tp-about-intro-grid',
+      '.tp-about-stats-band',
+      '.tp-verb-card',
+      '.tp-story-item',
+      '.tp-ledger-row',
+      '.tp-org-node',
+      '.tp-org-leaf',
+      // Resources Hub studio cards
+      '.tp-wing-studio-card',
+      // Shared workspace headers, filters & cards
+      '.content-body .workspace-tab-view .gdg-section-head',
+      '.content-body .workspace-tab-view .filter-pills',
       '.content-body .tab-view > .card',
       '.content-body .tab-view > .dashboard-hero > .card',
+      '.content-body .workspace-tab-view > .card',
+      // Attendance panel items
       '.stat-overview-card',
       '.bunk-visualizer-card',
-      '.metric-box',
       '.subject-card',
+      // Rideshare, Mess, Academic Vault & Timetable panels
       '.ride-card',
+      '.hostel-tabs',
       '.meal-card',
       '.spot-card',
+      '.vault-search-box',
+      '.vault-subject-head',
+      '.vault-win-folder-btn',
       '.paper-card',
-      '.item-card',
-      '.society-card',
-      '.feed-post-card',
-      '.create-post-card',
-      '#lostfound-items-grid > .card',
       '#tt-grid-container',
-      '.hostel-tabs',
-      '.vault-search-box'
+      // Bazaar, Societies, Feed & Polls panels
+      '.item-card',
+      '#lostfound-items-grid > .card',
+      '.society-card',
+      '#campus-polls-grid > .card',
+      '.create-post-card',
+      '.feed-post-card',
+      // Team, Profile, Map & CGPA panels
+      '.tp-team-card',
+      '#tab-profile .tp-profile-grid > .card',
+      '#tab-map .card',
+      '.sgpa-course-row'
     ].join(', ');
+    this._revealPopSelectors = POP_SELECTORS;
 
     const settleElement = (el) => {
       if (el._popTimer) {
@@ -3054,6 +3123,7 @@ const App = {
     const revealElement = (el, delayMs) => {
       if (el.classList.contains('in-view') || el.classList.contains('pop-animating')) return;
       if (el._popTimer) clearTimeout(el._popTimer);
+      el.style.setProperty('--pop-delay', `${delayMs}ms`);
       el.classList.add('pop-animating');
       if (!el.dataset.popBound) {
         el.dataset.popBound = '1';
@@ -3067,34 +3137,54 @@ const App = {
         if (el.classList.contains('pop-animating')) {
           settleElement(el);
         }
-      }, 450 + delayMs);
+      }, 650 + delayMs);
     };
+
+    const isElementInActiveView = (el) => {
+      const hiddenTab = el.closest('.workspace-tab-view:not(.is-active-view)');
+      if (hiddenTab) return false;
+      const inWorkspace = document.body.dataset.view === 'workspace';
+      if (inWorkspace && el.closest('.home-only-band')) return false;
+      if (!inWorkspace && el.closest('.workspace-tab-view')) return false;
+      return el.offsetParent !== null;
+    };
+
+    this._settleRevealElement = settleElement;
+    this._revealElement = revealElement;
+    this._isElementInActiveView = isElementInActiveView;
 
     const observer = new IntersectionObserver((entries) => {
       let batchIndex = 0;
       entries.forEach((entry) => {
         const el = entry.target;
+        if (!isElementInActiveView(el)) return;
         if (entry.isIntersecting) {
-          const delayMs = Math.min(batchIndex, 4) * 35;
-          el.style.setProperty('--pop-delay', `${delayMs}ms`);
+          const delayMs = Math.min(batchIndex, 8) * 45;
           batchIndex++;
           revealElement(el, delayMs);
-        } else if (entry.boundingClientRect.top < window.innerHeight && !el.classList.contains('in-view')) {
-          // Ensure elements already in or above viewport never remain dimmed
+        } else if (entry.boundingClientRect.bottom < 0 && !el.classList.contains('in-view') && !el.classList.contains('pop-animating')) {
           settleElement(el);
         }
       });
     }, {
-      rootMargin: '80px 0px 160px 0px',
+      rootMargin: '40px 0px 80px 0px',
       threshold: 0.01
     });
+    this._revealObserver = observer;
 
     const sweepVisibleTargets = () => {
       const vh = window.innerHeight || 900;
-      document.querySelectorAll('.scroll-pop:not(.in-view)').forEach((el) => {
+      let sweepIdx = 0;
+      document.querySelectorAll('.scroll-pop:not(.in-view):not(.pop-animating)').forEach((el) => {
+        if (!isElementInActiveView(el)) return;
         const rect = el.getBoundingClientRect();
-        if (rect.top <= vh + 120 && rect.height > 0) {
+        if (rect.height <= 0) return;
+        if (rect.bottom < -40) {
           settleElement(el);
+        } else if (rect.top <= vh + 40) {
+          const delayMs = Math.min(sweepIdx, 8) * 45;
+          sweepIdx++;
+          revealElement(el, delayMs);
         }
       });
     };
@@ -3104,36 +3194,80 @@ const App = {
       window.addEventListener('scroll', sweepVisibleTargets, { passive: true });
     }
 
-    const registerTargets = (isDynamicUpdate = false) => {
-      document.querySelectorAll(POP_SELECTORS).forEach((el, idx) => {
+    const registerTargets = (isDynamicUpdate = false, rootEl = document) => {
+      const vh = window.innerHeight || 900;
+      let dynamicIdx = 0;
+      rootEl.querySelectorAll(POP_SELECTORS).forEach((el, idx) => {
         if (el.dataset.scrollPopReady) return;
         el.dataset.scrollPopReady = '1';
-        if (isDynamicUpdate) {
+        el.classList.add('scroll-pop');
+        observer.observe(el);
+
+        if (isDynamicUpdate && isElementInActiveView(el)) {
           const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.96 && rect.height > 0) {
-            el.classList.add('scroll-pop', 'in-view');
-            observer.observe(el);
-            return;
+          if (rect.height > 0 && rect.top <= vh + 30 && rect.bottom >= 0) {
+            const delayMs = Math.min(dynamicIdx, 8) * 42;
+            dynamicIdx++;
+            revealElement(el, delayMs);
+          } else if (rect.height > 0 && rect.bottom < 0) {
+            settleElement(el);
           }
+          return;
         }
+
         const siblingIndex = el.parentElement
           ? Array.from(el.parentElement.children).indexOf(el)
           : idx;
-        el.style.setProperty('--pop-delay', `${Math.min(Math.max(siblingIndex, 0), 6) * 60}ms`);
-        el.classList.add('scroll-pop');
-        observer.observe(el);
+        el.style.setProperty('--pop-delay', `${Math.min(Math.max(siblingIndex, 0), 8) * 50}ms`);
       });
     };
+    this._registerRevealTargets = registerTargets;
 
-    registerTargets(false);
+    registerTargets(false, document);
 
-    const contentBody = document.querySelector('.content-body');
-    if (contentBody && typeof MutationObserver !== 'undefined') {
+    const observeRoot = document.getElementById('main') || document.querySelector('.content-body');
+    if (observeRoot && typeof MutationObserver !== 'undefined') {
       const mutObserver = new MutationObserver(() => {
-        registerTargets(true);
+        registerTargets(true, observeRoot);
       });
-      mutObserver.observe(contentBody, { childList: true, subtree: true });
+      mutObserver.observe(observeRoot, { childList: true, subtree: true });
     }
+  },
+
+  replayPanelItemsDownToUp(root) {
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (typeof this._registerRevealTargets === 'function') {
+      this._registerRevealTargets(false, root);
+    }
+    const items = Array.from(root.querySelectorAll('.scroll-pop')).filter((el) => (
+      typeof this._isElementInActiveView === 'function' ? this._isElementInActiveView(el) : true
+    ));
+    if (!items.length) return;
+
+    items.forEach((el) => {
+      if (el._popTimer) {
+        clearTimeout(el._popTimer);
+        el._popTimer = null;
+      }
+      el.classList.remove('in-view', 'pop-animating');
+    });
+    void root.offsetWidth;
+
+    const vh = window.innerHeight || 900;
+    let visIdx = 0;
+    items.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.height <= 0) return;
+      if (rect.bottom < -40) {
+        if (typeof this._settleRevealElement === 'function') this._settleRevealElement(el);
+      } else if (rect.top <= vh + 50) {
+        const delayMs = Math.min(visIdx, 10) * 45;
+        visIdx++;
+        if (typeof this._revealElement === 'function') this._revealElement(el, delayMs);
+      } else if (this._revealObserver) {
+        this._revealObserver.observe(el);
+      }
+    });
   },
 
   switchTab(tabId) {
