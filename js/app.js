@@ -2122,7 +2122,7 @@ const App = {
   syncRealStats() {
     const td = window.THAPAR_DATA || {};
     const resourcesCount = Array.isArray(td.academicVault) ? td.academicVault.length : 216;
-    const mapCount = Array.isArray(td.campusMapNodes) ? td.campusMapNodes.length : 14;
+    const mapCount = Array.isArray(td.campusMapNodes) ? td.campusMapNodes.length : 58;
     const semCount = td.semesterPresets ? Object.keys(td.semesterPresets).length : 8;
     const ttGroups = (window.TimetableModule && Array.isArray(window.TimetableModule.allGroups) && window.TimetableModule.allGroups.length)
       ? window.TimetableModule.allGroups.length

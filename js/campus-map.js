@@ -27,16 +27,16 @@ const CampusMapModule = {
     statusText: 'Tap 📍 to use real-time GPS'
   },
   camera: {
-    yaw: -0.22,
-    targetYaw: -0.22,
-    pitch: 0.88,      // ~50 deg 3D tilt (0 = top-down 2D)
-    targetPitch: 0.88,
-    zoom: 1.06,
-    targetZoom: 1.06,
+    yaw: -0.14,
+    targetYaw: -0.14,
+    pitch: 0.72,      // crisp isometric 3D angle showing full campus clearly
+    targetPitch: 0.72,
+    zoom: 1.0,
+    targetZoom: 1.0,
     panX: 0,
-    panY: 0,
+    panY: 6,
     targetPanX: 0,
-    targetPanY: 0,
+    targetPanY: 6,
     is3D: true
   },
   _rafId: null,
@@ -321,18 +321,19 @@ const CampusMapModule = {
 
   toggle3DMode() {
     this.camera.is3D = !this.camera.is3D;
-    this.camera.targetPitch = this.camera.is3D ? 0.88 : 0.0;
+    this.camera.targetPitch = this.camera.is3D ? 0.72 : 0.0;
+    this.camera.targetYaw = this.camera.is3D ? -0.14 : 0.0;
     const btn = document.getElementById('btn-map-3d-toggle');
     if (btn) btn.textContent = this.camera.is3D ? '3D' : '2D';
     this.kickLoop();
   },
 
   resetView() {
-    this.camera.targetYaw = -0.22;
-    this.camera.targetPitch = this.camera.is3D ? 0.88 : 0.0;
-    this.camera.targetZoom = 1.06;
+    this.camera.targetYaw = this.camera.is3D ? -0.14 : 0.0;
+    this.camera.targetPitch = this.camera.is3D ? 0.72 : 0.0;
+    this.camera.targetZoom = 1.0;
     this.camera.targetPanX = 0;
-    this.camera.targetPanY = 0;
+    this.camera.targetPanY = 6;
     this.kickLoop();
   },
 
@@ -980,10 +981,22 @@ const CampusMapModule = {
     ];
   },
 
+  _rotatedRect(cx, cy, w, d, deg) {
+    const r = (deg * Math.PI) / 180;
+    const cos = Math.cos(r);
+    const sin = Math.sin(r);
+    const hw = w * 0.5;
+    const hd = d * 0.5;
+    return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([dx, dy]) => [
+      cx + dx * cos - dy * sin,
+      cy + dx * sin + dy * cos
+    ]);
+  },
+
   draw3DScene(canvas) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const W = canvas.clientWidth || 760;
-    const H = canvas.clientHeight || 520;
+    const H = canvas.clientHeight || 560;
     if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
@@ -996,140 +1009,256 @@ const CampusMapModule = {
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     const nowSec = performance.now() * 0.001;
 
-    // 1. Background sky/ground backdrop
+    // 1. Ambient Backdrop
     const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
     if (isLight) {
-      bgGrad.addColorStop(0, '#dfe9f3');
-      bgGrad.addColorStop(1, '#eef3f7');
+      bgGrad.addColorStop(0, '#dde7ef');
+      bgGrad.addColorStop(1, '#edf2f7');
     } else {
-      bgGrad.addColorStop(0, '#090d14');
-      bgGrad.addColorStop(1, '#101824');
+      bgGrad.addColorStop(0, '#070b11');
+      bgGrad.addColorStop(1, '#0e1622');
     }
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // 2. Surrounding road apron + 3D Campus emerald ground slab
-    const campusSlab = [[2.5, 2.2], [93.5, 2.2], [91.5, 97.2], [2.5, 97.2]];
+    const P = (x, y, z = 0) => this._project(x, y, z, W, H);
+    const roadCol = isLight ? '#faf5d7' : '#354152';
+    const roadEdge = isLight ? '#d8cf9e' : '#4a5a70';
+    const grassMain = isLight ? '#4fd196' : '#1b4f3a';
+    const grassDark = isLight ? '#38b56c' : '#15422e';
+    const grassSide = isLight ? '#2a8f5e' : '#0d281d';
+    const staffTop = isLight ? '#f4b566' : '#c9883a';
+    const staffSide = isLight ? '#d19245' : '#946125';
 
-    // Outer perimeter highway (East vertical Patiala Rd + South Bhadson Rd)
-    const eastRoadPts = [[92, 0], [98.5, 0], [97, 100], [90.5, 100]].map(([x, y]) => this._project(x, y, 0, W, H));
-    this._drawPoly(ctx, eastRoadPts, isLight ? '#ece7c8' : '#2b323f');
-    const southRoadPts = [[0, 96.5], [99, 96.5], [99, 100], [0, 100]].map(([x, y]) => this._project(x, y, 0, W, H));
-    this._drawPoly(ctx, southRoadPts, isLight ? '#ece7c8' : '#2b323f');
-
-    // Extruded Campus Ground Slab
-    const slabCol = isLight ? '#48cb8c' : '#1b4735';
-    const slabSide = isLight ? '#2a8f5e' : '#102b20';
-    this._drawExtrudedPrism(ctx, campusSlab, 4, slabCol, slabSide, W, H, isLight ? '#36aa73' : '#28644c', false);
-
-    // 3. Landscape Fields matching official TIET map
-    // Fete Area & Football Ground (green lawns)
-    this._drawPoly(ctx, this._rectFootprint(32.5, 50.5, 7, 11).map(([x, y]) => this._project(x, y, 4.4, W, H)), isLight ? '#3bb85d' : '#1f5e3b', 'rgba(255,255,255,0.2)', 1);
-    this._drawPoly(ctx, this._rectFootprint(38.2, 50.5, 5.2, 11).map(([x, y]) => this._project(x, y, 4.4, W, H)), isLight ? '#5dd446' : '#276b37', 'rgba(255,255,255,0.2)', 1);
-
-    // Cricket Field circular ground
-    const cricketPts = this._ellipseFootprint(35.2, 26, 6.2, 9.2, 24).map(([x, y]) => this._project(x, y, 4.5, W, H));
-    this._drawPoly(ctx, cricketPts, isLight ? '#40be6e' : '#1f613d', 'rgba(255,255,255,0.22)', 1.2);
-    const pitchPts = this._rectFootprint(35.2, 26, 1.1, 3.2).map(([x, y]) => this._project(x, y, 4.7, W, H));
-    this._drawPoly(ctx, pitchPts, isLight ? '#d8c78a' : '#736844');
-
-    // Sports Complex & Tennis Courts
-    const tennisPts = this._rectFootprint(46, 39.5, 4.8, 9.5).map(([x, y]) => this._project(x, y, 4.6, W, H));
-    this._drawPoly(ctx, tennisPts, isLight ? '#38b59c' : '#1a5751', 'rgba(255,255,255,0.28)', 1);
-
-    // Synthetic Athletics Track (crimson outer oval + green infield)
-    const trackOuter = this._ellipseFootprint(19.2, 43.5, 4.1, 9.8, 24).map(([x, y]) => this._project(x, y, 4.8, W, H));
-    this._drawPoly(ctx, trackOuter, '#d93b58', '#f5c0cb', 1.2);
-    const trackInner = this._ellipseFootprint(19.2, 43.5, 2.3, 6.6, 20).map(([x, y]) => this._project(x, y, 5.1, W, H));
-    this._drawPoly(ctx, trackInner, isLight ? '#46cf79' : '#1d5939');
-
-    // Nirvana Park Lawn + Blue Pond + Winding Walkways
-    const nirvanaLawn = this._ellipseFootprint(50.8, 77, 7.6, 9.5, 24).map(([x, y]) => this._project(x, y, 4.6, W, H));
-    this._drawPoly(ctx, nirvanaLawn, isLight ? '#32ad6d' : '#184b36', isLight ? '#258753' : '#2a7554', 1.2);
-    const nirvanaPond = this._ellipseFootprint(50.5, 78, 2.4, 3.6, 18).map(([x, y]) => this._project(x, y, 5.0, W, H));
-    this._drawPoly(ctx, nirvanaPond, isLight ? '#61c8f5' : '#1f709c', '#9be0ff', 1);
-
-    // SBOP Lawns
-    const sbopPts = this._rectFootprint(70.5, 90, 4.8, 7).map(([x, y]) => this._project(x, y, 4.5, W, H));
-    this._drawPoly(ctx, sbopPts, isLight ? '#3ec46d' : '#1d5a3b');
-
-    // 4. Campus Road Network (on surface z=5)
-    const rNodes = (window.THAPAR_DATA && window.THAPAR_DATA.campusRoadNodes) || [];
-    const rEdges = (window.THAPAR_DATA && window.THAPAR_DATA.campusRoadEdges) || [];
-    const rMap = new Map(rNodes.map(r => [r.id, r]));
-
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = isLight ? '#f4f0cc' : '#313d4d';
-    ctx.lineWidth = Math.max(4, 7 * this.camera.zoom);
-    rEdges.forEach(([a, b]) => {
-      const ra = rMap.get(a);
-      const rb = rMap.get(b);
-      if (!ra || !rb) return;
-      const pa = this._project(ra.x, ra.y, 4.6, W, H);
-      const pb = this._project(rb.x, rb.y, 4.6, W, H);
+    // 2. Outer City Street Context (West Residential Grid + East Parking + Highways)
+    const westApron = [[0.2, 2.0], [5.2, 2.0], [5.2, 98.5], [0.2, 98.5]].map(([x, y]) => P(x, y, -1));
+    this._drawPoly(ctx, westApron, isLight ? '#ece8dc' : '#161d28');
+    ctx.strokeStyle = isLight ? '#f9f4cd' : '#263040';
+    ctx.lineWidth = Math.max(2, 3.6 * this.camera.zoom);
+    [[[0.4, 24], [4.8, 22]], [[0.4, 34], [4.8, 37]], [[0.4, 48], [4.8, 50]], [[0.4, 62], [4.8, 60]], [[0.4, 78], [4.8, 76]], [[2.4, 4], [2.4, 96]]].forEach(([a, b]) => {
+      const pa = P(a[0], a[1], -0.4);
+      const pb = P(b[0], b[1], -0.4);
       ctx.beginPath();
       ctx.moveTo(pa.x, pa.y);
       ctx.lineTo(pb.x, pb.y);
       ctx.stroke();
     });
 
-    // Library Roundabout
-    const libRb = this._project(73, 60, 4.8, W, H);
+    // East outer parking bay across Bhadson Road
+    const eastLot = [[94.5, 22], [99.6, 22], [99.6, 46], [94.5, 46]].map(([x, y]) => P(x, y, -0.5));
+    this._drawPoly(ctx, eastLot, isLight ? '#d9dde2' : '#1c2430', isLight ? '#b4bcc6' : '#323f52', 1);
+
+    // Bhadson Road (East Dual Highway) + South & North Perimeter Roads
+    this._drawPoly(ctx, [[90.5, 0], [96.8, 0], [94.5, 99.5], [88.5, 99.5]].map(([x, y]) => P(x, y, 0)), roadCol, roadEdge, 0.8);
+    this._drawPoly(ctx, [[0, 96.2], [99.5, 96.2], [99.5, 99.6], [0, 99.6]].map(([x, y]) => P(x, y, 0)), roadCol, roadEdge, 0.8);
+    this._drawPoly(ctx, [[4.5, 0.8], [96.5, 0.8], [96.5, 2.8], [4.5, 2.8]].map(([x, y]) => P(x, y, 0)), roadCol, roadEdge, 0.6);
+
+    // East Highway directional arrows
+    ctx.strokeStyle = isLight ? 'rgba(60,65,50,0.45)' : 'rgba(220,230,245,0.38)';
+    ctx.lineWidth = Math.max(1.2, 1.5 * this.camera.zoom);
+    [18, 36, 54, 72, 86].forEach(ry => {
+      const a = P(92.4, ry + 2.2, 0.5);
+      const b = P(92.6, ry - 2.2, 0.5);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      const ang = Math.atan2(b.y - a.y, b.x - a.x);
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y);
+      ctx.lineTo(b.x - Math.cos(ang - 0.55) * 4.5, b.y - Math.sin(ang - 0.55) * 4.5);
+      ctx.moveTo(b.x, b.y);
+      ctx.lineTo(b.x - Math.cos(ang + 0.55) * 4.5, b.y - Math.sin(ang + 0.55) * 4.5);
+      ctx.stroke();
+    });
+
+    // 3. Extruded Campus Ground Slab
+    const campusSlab = [[4.8, 2.4], [93.2, 2.4], [91.2, 97.6], [4.8, 97.6]];
+    this._drawExtrudedPrism(ctx, campusSlab, 4, grassMain, grassSide, W, H, isLight ? '#32a86e' : '#25664b', false);
+
+    // Upper-west white compound pad
+    this._drawPoly(ctx, this._rectFootprint(10.5, 7.6, 3.0, 7.5).map(([x, y]) => P(x, y, 4.3)), isLight ? '#e9e4ee' : '#2a2f3d', isLight ? '#c5bed0' : '#40485e', 0.8);
+
+    // 4. All Sports Fields, Grounds, Lawns & Nirvana Park
+    // NW Playing Field
+    this._drawPoly(ctx, this._rectFootprint(22.0, 24.8, 17.5, 16.5).map(([x, y]) => P(x, y, 4.3)), isLight ? '#39b86c' : '#1e5c3b', 'rgba(255,255,255,0.16)', 1);
+
+    // Cricket Field (large circular turf + central pitch)
+    this._drawPoly(ctx, this._ellipseFootprint(35.0, 26.5, 6.2, 9.4, 28).map(([x, y]) => P(x, y, 4.4)), isLight ? '#46c878' : '#226541', 'rgba(255,255,255,0.22)', 1.2);
+    this._drawPoly(ctx, this._rectFootprint(35.0, 26.5, 0.9, 3.0).map(([x, y]) => P(x, y, 4.6)), isLight ? '#e5d495' : '#786c45');
+
+    // Ground & bright lime Fete Area
+    this._drawPoly(ctx, this._rectFootprint(31.8, 50.5, 5.7, 11.4).map(([x, y]) => P(x, y, 4.4)), isLight ? '#3cc169' : '#1e5e38', 'rgba(255,255,255,0.2)', 1);
+    this._drawPoly(ctx, this._rectFootprint(37.5, 50.5, 5.6, 11.4).map(([x, y]) => P(x, y, 4.4)), isLight ? '#74e050' : '#2f7234', 'rgba(255,255,255,0.24)', 1);
+
+    // 3 Tennis Courts along Tennis Court Avenue
+    [34.5, 38.8, 43.0].forEach(ty => {
+      this._drawPoly(ctx, this._rectFootprint(39.8, ty, 2.7, 3.2).map(([x, y]) => P(x, y, 4.6)), isLight ? '#33be98' : '#1b6153', 'rgba(255,255,255,0.34)', 0.9);
+    });
+
+    // Sports Complex turquoise courts + blue swimming pool
+    this._drawPoly(ctx, this._rectFootprint(45.8, 38.0, 4.8, 6.2).map(([x, y]) => P(x, y, 4.6)), isLight ? '#33c0a5' : '#1a5f58', 'rgba(255,255,255,0.32)', 0.9);
+    this._drawPoly(ctx, this._rectFootprint(47.2, 47.0, 3.0, 4.8).map(([x, y]) => P(x, y, 4.7)), isLight ? '#48c3f2' : '#1c6d99', '#a5e4ff', 1);
+    this._drawPoly(ctx, this._rectFootprint(44.2, 48.0, 2.4, 5.5).map(([x, y]) => P(x, y, 4.6)), isLight ? '#33c0a5' : '#1a5f58', 'rgba(255,255,255,0.28)', 0.8);
+
+    // Synthetic Athletics Track (crimson outer oval + white lane line + green infield)
+    this._drawPoly(ctx, this._ellipseFootprint(19.2, 46.2, 3.9, 10.6, 28).map(([x, y]) => P(x, y, 4.6)), '#de3f5e', '#f7c6cf', 1.1);
+    this._drawPoly(ctx, this._ellipseFootprint(19.2, 46.2, 3.1, 8.6, 24).map(([x, y]) => P(x, y, 4.75)), null, 'rgba(255,255,255,0.45)', 0.8);
+    this._drawPoly(ctx, this._ellipseFootprint(19.2, 46.2, 2.1, 6.2, 22).map(([x, y]) => P(x, y, 4.85)), isLight ? '#46cf79' : '#1d5939');
+
+    // Nirvana Park organic shape + curved tan walkways + duck pond
+    const nirvanaPoly = [[43.2, 63.2], [54.5, 62.6], [60.2, 69.0], [60.4, 79.8], [55.2, 84.0], [43.2, 82.8]].map(([x, y]) => P(x, y, 4.4));
+    this._drawPoly(ctx, nirvanaPoly, grassDark, isLight ? '#2a8f54' : '#28724e', 1.1);
+    // Curved walking trail inside Nirvana Park
+    ctx.save();
+    ctx.strokeStyle = isLight ? '#e9d3ad' : '#574e40';
+    ctx.lineWidth = Math.max(1.8, 2.6 * this.camera.zoom);
     ctx.beginPath();
-    ctx.arc(libRb.x, libRb.y, 6 * this.camera.zoom, 0, Math.PI * 2);
-    ctx.fillStyle = isLight ? '#48cb8c' : '#1b4735';
+    [[44.2, 66.0], [48.5, 64.2], [52.8, 67.2], [55.4, 74.0], [52.2, 81.2], [47.2, 80.5], [44.2, 74.2], [44.2, 66.0]].forEach(([tx, ty], i) => {
+      const pt = P(tx, ty, 4.7);
+      if (i === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.stroke();
+    ctx.restore();
+    // Winding blue duck pond
+    const pondPoly = [[48.6, 73.8], [51.2, 72.8], [52.6, 76.2], [51.4, 80.0], [48.8, 79.2], [49.4, 76.4]].map(([x, y]) => P(x, y, 4.85));
+    this._drawPoly(ctx, pondPoly, isLight ? '#64ccf7' : '#2277a8', '#b5ecff', 1);
+
+    // SBOP Lawns
+    this._drawPoly(ctx, this._rectFootprint(70.6, 90.0, 5.0, 9.6).map(([x, y]) => P(x, y, 4.4)), isLight ? '#3cc46d' : '#1d5a3b', 'rgba(255,255,255,0.16)', 0.9);
+
+    // Diagonal Main Parking Strip with lane stripes
+    const parkPoly = this._rotatedRect(85.8, 87.2, 3.2, 8.6, 16);
+    this._drawPoly(ctx, parkPoly.map(([x, y]) => P(x, y, 4.6)), isLight ? '#f4f6f8' : '#2e3846', isLight ? '#aeb7c2' : '#586980', 1);
+    ctx.strokeStyle = isLight ? 'rgba(60,70,85,0.28)' : 'rgba(220,230,245,0.25)';
+    ctx.lineWidth = 0.8;
+    [-2.5, -0.8, 0.8, 2.5].forEach(off => {
+      const a = P(84.6 - off * 0.25, 87.2 + off, 4.8);
+      const b = P(87.0 - off * 0.25, 87.2 + off, 4.8);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    });
+
+    // 5. Complete Campus Road Network
+    const rNodes = (window.THAPAR_DATA && window.THAPAR_DATA.campusRoadNodes) || [];
+    const rEdges = (window.THAPAR_DATA && window.THAPAR_DATA.campusRoadEdges) || [];
+    const rMap = new Map(rNodes.map(r => [r.id, r]));
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = roadCol;
+    ctx.lineWidth = Math.max(3.2, 5.8 * this.camera.zoom);
+    rEdges.forEach(([a, b]) => {
+      const ra = rMap.get(a);
+      const rb = rMap.get(b);
+      if (!ra || !rb) return;
+      const pa = P(ra.x, ra.y, 4.65);
+      const pb = P(rb.x, rb.y, 4.65);
+      ctx.beginPath();
+      ctx.moveTo(pa.x, pa.y);
+      ctx.lineTo(pb.x, pb.y);
+      ctx.stroke();
+    });
+
+    // Winding Staff Quarters northern roads & Cul-de-sac
+    ctx.strokeStyle = roadCol;
+    ctx.lineWidth = Math.max(2.2, 3.6 * this.camera.zoom);
+    const staffLoop = [[69, 32], [75, 27], [79, 21], [77, 11], [69, 12], [65, 21], [62, 28]];
+    ctx.beginPath();
+    staffLoop.forEach(([sx, sy], i) => {
+      const pt = P(sx, sy, 4.65);
+      if (i === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.stroke();
+    const culPt = P(59.8, 14.5, 4.75);
+    ctx.beginPath();
+    ctx.arc(culPt.x, culPt.y, Math.max(4, 5.2 * this.camera.zoom), 0, Math.PI * 2);
+    ctx.fillStyle = grassMain;
     ctx.fill();
-    ctx.strokeStyle = isLight ? '#f4f0cc' : '#313d4d';
-    ctx.lineWidth = 3 * this.camera.zoom;
+    ctx.strokeStyle = roadCol;
+    ctx.lineWidth = 2.6 * this.camera.zoom;
     ctx.stroke();
 
-    // 5. Animated Google Maps Route Polyline along Roads
+    // Library Roundabout
+    const libRb = P(72.2, 60.5, 4.8);
+    ctx.beginPath();
+    ctx.arc(libRb.x, libRb.y, Math.max(4, 5.8 * this.camera.zoom), 0, Math.PI * 2);
+    ctx.fillStyle = grassMain;
+    ctx.fill();
+    ctx.strokeStyle = roadCol;
+    ctx.lineWidth = 2.8 * this.camera.zoom;
+    ctx.stroke();
+
+    // Decorative yellow/orange Staff Quarters blocks across northern belt (matching full map!)
+    const staffBlocks = [
+      // NW 4 orange bars
+      [15.4, 5.8, 2.8, 1.4, 10], [15.4, 7.6, 2.8, 1.4, 10], [15.4, 9.4, 2.8, 1.4, 10], [15.4, 11.2, 2.8, 1.4, 10],
+      // Staff rows left of E&G
+      [42.5, 16.5, 1.0, 2.8, 10], [42.5, 22.0, 1.0, 2.8, 10], [44.2, 24.5, 2.6, 1.2, 10], [47.2, 24.5, 2.6, 1.2, 10],
+      [46.5, 19.5, 2.4, 1.2, 10], [49.4, 19.5, 2.4, 1.2, 10], [52.8, 19.5, 2.4, 1.2, 10],
+      [56.0, 21.5, 2.4, 1.2, 10], [56.0, 24.5, 2.4, 1.2, 10],
+      // Center-north row near Polytechnic
+      [67.0, 8.2, 2.2, 1.4, 10], [70.2, 8.2, 2.2, 1.4, 10], [73.4, 8.2, 2.2, 1.4, 10],
+      [76.8, 6.2, 3.0, 1.5, 10], [82.0, 7.2, 2.6, 1.8, 12],
+      // NE faculty housing cluster
+      [81.8, 13.8, 2.2, 1.3, 10], [84.6, 13.8, 2.2, 1.3, 10], [87.4, 13.8, 2.2, 1.3, 10],
+      [81.8, 16.6, 2.2, 1.3, 10], [84.6, 16.6, 2.2, 1.3, 10], [87.4, 16.6, 2.2, 1.3, 10],
+      [71.8, 17.5, 1.6, 2.8, 10], [74.4, 19.0, 1.6, 2.8, 10],
+      // Lower academic admin side cottages near staff road
+      [62.2, 33.8, 1.8, 1.4, 10], [65.2, 33.5, 1.5, 1.8, 10]
+    ];
+    staffBlocks.forEach(([sx, sy, sw, sd, sh]) => {
+      this._drawExtrudedPrism(ctx, this._rectFootprint(sx, sy, sw, sd), sh, staffTop, staffSide, W, H, null, false);
+    });
+
+    // Vertical connecting corridor spine joining B/C/D Blocks and Directorate
+    this._drawExtrudedPrism(ctx, this._rectFootprint(81.0, 73.5, 1.2, 19.0), 16, isLight ? '#c2cbc5' : '#85988b', isLight ? '#98a39c' : '#5e7064', W, H, null, false);
+
+    // 6. Animated Google Maps Route Polyline along Roads
     const rd = this._routeData;
     if (rd && rd.points && rd.points.length > 1) {
-      const routeScreenPts = rd.points.map(pt => this._project(pt.x, pt.y, 6.2, W, H));
-      // Outer glow
+      const routeScreenPts = rd.points.map(pt => P(pt.x, pt.y, 6.2));
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(routeScreenPts[0].x, routeScreenPts[0].y);
       routeScreenPts.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
-      ctx.strokeStyle = 'rgba(26, 115, 232, 0.34)';
+      ctx.strokeStyle = 'rgba(26, 115, 232, 0.36)';
       ctx.lineWidth = Math.max(8, 12 * this.camera.zoom);
       ctx.stroke();
 
-      // Core Google Maps blue route line
       ctx.beginPath();
       ctx.moveTo(routeScreenPts[0].x, routeScreenPts[0].y);
       routeScreenPts.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
       ctx.strokeStyle = '#1a73e8';
-      ctx.lineWidth = Math.max(4, 6 * this.camera.zoom);
+      ctx.lineWidth = Math.max(4, 5.8 * this.camera.zoom);
       ctx.stroke();
 
-      // Animated dashed chevrons along path
       ctx.setLineDash([8, 12]);
       ctx.lineDashOffset = -nowSec * 36;
       ctx.strokeStyle = '#e8f0fe';
-      ctx.lineWidth = Math.max(2, 2.5 * this.camera.zoom);
+      ctx.lineWidth = Math.max(2, 2.4 * this.camera.zoom);
       ctx.stroke();
       ctx.restore();
     }
 
-    // 6. Depth-sorted 3D Extruded Buildings (Skip flat parks/fields already drawn)
+    // 7. Depth-Sorted 3D Extruded Buildings (Every Single Reference Landmark!)
+    const flatIds = new Set(['map-nw-ground', 'map-track', 'map-ground', 'map-fete', 'map-cricket', 'map-tennis', 'map-nirvana', 'map-sbop', 'map-parking']);
     const nodes = this.getNodes();
     const sorted = nodes
-      .filter(n => n.shape !== 'park' && n.shape !== 'circle' && n.id !== 'map-track')
-      .map(n => {
-        const proj = this._project(n.x, n.y, 0, W, H);
-        return { node: n, depth: proj.depth };
-      })
+      .filter(n => !flatIds.has(n.id))
+      .map(n => ({ node: n, depth: P(n.x, n.y, 0).depth }))
       .sort((a, b) => a.depth - b.depth);
 
     this._hitBoxes = [];
 
-    // Include interactive flat zones (Nirvana, Track, Cricket) in hitboxes too
-    nodes.filter(n => n.shape === 'park' || n.shape === 'circle' || n.id === 'map-track').forEach(n => {
-      const c = this._project(n.x, n.y, 5, W, H);
-      const pad = 28 * this.camera.zoom;
+    // Register clickable flat grounds & parks
+    nodes.filter(n => flatIds.has(n.id)).forEach(n => {
+      const c = P(n.x, n.y, 5);
+      const pad = Math.max(16, 22 * this.camera.zoom);
       this._hitBoxes.push({ id: n.id, minX: c.x - pad, maxX: c.x + pad, minY: c.y - pad, maxY: c.y + pad, node: n, roofCenter: c });
     });
 
@@ -1138,17 +1267,15 @@ const CampusMapModule = {
       const isStart = rd && rd.start && rd.start.id === node.id;
       const matchesCat = this.category === 'all' || node.category === this.category;
       const dim = !matchesCat && !isSelected && !isStart;
-      const baseAlpha = dim ? 0.36 : 1.0;
-
       ctx.save();
-      ctx.globalAlpha = baseAlpha;
+      ctx.globalAlpha = dim ? 0.34 : 1.0;
 
       const outline = isSelected ? '#ffffff' : (isStart ? '#4285F4' : null);
-      const hBoost = isSelected ? node.h + 5 : node.h;
-      let roofCenter = this._project(node.x, node.y, hBoost + 5, W, H);
+      const hBoost = isSelected ? node.h + 6 : node.h;
+      let roofCenter = P(node.x, node.y, hBoost + 5);
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
 
-      const collectBounds = (res) => {
+      const collect = (res) => {
         if (!res) return;
         [...res.basePts, ...res.topPts].forEach(p => {
           minX = Math.min(minX, p.x);
@@ -1158,120 +1285,199 @@ const CampusMapModule = {
         });
       };
 
-      const drawSubParts = (parts) => {
+      const drawParts = (parts) => {
         parts
-          .map(pt => ({ ...pt, depth: this._project(pt.cx, pt.cy, 0, W, H).depth }))
+          .map(pt => ({ ...pt, depth: P(pt.cx, pt.cy, 0).depth }))
           .sort((a, b) => a.depth - b.depth)
           .forEach(pt => {
-            const fp = pt.oval
-              ? this._ellipseFootprint(pt.cx, pt.cy, pt.w, pt.d, 14)
-              : this._rectFootprint(pt.cx, pt.cy, pt.w, pt.d);
-            collectBounds(this._drawExtrudedPrism(ctx, fp, pt.h, pt.top || node.color, pt.side || node.roofColor, W, H, outline));
+            const fp = pt.poly
+              ? pt.poly
+              : pt.rot
+                ? this._rotatedRect(pt.cx, pt.cy, pt.w, pt.d, pt.rot)
+                : pt.oval
+                  ? this._ellipseFootprint(pt.cx, pt.cy, pt.w, pt.d, 16)
+                  : this._rectFootprint(pt.cx, pt.cy, pt.w, pt.d);
+            collect(this._drawExtrudedPrism(ctx, fp, pt.h, pt.top || node.color, pt.side || node.roofColor, W, H, outline));
           });
       };
 
-      if (node.id === 'map-hostel-j') {
-        drawSubParts([
-          { cx: node.x, cy: node.y, w: 2.2, d: 13, h: hBoost },
-          { cx: node.x - 1.9, cy: node.y - 3.6, w: 2.5, d: 4.2, h: hBoost * 0.85 },
-          { cx: node.x + 1.9, cy: node.y + 3.6, w: 2.5, d: 4.2, h: hBoost * 0.85 }
+      // Accurate architectural silhouettes matching reference map!
+      if (node.shape === 'csed') {
+        collect(this._drawExtrudedPrism(ctx, [[65.4, 41.2], [72.6, 42.6], [71.5, 50.8], [67.8, 54.8], [65.2, 52.8]], hBoost, node.color, node.roofColor, W, H, outline));
+      } else if (node.shape === 'dean') {
+        collect(this._drawExtrudedPrism(ctx, [[73.4, 42.4], [80.4, 45.2], [80.2, 48.2], [74.0, 48.0]], hBoost, node.color, node.roofColor, W, H, outline));
+      } else if (node.shape === 'lp') {
+        collect(this._drawExtrudedPrism(ctx, [[64.6, 56.2], [68.8, 53.8], [71.2, 57.6], [68.0, 59.5]], hBoost, node.color, node.roofColor, W, H, outline));
+      } else if (node.shape === 'library') {
+        collect(this._drawExtrudedPrism(ctx, [[69.6, 54.2], [74.8, 53.2], [75.6, 58.6], [70.6, 59.6]], hBoost, node.color, node.roofColor, W, H, outline));
+        collect(this._drawExtrudedPrism(ctx, this._rectFootprint(72.6, 56.4, 2.7, 2.5), hBoost + 8, '#7ad0f5', '#2e7eff', W, H, null, false));
+        roofCenter = P(72.6, 56.4, hBoost + 12);
+      } else if (node.shape === 'jhostel') {
+        drawParts([
+          { cx: node.x - 1.3, cy: node.y, w: 1.3, d: 14.2, h: hBoost },
+          { cx: node.x + 1.3, cy: node.y, w: 1.3, d: 14.2, h: hBoost },
+          { cx: node.x - 2.6, cy: node.y - 4.5, w: 1.8, d: 2.8, h: hBoost * 0.85 },
+          { cx: node.x + 2.6, cy: node.y - 4.5, w: 1.8, d: 2.8, h: hBoost * 0.85 },
+          { cx: node.x - 2.6, cy: node.y + 4.5, w: 1.8, d: 2.8, h: hBoost * 0.85 },
+          { cx: node.x + 2.6, cy: node.y + 4.5, w: 1.8, d: 2.8, h: hBoost * 0.85 }
         ]);
-      } else if (node.id === 'map-hostel-m') {
-        drawSubParts([
-          { cx: node.x - 2.4, cy: node.y - 2.5, w: 3.6, d: 4.2, h: isSelected ? 40 : 36 },
-          { cx: node.x + 2.4, cy: node.y - 2.5, w: 3.6, d: 4.2, h: isSelected ? 36 : 32 },
-          { cx: node.x - 2.2, cy: node.y + 2.8, w: 3.6, d: 4.2, h: isSelected ? 38 : 34 },
-          { cx: node.x + 2.3, cy: node.y + 2.6, w: 3.6, d: 4.2, h: isSelected ? 32 : 28 }
+      } else if (node.shape === 'hhostel') {
+        drawParts([
+          { cx: node.x, cy: node.y, w: 2.6, d: 9.0, h: hBoost },
+          { cx: node.x, cy: node.y - 5.2, w: 5.8, d: 3.0, h: hBoost * 0.92 },
+          { cx: node.x, cy: node.y + 5.2, w: 5.8, d: 3.0, h: hBoost * 0.92 }
         ]);
-      } else if (node.id === 'map-hostel-e') {
-        drawSubParts([
-          { cx: 52.8, cy: 45, w: 3.5, d: 11.5, h: hBoost },
-          { cx: 58.5, cy: 41, w: 3.2, d: 4.4, h: hBoost * 0.9 },
-          { cx: 57.8, cy: 50.5, w: 3.2, d: 4.8, h: hBoost * 0.9 }
+      } else if (node.shape === 'mhostel') {
+        drawParts([
+          { cx: 15.8, cy: 65.8, w: 4.4, d: 4.4, h: hBoost, rot: -20 },
+          { cx: 18.6, cy: 71.8, w: 2.8, d: 5.2, h: hBoost * 0.9, rot: -10 },
+          { cx: 15.8, cy: 77.6, w: 3.6, d: 3.2, h: hBoost * 0.85 },
+          { cx: 11.4, cy: 71.6, w: 2.8, d: 5.2, h: hBoost * 0.92, rot: 12 }
         ]);
-      } else if (node.id === 'map-cos') {
-        drawSubParts([
-          { cx: node.x, cy: node.y - 1.2, w: 3.0, d: 4.8, h: hBoost, oval: true },
-          { cx: node.x + 1.2, cy: node.y + 3.2, w: 2.2, d: 2.6, h: hBoost * 0.72, top: '#e8a838', side: '#bf821d', oval: true }
+      } else if (node.shape === 'eg-twin') {
+        drawParts([
+          { cx: 52.0, cy: 42.6, w: 4.4, d: 5.4, h: hBoost },
+          { cx: 52.0, cy: 52.4, w: 4.4, d: 5.6, h: hBoost }
         ]);
-      } else if (node.id === 'map-library') {
-        // Central Library stepped glass skylight pyramid feel
-        collectBounds(this._drawExtrudedPrism(ctx, this._rectFootprint(node.x, node.y, node.w, node.d), hBoost, node.color, node.roofColor, W, H, outline));
-        collectBounds(this._drawExtrudedPrism(ctx, this._rectFootprint(node.x, node.y, node.w * 0.55, node.d * 0.55), hBoost + 8, '#7ad0f5', '#4285F4', W, H, null, false));
-        roofCenter = this._project(node.x, node.y, hBoost + 12, W, H);
-      } else if (node.shape === 'lshape') {
-        collectBounds(this._drawExtrudedPrism(ctx, this._rectFootprint(node.x - 1.2, node.y, node.w * 0.65, node.d), hBoost, node.color, node.roofColor, W, H, outline));
-        collectBounds(this._drawExtrudedPrism(ctx, this._rectFootprint(node.x + 1.6, node.y + 2.0, node.w * 0.7, node.d * 0.45), hBoost * 0.88, node.color, node.roofColor, W, H, outline));
+        // Inner courtyard accents
+        this._drawPoly(ctx, this._rectFootprint(52.0, 42.6, 2.0, 2.2).map(([x, y]) => P(x, y, hBoost + 0.4)), isLight ? '#48cb8c' : '#1b4f3a');
+        this._drawPoly(ctx, this._rectFootprint(52.0, 52.4, 2.0, 2.2).map(([x, y]) => P(x, y, hBoost + 0.4)), isLight ? '#48cb8c' : '#1b4f3a');
+      } else if (node.shape === 'u-quad' || node.shape === 'courtyard') {
+        collect(this._drawExtrudedPrism(ctx, this._rectFootprint(node.x, node.y, node.w, node.d), hBoost, node.color, node.roofColor, W, H, outline));
+        this._drawPoly(ctx, this._rectFootprint(node.x, node.y, node.w * 0.46, node.d * 0.48).map(([x, y]) => P(x, y, hBoost + 0.5)), isLight ? '#48cb8c' : '#1b4f3a');
+      } else if (node.shape === 'quad-double') {
+        drawParts([
+          { cx: node.x - 1.9, cy: node.y, w: 3.6, d: node.d, h: hBoost },
+          { cx: node.x + 1.9, cy: node.y, w: 3.6, d: node.d, h: hBoost }
+        ]);
+        this._drawPoly(ctx, this._rectFootprint(node.x - 1.9, node.y, 1.6, 4.4).map(([x, y]) => P(x, y, hBoost + 0.5)), isLight ? '#48cb8c' : '#1b4f3a');
+        this._drawPoly(ctx, this._rectFootprint(node.x + 1.9, node.y, 1.6, 4.4).map(([x, y]) => P(x, y, hBoost + 0.5)), isLight ? '#48cb8c' : '#1b4f3a');
+      } else if (node.shape === 'quad-grid') {
+        collect(this._drawExtrudedPrism(ctx, this._rectFootprint(node.x, node.y, node.w, node.d), hBoost, node.color, node.roofColor, W, H, outline));
+        [[-1.6, -2.5], [1.6, -2.5], [-1.6, 2.5], [1.6, 2.5]].forEach(([dx, dy]) => {
+          this._drawPoly(ctx, this._rectFootprint(node.x + dx, node.y + dy, 1.8, 2.4).map(([x, y]) => P(x, y, hBoost + 0.5)), isLight ? '#48cb8c' : '#1b4f3a');
+        });
+      } else if (node.shape === 'tslas') {
+        drawParts([
+          { cx: 86.2, cy: 25.0, w: 3.0, d: 6.2, h: hBoost },
+          { cx: 86.8, cy: 31.8, w: 6.8, d: 4.0, h: hBoost * 0.92 },
+          { cx: 87.8, cy: 28.4, w: 3.2, d: 2.2, h: hBoost * 0.85 }
+        ]);
+      } else if (node.shape === 'tan') {
+        drawParts([
+          { cx: node.x, cy: node.y - 2.0, w: 4.8, d: 2.6, h: hBoost },
+          { cx: node.x, cy: node.y + 1.2, w: 2.4, d: 4.2, h: hBoost * 0.92 }
+        ]);
+      } else if (node.shape === 'gblock') {
+        drawParts([
+          { cx: node.x, cy: node.y - 1.6, w: 5.2, d: 1.9, h: hBoost },
+          { cx: node.x - 1.5, cy: node.y + 1.0, w: 1.9, d: 3.6, h: hBoost * 0.9 },
+          { cx: node.x + 1.5, cy: node.y + 1.0, w: 1.9, d: 3.6, h: hBoost * 0.9 }
+        ]);
+      } else if (node.shape === 'oval') {
+        collect(this._drawExtrudedPrism(ctx, this._ellipseFootprint(node.x, node.y, node.w * 0.5, node.d * 0.5, 18), hBoost, node.color, node.roofColor, W, H, outline));
+      } else if (node.shape === 'medical') {
+        collect(this._drawExtrudedPrism(ctx, this._rectFootprint(node.x, node.y, node.w, node.d), hBoost, node.color, node.roofColor, W, H, outline));
+        const mc = P(node.x, node.y, hBoost + 3);
+        ctx.beginPath();
+        ctx.arc(mc.x, mc.y, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#d93025';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+        ctx.fillStyle = '#d93025';
+        ctx.fillRect(mc.x - 4.2, mc.y - 1.4, 8.4, 2.8);
+        ctx.fillRect(mc.x - 1.4, mc.y - 4.2, 2.8, 8.4);
       } else {
-        collectBounds(this._drawExtrudedPrism(ctx, this._rectFootprint(node.x, node.y, node.w, node.d), hBoost, node.color, node.roofColor, W, H, outline));
-      }
-
-      // Red Cross emblem on Health Centre rooftop
-      if (node.id === 'map-medical') {
-        const mc = this._project(node.x, node.y, hBoost + 5, W, H);
-        ctx.fillStyle = '#EA4335';
-        ctx.fillRect(mc.x - 5, mc.y - 1.5, 10, 3);
-        ctx.fillRect(mc.x - 1.5, mc.y - 5, 3, 10);
+        collect(this._drawExtrudedPrism(ctx, this._rectFootprint(node.x, node.y, node.w, node.d), hBoost, node.color, node.roofColor, W, H, outline));
       }
 
       if (minX < Infinity) {
-        this._hitBoxes.push({
-          id: node.id,
-          minX: minX - 4,
-          maxX: maxX + 4,
-          minY: minY - 10,
-          maxY: maxY + 4,
-          node,
-          roofCenter
-        });
+        this._hitBoxes.push({ id: node.id, minX: minX - 4, maxX: maxX + 4, minY: minY - 10, maxY: maxY + 4, node, roofCenter });
       }
-
       ctx.restore();
     });
 
-    // 7. Rooftop Labels (Smart Zoom-aware visibility)
-    const importantIds = new Set(['map-lp', 'map-library', 'map-csed', 'map-tan', 'map-cos', 'map-hostel-j', 'map-hostel-m', 'map-hostel-e', 'map-nirvana', 'map-auditorium', 'map-gate1', 'map-track', 'map-cricket', 'map-tslas', 'map-bblock', 'map-hostel-q']);
-    ctx.font = `600 ${Math.max(10, Math.round(10.5 * Math.min(1.2, this.camera.zoom)))}px "Roboto Flex", system-ui, sans-serif`;
+    // 8. Collision-Free Rooftop Labels (Smart Priority + Zoom Scaling!)
+    const priorityOrder = [
+      'map-lp', 'map-csed', 'map-library', 'map-tan', 'map-cos', 'map-oat',
+      'map-hostel-j', 'map-hostel-h', 'map-hostel-m', 'map-nirvana',
+      'map-track', 'map-cricket', 'map-sports-complex', 'map-tslas',
+      'map-hostel-k', 'map-hostel-l', 'map-hostel-e', 'map-hostel-q', 'map-hostel-pg',
+      'map-hostel-a', 'map-hostel-b', 'map-hostel-c', 'map-hostel-d', 'map-hostel-o',
+      'map-auditorium', 'map-jaggi', 'map-gate1', 'map-workshop', 'map-dean',
+      'map-bblock', 'map-cblock', 'map-dblock', 'map-eblock', 'map-fblock', 'map-directorate',
+      'map-polytechnic', 'map-staff', 'map-medical', 'map-fete', 'map-ground',
+      'map-kravings', 'map-gurudwara', 'map-mandir', 'map-hostel-i', 'map-hostel-n',
+      'map-tennis', 'map-sbop', 'map-parking', 'map-hblock', 'map-gblock',
+      'map-fr-g', 'map-fr-f', 'map-fr-e', 'map-fr-d', 'map-fr-c', 'map-fr-b', 'map-fr-a',
+      'map-nw-ground'
+    ];
+    const prioMap = new Map(priorityOrder.map((id, i) => [id, i]));
+    const labelCandidates = [...this._hitBoxes].sort((a, b) => {
+      if (a.id === this.selectedId) return -1;
+      if (b.id === this.selectedId) return 1;
+      return (prioMap.get(a.id) ?? 999) - (prioMap.get(b.id) ?? 999);
+    });
+
+    const placedBoxes = [];
+    const fontSize = Math.max(9.5, Math.min(12, 9.8 + (this.camera.zoom - 1) * 1.4));
+    ctx.font = `600 ${fontSize.toFixed(1)}px "Roboto Flex", system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    this._hitBoxes.forEach(({ node, roofCenter }) => {
+    labelCandidates.forEach(({ node, roofCenter }) => {
       const isSelected = node.id === this.selectedId;
-      const show = isSelected || this.camera.zoom >= 1.25 || importantIds.has(node.id);
-      if (!show) return;
+      const rank = prioMap.get(node.id) ?? 999;
+      if (!isSelected && this.camera.zoom < 1.15 && rank > 32) return;
 
       const label = node.short;
       const tw = ctx.measureText(label).width;
+      const px = 5.5;
+      const rh = 16;
       const lx = roofCenter.x;
-      const ly = roofCenter.y - (isSelected ? 22 : 10);
+      const ly = roofCenter.y - (isSelected ? 22 : 9);
+      const box = {
+        x1: lx - tw * 0.5 - px,
+        y1: ly - rh * 0.5,
+        x2: lx + tw * 0.5 + px,
+        y2: ly + rh * 0.5
+      };
+
+      // Never draw offscreen or overlapping another placed label!
+      if (box.x1 < 4 || box.x2 > W - 4 || box.y1 < 44 || box.y2 > H - 28) return;
+      const collides = !isSelected && placedBoxes.some(b =>
+        !(box.x2 + 3 < b.x1 || box.x1 - 3 > b.x2 || box.y2 + 2 < b.y1 || box.y1 - 2 > b.y2)
+      );
+      if (collides) return;
+      placedBoxes.push(box);
 
       ctx.fillStyle = isSelected
         ? '#1a73e8'
-        : (isLight ? 'rgba(255, 255, 255, 0.88)' : 'rgba(13, 18, 28, 0.84)');
-      const px = 6;
-      const rh = 17;
+        : (isLight ? 'rgba(255, 255, 255, 0.92)' : 'rgba(11, 16, 25, 0.86)');
       ctx.beginPath();
       if (typeof ctx.roundRect === 'function') {
-        ctx.roundRect(lx - tw * 0.5 - px, ly - rh * 0.5, tw + px * 2, rh, 9);
+        ctx.roundRect(box.x1, box.y1, box.x2 - box.x1, box.y2 - box.y1, 8);
       } else {
-        ctx.rect(lx - tw * 0.5 - px, ly - rh * 0.5, tw + px * 2, rh);
+        ctx.rect(box.x1, box.y1, box.x2 - box.x1, box.y2 - box.y1);
       }
       ctx.fill();
       if (!isSelected) {
         ctx.strokeStyle = isLight ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.16)';
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 0.9;
         ctx.stroke();
       }
       ctx.fillStyle = isSelected ? '#ffffff' : (isLight ? '#141720' : '#f1f5f9');
       ctx.fillText(label, lx, ly);
     });
 
-    // 8. Destination Floating Pin (Google Maps Red Teardrop)
+    // 9. Destination Floating Pin (Google Maps Red Teardrop)
     const destNode = nodes.find(n => n.id === this.selectedId);
     if (destNode) {
       const bounce = Math.sin(nowSec * 3.8) * 3;
-      const dp = this._project(destNode.x, destNode.y, (destNode.h || 16) + 12, W, H);
-      const pinY = dp.y - 26 + bounce;
+      const dp = P(destNode.x, destNode.y, (destNode.h || 16) + 12);
+      const pinY = dp.y - 28 + bounce;
 
       ctx.save();
       ctx.beginPath();
@@ -1290,17 +1496,17 @@ const CampusMapModule = {
       ctx.restore();
     }
 
-    // 9. Start / Live Google Maps Blue GPS Dot + Expanding Pulse Ring
+    // 10. Start / Live Google Maps Blue GPS Dot + Expanding Pulse Ring
     const startPt = this.getStartPoint();
     if (startPt) {
-      const gp = this._project(startPt.x, startPt.y, 7, W, H);
+      const gp = P(startPt.x, startPt.y, 7);
       const pulsePhase = (nowSec * 0.9) % 1;
       const pulseR = 8 + pulsePhase * 20;
 
       ctx.save();
       ctx.beginPath();
       ctx.arc(gp.x, gp.y, pulseR, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(26, 115, 232, ${(1 - pulsePhase) * 0.32})`;
+      ctx.fillStyle = `rgba(26, 115, 232, ${(1 - pulsePhase) * 0.34})`;
       ctx.fill();
 
       ctx.beginPath();
