@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms of Service | Thapar Pulse</title>
+  <meta name="description" content="Terms of Service for Thapar Pulse (https://thapar-pulse.vercel.app/), the student-built campus companion for TIET Patiala.">
+  <link rel="canonical" href="https://thapar-pulse.vercel.app/terms.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Roboto+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>try { var t = localStorage.getItem('thapar_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); } catch (e) { }</script>
+  <style>
+    :root {
+      --bg: #08090d;
+      --surface: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.1);
+      --fg: #f4f5f7;
+      --fg-soft: #c9cdd6;
+      --muted: #8b92a1;
+      --accent: #ea4335;
+      --link: #70a5ff;
+    }
+    html[data-theme="light"] {
+      --bg: #f6f7fa;
+      --surface: #ffffff;
+      --border: rgba(15, 23, 42, 0.12);
+      --fg: #111827;
+      --fg-soft: #374151;
+      --muted: #6b7280;
+      --link: #1a56db;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Roboto Flex', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+    }
+    .nav-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--fg);
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+    .brand img { height: 24px; width: auto; }
+    .back-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--fg-soft);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      background: var(--surface);
+    }
+    .back-link:hover { color: var(--fg); border-color: var(--accent); }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 4rem;
+    }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+    h1 em { font-family: 'Instrument Serif', serif; font-weight: 400; font-style: italic; }
+    .updated {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 2.25rem;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    h2 {
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+      color: var(--fg);
+    }
+    p, li { color: var(--fg-soft); font-size: 0.96rem; }
+    p + p, ul + p { margin-top: 0.75rem; }
+    ul { margin: 0.5rem 0 0 1.25rem; }
+    li + li { margin-top: 0.35rem; }
+    a { color: var(--link); }
+    footer {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    footer nav { display: flex; gap: 1.1rem; }
+    footer a { color: var(--fg-soft); text-decoration: none; }
+    footer a:hover { color: var(--fg); text-decoration: underline; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="./">
+        <img src="assets/tp-mark-512.png" alt="Thapar Pulse logo">
+        <span>Thapar <span style="color: var(--muted);">Pulse</span></span>
+      </a>
+      <a class="back-link" href="./">← Back to App</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow">Thapar Pulse · Legal</div>
+    <h1>Terms of <em>Service.</em></h1>
+    <p class="updated">Last updated: January 2, 2027 · https://thapar-pulse.vercel.app/</p>
+
+    <section>
+      <h2>1. Acceptance of Terms</h2>
+      <p>By accessing or using Thapar Pulse (https://thapar-pulse.vercel.app/), you agree to these Terms of Service and our <a href="privacy.html">Privacy Policy</a>.</p>
+    </section>
+
+    <section>
+      <h2>2. Eligibility &amp; Campus Access</h2>
+      <p>Thapar Pulse is intended for students and members of Thapar Institute of Engineering &amp; Technology (TIET), Patiala, and restricts sign-in to verified Google accounts ending in <strong>@thapar.edu</strong>.</p>
+      <p>Thapar Pulse is an independent, student-built project and is <strong>not</strong> an official website, service, or representative of TIET Patiala.</p>
+    </section>
+
+    <section>
+      <h2>3. Acceptable Use</h2>
+      <p>You agree to use Thapar Pulse lawfully and respectfully. You must not:</p>
+      <ul>
+        <li>Attempt to bypass the <strong>@thapar.edu</strong> verification check or impersonate another student.</li>
+        <li>Abuse, disrupt, scrape, or upload harmful or unauthorized content through linked contribution forms.</li>
+        <li>Use study resources, timetables, or tools in violation of TIET academic integrity policies or copyright law.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>4. Accuracy &amp; Availability</h2>
+      <p>Attendance projections, class timetables, hostel mess menus, CGPA estimates, campus map pins, and past-year paper links are provided on an "as is" and "best effort" basis for convenience. Always verify official schedules, attendance totals, exam papers, and academic records on official TIET portals (such as Webkiosk / LMS).</p>
+    </section>
+
+    <section>
+      <h2>5. Limitation of Liability</h2>
+      <p>Thapar Pulse and its student maintainers are not liable for missed classes, attendance shortages, inaccurate third-party timetables or menus, external link outages, or loss of locally stored browser data.</p>
+    </section>
+
+    <section>
+      <h2>6. Changes &amp; Contact</h2>
+      <p>We may update these Terms from time to time as features evolve. Continued use of Thapar Pulse after updates constitutes acceptance of the revised Terms. Questions can be directed to <strong>Abhijit Tathgir</strong> via <a href="https://github.com/Abhijit2208/thapar-pulse" target="_blank" rel="noopener noreferrer">GitHub</a> or <a href="https://www.linkedin.com/in/abhijit-tathgir-172379321/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2027 Thapar Pulse · TIET Patiala (Student-Built)</span>
+    <nav>
+      <a href="./">Home</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+    </nav>
+  </footer>
+</body>
+
+</html>
