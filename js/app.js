@@ -616,50 +616,27 @@ const App = {
 
   renderGoogleSignInButton() {
     const customBtn = document.getElementById('btn-google-signin');
-    const gsiMount = document.getElementById('g_id_signin_mount');
-    if (!gsiMount || !window.google || !window.google.accounts || !window.google.accounts.id) return false;
-
-    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    gsiMount.style.display = 'flex';
-    gsiMount.style.justifyContent = 'center';
-    const measuredW = gsiMount.parentElement ? gsiMount.parentElement.clientWidth : 0;
-    const wrapWidth = measuredW > 0 ? Math.min(400, Math.max(220, Math.round(measuredW))) : 320;
-    gsiMount.innerHTML = '';
-
-    try {
-      window.google.accounts.id.renderButton(gsiMount, {
-        type: 'standard',
-        theme: isLight ? 'outline' : 'filled_black',
-        shape: 'pill',
-        text: 'signin_with',
-        size: 'large',
-        width: wrapWidth,
-        logo_alignment: 'center'
-      });
-
-      // Hide fallback pill once Google renders its official button
-      if (gsiMount.childElementCount > 0) {
-        if (customBtn) customBtn.style.display = 'none';
-        return true;
-      }
-    } catch (e) { }
-    gsiMount.style.display = 'none';
     if (customBtn) customBtn.style.display = 'inline-flex';
-    return false;
+    return true;
   },
 
   triggerGooglePopup() {
     this.clearLockAlert();
 
-    // Ensure GIS clients are initialized synchronously if the SDK loaded after DOMContentLoaded
-    if (window.google && window.google.accounts) {
+    // Ensure Google OAuth2 Token Client is initialized synchronously if the SDK already loaded
+    if (window.google && window.google.accounts && !this._googleTokenClient) {
       this.initGoogleAuthIntegration(this.getGoogleClientId());
     }
 
-    // 1. Prefer Google's OAuth2 chooser synchronously inside click gesture
+    // Always open the full accounts.google.com "Choose an account" OAuth2 flow (no FedCM sheet)
     if (this._googleTokenClient) {
       try {
         this.setGoogleBtnBusy(true);
+        if (this._googleBusySafetyTimer) clearTimeout(this._googleBusySafetyTimer);
+        this._googleBusySafetyTimer = setTimeout(() => {
+          const btn = document.getElementById('btn-google-signin');
+          if (btn && btn.disabled) this.setGoogleBtnBusy(false);
+        }, 45000);
         this._googleTokenClient.requestAccessToken({ prompt: 'select_account' });
         return;
       } catch (e) {
@@ -667,22 +644,9 @@ const App = {
       }
     }
 
-    // 2. Fallback to Google One-Tap / FedCM native account chooser
-    if (window.google && window.google.accounts && window.google.accounts.id) {
-      this.renderGoogleSignInButton();
-      try {
-        window.google.accounts.id.prompt((notification) => {
-          if (notification && (notification.isNotDisplayed() || notification.isSkippedMoment())) {
-            this.showLockAlert('Popup or Google prompt was dismissed. Please tap the Google Sign-In button using your @thapar.edu account.');
-          }
-        });
-        return;
-      } catch (e) { }
-    }
-
-    // 3. SDK still loading or blocked: never bypass Google OAuth
-    this.showLockAlert('Google Sign-In could not open yet. Please allow accounts.google.com / popups for this site and try again with your @thapar.edu Google ID.');
-    this.showToast('⚠ Google Sign-In is required (@thapar.edu only).', 'info');
+    // SDK still loading or blocked: never fall back to FedCM or bypass Google OAuth
+    this.showLockAlert('Google Sign-In is still loading or blocked. Please allow accounts.google.com popups and tap Sign in with Google again using your @thapar.edu email.');
+    this.showToast('⚠ Please allow accounts.google.com popups and try again.', 'info');
   },
 
   initGoogleAuthIntegration(clientId) {
@@ -690,34 +654,15 @@ const App = {
     const scriptId = 'google-gsi-sdk';
 
     const setupGsi = () => {
-      if (!window.google || !window.google.accounts) return false;
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) return false;
 
-      // A. Primary: Official Google Sign-In button + FedCM (trusted iframe, avoids popup blockers)
-      if (window.google.accounts.id && !this._googleIdInitialized) {
-        this._googleIdInitialized = true;
-        window.google.accounts.id.initialize({
-          client_id: clientId,
-          hd: 'thapar.edu',
-          ux_mode: 'popup',
-          auto_select: false,
-          cancel_on_tap_outside: true,
-          itp_support: true,
-          use_fedcm_for_prompt: true,
-          use_fedcm_for_button: true,
-          callback: (response) => this._handleGoogleCredentialResponse(response)
-        });
-        this.renderGoogleSignInButton();
-      } else if (this._googleIdInitialized) {
-        this.renderGoogleSignInButton();
-      }
-
-      // B. Secondary: OAuth2 Token Client (used only if custom fallback button is clicked before mount)
-      if (window.google.accounts.oauth2 && !this._googleTokenClient) {
+      if (!this._googleTokenClient) {
         this._googleTokenClient = window.google.accounts.oauth2.initTokenClient({
           client_id: clientId,
           scope: 'openid email profile',
           hd: 'thapar.edu',
           callback: async (tokenResponse) => {
+            if (this._googleBusySafetyTimer) clearTimeout(this._googleBusySafetyTimer);
             this.setGoogleBtnBusy(false);
             if (!tokenResponse || tokenResponse.error) {
               const msg = tokenResponse?.error === 'access_denied'
@@ -759,30 +704,20 @@ const App = {
             }
           },
           error_callback: (err) => {
+            if (this._googleBusySafetyTimer) clearTimeout(this._googleBusySafetyTimer);
             this.setGoogleBtnBusy(false);
             if (err && err.type === 'popup_closed') return;
             if (err && err.type === 'popup_failed_to_open') {
-              this.renderGoogleSignInButton();
-              if (window.google?.accounts?.id) {
-                try {
-                  window.google.accounts.id.prompt((notification) => {
-                    if (notification && (notification.isNotDisplayed() || notification.isSkippedMoment())) {
-                      this.showLockAlert('Popup blocked by browser. Please allow popups for this site or use the Google Sign-In button with your @thapar.edu account.');
-                    }
-                  });
-                  return;
-                } catch (e) { }
-              }
               this.showLockAlert('Popup blocked by browser. Please allow popups for this site and click Sign in with Google again using your @thapar.edu ID.');
-              this.showToast('⚠ Browser blocked popup — please allow popups for Google Sign-In', 'info');
+              this.showToast('⚠ Browser blocked popup — allow popups for accounts.google.com', 'info');
               return;
             }
-            this.showLockAlert('Google Sign-In popup could not open. Only verified @thapar.edu Google accounts are permitted.');
+            this.showLockAlert('Google Sign-In window could not open. Only verified @thapar.edu Google accounts are permitted.');
           }
         });
       }
 
-      return !!(this._googleIdInitialized && this._googleTokenClient);
+      return !!this._googleTokenClient;
     };
 
     if (setupGsi()) {
@@ -794,7 +729,7 @@ const App = {
       let attempts = 0;
       this._gsiPollTimer = setInterval(() => {
         attempts++;
-        if (setupGsi() || attempts >= 24) {
+        if (setupGsi() || attempts >= 30) {
           clearInterval(this._gsiPollTimer);
           this._gsiPollTimer = null;
         }
@@ -820,7 +755,6 @@ const App = {
     s.id = scriptId;
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
-    s.defer = true;
     s.onload = setupGsi;
     document.head.appendChild(s);
     scheduleGsiPoll();
@@ -2525,11 +2459,8 @@ const App = {
   lockPortal() {
     const lockScreen = document.getElementById('lock-screen');
     localStorage.setItem('thapar_is_authenticated', 'false');
-    try {
-      if (window.google?.accounts?.id?.disableAutoSelect) {
-        window.google.accounts.id.disableAutoSelect();
-      }
-    } catch (e) { }
+    if (this._googleBusySafetyTimer) clearTimeout(this._googleBusySafetyTimer);
+    this.setGoogleBtnBusy(false);
     this.closeUserMenu();
     this.setLockView('google');
     this.hideAllFloatingPopups();
@@ -2538,12 +2469,6 @@ const App = {
     if (lockScreen) {
       lockScreen.classList.remove('unlocked');
     }
-
-    setTimeout(() => {
-      if (typeof this.renderGoogleSignInButton === 'function') {
-        this.renderGoogleSignInButton();
-      }
-    }, 60);
 
     this.showToast('Signed out. Please sign in with your @thapar.edu ID.', 'info');
   },
