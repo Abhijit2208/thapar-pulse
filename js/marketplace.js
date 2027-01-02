@@ -51,6 +51,71 @@ const MarketplaceModule = {
     }
   },
 
+  _escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  },
+
+  _pickEmoji(category = '', title = '') {
+    const hay = `${category} ${title}`.toLowerCase();
+    if (/bicycle|cycle|bike|mtb/.test(hay)) return '🚲';
+    if (/tool|drafter|calc|casio|compass|instrument/.test(hay)) return '📐';
+    if (/kettle|cooler|fan|iron|fridge|microwave|heater|appliance/.test(hay)) return '🫖';
+    if (/laptop|macbook|pc|monitor|tablet|ipad|phone|mobile|charger|mouse|keyboard|earbud|headphone|speaker|electronic|gadget|usb/.test(hay)) return '💻';
+    if (/book|note|pyq|novel|textbook|coat|lab coat|stationery|pen/.test(hay)) return '📚';
+    if (/chair|table|lamp|desk|mattress|pillow|bed|curtain|shelf|furniture/.test(hay)) return '🪑';
+    if (/guitar|piano|ukulele|violin|drum|music/.test(hay)) return '🎸';
+    if (/shoe|sneaker|jacket|hoodie|shirt|watch|bag|fashion|cloth|apparel/.test(hay)) return '👕';
+    if (/racket|badminton|cricket|bat|football|gym|dumbbell|sport|fitness/.test(hay)) return '🏸';
+    if (/game|ps4|ps5|xbox|controller|gaming/.test(hay)) return '🎮';
+    if (/ticket|pass|concert|fest|voucher/.test(hay)) return '🎟️';
+    return '🛍️';
+  },
+
+  _renderCategoryPills() {
+    const wrap = document.getElementById('bazaar-filter-pills');
+    if (!wrap) return;
+    const baseLabels = {
+      'Bicycles': '🚲 Bicycles',
+      'Engineering Tools': '📐 Drafters & Tools',
+      'Room Appliances': '🫖 Kettles & Coolers',
+      'Apparel & Books': '🥼 Lab Coats & Books'
+    };
+    const seen = new Set();
+    const cats = [];
+    Object.keys(baseLabels).forEach(c => { seen.add(c.toLowerCase()); cats.push(c); });
+    this.items.forEach(item => {
+      const c = String(item.category || '').trim();
+      if (!c || seen.has(c.toLowerCase())) return;
+      seen.add(c.toLowerCase());
+      cats.push(c);
+    });
+    if (this.categoryFilter !== 'all' && !seen.has(this.categoryFilter.toLowerCase())) {
+      this.categoryFilter = 'all';
+    }
+
+    wrap.innerHTML = '';
+    const allBtn = document.createElement('button');
+    allBtn.className = `filter-pill bazaar-cat-btn${this.categoryFilter === 'all' ? ' active' : ''}`;
+    allBtn.dataset.cat = 'all';
+    allBtn.textContent = 'All Items';
+    allBtn.addEventListener('click', () => this.setCategory('all'));
+    wrap.appendChild(allBtn);
+
+    cats.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = `filter-pill bazaar-cat-btn${this.categoryFilter.toLowerCase() === cat.toLowerCase() ? ' active' : ''}`;
+      btn.dataset.cat = cat;
+      btn.textContent = baseLabels[cat] || `${this._pickEmoji(cat)} ${cat}`;
+      btn.addEventListener('click', () => this.setCategory(cat));
+      wrap.appendChild(btn);
+    });
+  },
+
   setCategory(category) {
     this.categoryFilter = category;
     document.querySelectorAll('.bazaar-cat-btn').forEach(btn => {
@@ -60,6 +125,7 @@ const MarketplaceModule = {
   },
 
   render() {
+    this._renderCategoryPills();
     if (this.currentTab === 'market') {
       this.renderMarket();
     } else {
@@ -72,7 +138,7 @@ const MarketplaceModule = {
     if (!container) return;
 
     let filtered = this.items.filter(item => {
-      if (this.categoryFilter !== 'all' && item.category !== this.categoryFilter) {
+      if (this.categoryFilter !== 'all' && String(item.category || '').toLowerCase() !== this.categoryFilter.toLowerCase()) {
         return false;
       }
       return true;
@@ -92,34 +158,34 @@ const MarketplaceModule = {
       const whatsappMsg = encodeURIComponent(
         `Hi ${item.sellerName}, I am interested in buying your "${item.title}" listed on ThaparPulse for ₹${item.price}. Is it still available for pickup at ${item.sellerHostel}?`
       );
-      const whatsappUrl = `https://api.whatsapp.com/send?phone=+91${item.sellerPhone.replace(/\D/g, '')}&text=${whatsappMsg}`;
+      const whatsappUrl = `https://api.whatsapp.com/send?phone=+91${String(item.sellerPhone || '').replace(/\D/g, '')}&text=${whatsappMsg}`;
 
       return `
         <div class="item-card">
           <div class="item-img-placeholder">
-            <span>${item.iconEmoji || '📦'}</span>
-            <span class="item-price-tag">₹${item.price}</span>
+            <span>${this._escapeHtml(item.iconEmoji || this._pickEmoji(item.category, item.title))}</span>
+            <span class="item-price-tag">₹${this._escapeHtml(item.price)}</span>
           </div>
 
           <div class="item-body">
             <div>
-              <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.25rem;">
-                <span>${item.category}</span>
-                <span>${item.postedDate}</span>
+              <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.25rem; gap: 0.5rem;">
+                <span>${this._escapeHtml(item.category || 'General')}</span>
+                <span>${this._escapeHtml(item.postedDate)}</span>
               </div>
-              <h3 class="item-title">${item.title}</h3>
-              <p style="font-size: 0.78rem; color: var(--safe-emerald); font-weight: 600; margin-top: 0.2rem;">✨ Condition: ${item.condition}</p>
+              <h3 class="item-title">${this._escapeHtml(item.title)}</h3>
+              <p style="font-size: 0.78rem; color: var(--safe-emerald); font-weight: 600; margin-top: 0.2rem;">✨ Condition: ${this._escapeHtml(item.condition)}</p>
             </div>
 
             <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.4; margin: 0.35rem 0;">
-              ${item.description}
+              ${this._escapeHtml(item.description)}
             </p>
 
             <div style="margin-top: auto; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem;">
               <div class="item-seller-info">
-                <span>📍 ${item.sellerHostel}</span>
+                <span>📍 ${this._escapeHtml(item.sellerHostel)}</span>
                 <span>•</span>
-                <span>👤 ${item.sellerName}</span>
+                <span>👤 ${this._escapeHtml(item.sellerName)}</span>
               </div>
 
               <div style="margin-top: 0.75rem;">
@@ -205,24 +271,21 @@ const MarketplaceModule = {
     if (bazaarForm) {
       bazaarForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const title = document.getElementById('bazaar-title-input').value;
-        const category = document.getElementById('bazaar-cat-input').value;
+        const title = document.getElementById('bazaar-title-input').value.trim();
+        const rawCategory = document.getElementById('bazaar-cat-input').value.trim();
+        const category = rawCategory || 'Other';
         const price = parseInt(document.getElementById('bazaar-price-input').value, 10) || 500;
-        const condition = document.getElementById('bazaar-cond-input').value;
-        const hostel = document.getElementById('bazaar-hostel-input').value;
-        const phone = document.getElementById('bazaar-phone-input').value;
-        const desc = document.getElementById('bazaar-desc-input').value;
+        const condition = document.getElementById('bazaar-cond-input').value.trim() || 'Good';
+        const hostel = document.getElementById('bazaar-hostel-input').value.trim();
+        const phone = document.getElementById('bazaar-phone-input').value.trim();
+        const desc = document.getElementById('bazaar-desc-input').value.trim();
 
         if (!title || !price || !phone) {
           window.App.showToast('Please fill all required item details', 'error');
           return;
         }
 
-        let iconEmoji = '📦';
-        if (category.includes('Bicycles')) iconEmoji = '🚲';
-        else if (category.includes('Tools')) iconEmoji = '📐';
-        else if (category.includes('Appliances')) iconEmoji = '🫖';
-        else if (category.includes('Books')) iconEmoji = '📚';
+        const iconEmoji = this._pickEmoji(category, title);
 
         this.addItem({
           title,
