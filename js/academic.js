@@ -45,11 +45,17 @@ const AcademicModule = {
   PREPX_HOME_URL: 'https://www.prepx.fun/',
   LIVE_RESOURCES_KEY: 'thapar_live_prepx_resources_v1',
   LIVE_META_KEY: 'thapar_live_prepx_meta_v1',
-  SYNC_INTERVAL_MS: 120000,
+  SYNC_INTERVAL_MS: 90 * 24 * 60 * 60 * 1000, // 3 months (~90 days)
+  CHECK_INTERVAL_MS: 24 * 60 * 60 * 1000,     // Daily check (avoids 32-bit timer overflow)
   _syncTimer: null,
   _syncInFlight: false,
   _lastAttemptAt: 0,
   _syncState: { source: 'bundled', lastSync: 0, addedTotal: 0 },
+
+  isSyncDue() {
+    const last = this._syncState?.lastSync || 0;
+    return !last || (Date.now() - last >= this.SYNC_INTERVAL_MS);
+  },
 
   SUBJECT_ALIASES: {
     'energy and environment': 'Energy & Environment',
@@ -365,6 +371,9 @@ const AcademicModule = {
 
   async syncFromPrepX({ silent = true, force = false } = {}) {
     if (this._syncInFlight) return { ok: false, reason: 'in-flight' };
+    if (!force && !this.isSyncDue()) {
+      return { ok: false, reason: 'not-due' };
+    }
     const now = Date.now();
     if (!force && now - this._lastAttemptAt < 15000) {
       return { ok: false, reason: 'cooldown' };
@@ -428,24 +437,32 @@ const AcademicModule = {
 
   startLiveSync() {
     if (this._syncTimer) return;
-    this.syncFromPrepX({ silent: true, force: true });
+    // Sync silently in the background only if never synced or >= 3 months have elapsed
+    if (this.isSyncDue()) {
+      this.syncFromPrepX({ silent: true, force: true });
+    }
 
+    // Safe daily check against the 3-month timestamp (avoids 32-bit setInterval overflow)
     this._syncTimer = setInterval(() => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && this.isSyncDue()) {
         this.syncFromPrepX({ silent: true });
       }
-    }, this.SYNC_INTERVAL_MS);
+    }, this.CHECK_INTERVAL_MS);
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && this.isSyncDue()) {
         this.syncFromPrepX({ silent: true });
       }
     });
     window.addEventListener('online', () => {
-      this.syncFromPrepX({ silent: true, force: true });
+      if (this.isSyncDue()) {
+        this.syncFromPrepX({ silent: true, force: true });
+      }
     });
     window.addEventListener('focus', () => {
-      this.syncFromPrepX({ silent: true });
+      if (this.isSyncDue()) {
+        this.syncFromPrepX({ silent: true });
+      }
     });
   },
 
